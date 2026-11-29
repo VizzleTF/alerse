@@ -1,0 +1,56 @@
+# translate_kit
+
+`alerse_translate_kit` is the library Chromium's on-device translation service
+loads in place of Google's `libtranslatekit`. It runs Mozilla's Bergamot engine on
+Firefox Translations models. Why: [ADR-0003](../docs/adr/0003-on-device-translation.md).
+
+## Build on Windows
+
+You need Visual Studio Build Tools 18 (its CMake), Ninja and Python.
+
+1. Get Bergamot at the tested commit, with only the submodules it needs:
+
+   ```sh
+   git clone --filter=blob:none --sparse https://github.com/mozilla/translations.git moz
+   git -C moz checkout 69c16b73f5e907466799d79e14b8df2241479c41
+   git -C moz sparse-checkout set inference
+   git -C moz submodule update --init --depth 1 -- inference/3rd_party/ssplit-cpp \
+     inference/marian-fork/src/3rd_party/sentencepiece inference/marian-fork/src/3rd_party/intgemm \
+     inference/marian-fork/src/3rd_party/ruy inference/marian-fork/src/3rd_party/simd_utils
+   ```
+
+2. Build PCRE2 10.39, the sentence splitter's dependency, as a static library
+   with `-DPCRE2_STATIC_RUNTIME=ON`, and install it to `<PCRE2_DIR>`.
+
+3. From a `vcvars64.bat` shell, with `CL=/DPCRE2_STATIC` set:
+
+   ```bat
+   cmake -S translate_kit -B out -G Ninja -DCMAKE_BUILD_TYPE=Release ^
+     -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DBERGAMOT_DIR=moz/inference -DBUILD_ARCH=x86-64-v2 ^
+     -DSSPLIT_USE_INTERNAL_PCRE2=OFF -DPCRE2_LIBRARIES=<PCRE2_DIR>/lib/pcre2-8-static.lib ^
+     -DPCRE2_INCLUDE_DIRS=<PCRE2_DIR>/include
+   ninja -C out alerse_translate_kit
+   ```
+
+   Success is `out/alerse_translate_kit.dll`.
+
+## Language packs
+
+A pack is a folder per Chromium language pair (`en_ru`, `el_en`) with one
+subfolder per direction, named `<source>_<target>`. Each direction holds
+`model.bin`, `lex.bin` and `vocab.spm` (or `srcvocab.spm` and `trgvocab.spm`):
+Mozilla's `model.*.intgemm.alphas.bin`, `lex.50.50.*.s2t.bin` and `vocab.*.spm`,
+unpacked from zstd. Mozilla lists them in the Remote Settings collection
+`translations-models-v2`.
+
+## Try it
+
+Start Alerse with the library and the packs:
+
+```bat
+chrome.exe --translate-kit-binary-path=C:\path\alerse_translate_kit.dll ^
+  --translate-kit-packages=en,ru,C:\packs\en_ru,el,en,C:\packs\el_en
+```
+
+Then use Translate in the address bar or the context menu, or call
+`Translator.create()` from a page.

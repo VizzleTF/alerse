@@ -8,6 +8,11 @@ Alerse is built on:
 - ungoogled-chromium, Copyright The ungoogled-chromium Authors, BSD 3-Clause
   License. https://github.com/ungoogled-software/ungoogled-chromium
 
+Page translation (translate_kit/) is built on Bergamot, the engine of Firefox
+Translations, Copyright Mozilla and the Bergamot project contributors, Mozilla
+Public License 2.0. Its source: https://github.com/mozilla/translations
+(inference/). The translation models are Mozilla's, also under MPL-2.0.
+
 Chromium bundles hundreds of third-party components under their own licenses
 (BSD, MIT, Apache 2.0, LGPL, MPL and others). Every Alerse build lists them with
 their full license texts at chrome://credits.
