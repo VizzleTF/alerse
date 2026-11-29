@@ -55,7 +55,7 @@ the features below that came after it ([Platforms](design.md#platforms)).
 | No Google by default: DuckDuckGo, Web Store switch | partly 0.1.20 | checked 0.1.20 | Search picked in the welcome page goes to every Space, also one made later; Use Chrome Web Store in the Extensions menu. Windows: the welcome page's search and store picks reach both Spaces; DuckDuckGo default and the menu switch checked on macOS only |
 | Extensions in Incognito, by choice | checked | checked | Allow in Incognito in an extension's menu in the site controls (0.1.17) and in chrome://extensions; takes effect at once |
 | Keyboard shortcuts of your own | checked | partly | Windows: chrome://alerse-shortcuts, a changed key works at once in every window; macOS lists the menu keys and opens System Settings' App Shortcuts |
-| Page translation on the device ([ADR-0003](adr/0003-on-device-translation.md)) | checked 0.1.27 | no | Windows x64: the translate bubble and context menu translate the page with Bergamot; a language pack downloads on first use. Pages over plain HTTP do not translate |
+| Page translation on the device ([ADR-0003](adr/0003-on-device-translation.md)) | checked 0.1.28 | partly 0.1.28 | The translate bubble and Translate in the context menu translate the page with Bergamot; a language pack downloads on first use. The menu lists every language, the user's first, whatever the page's language, and Show original once translated. Windows x64: menu, a Russian and an English page, switching languages and Show original checked. macOS arm64: the library and a pack download checked through the Translator API; the menu not seen (screen locked). Pages over plain HTTP do not translate |
 
 ## Boosts, Peek and the Little window
 
@@ -90,7 +90,7 @@ the features below that came after it ([Platforms](design.md#platforms)).
 | Sync: email accounts, pairing by code, password change, key rotation | Later steps of ADR-0002 |
 | Share in sidebar menus on Windows | macOS has it through the system |
 | Translations of Alerse's own text | English only; sync error messages are hard-coded |
-| Page translation on macOS and Windows arm64 | The translation library is not built for them; translation stays off there ([ADR-0003](adr/0003-on-device-translation.md)) |
+| Page translation on Windows arm64 | The translation library is not built for it; translation stays off there ([ADR-0003](adr/0003-on-device-translation.md)) |
 | Linux on Chromium 157 | Waits for ungoogled-chromium-portablelinux 157 |
 | macOS on Chromium 157 | Waits for ungoogled-chromium-macos 157 |
 

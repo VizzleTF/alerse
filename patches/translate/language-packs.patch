@@ -1,3 +1,29 @@
+--- a/chrome/BUILD.gn
++++ b/chrome/BUILD.gn
+@@ -1135,6 +1135,13 @@
+     public_deps = [ "//ui/gl:vulkan_loader_library_copy" ]
+   }
+ 
++  # Alerse's translation library (alerse/translate_kit), built outside GN; the
++  # build puts it into the source tree before Ninja runs.
++  bundle_data("alerse_translate_kit_library") {
++    sources = [ "//third_party/alerse_translate_kit/alerse_translate_kit.dylib" ]
++    outputs = [ "{{bundle_contents_dir}}/Libraries/{{source_file_part}}" ]
++  }
++
+   if (bundle_widevine_cdm) {
+     bundle_data("widevine_cdm_library_binaries") {
+       sources = [ "$root_out_dir/$widevine_cdm_path/libwidevinecdm.dylib" ]
+@@ -1357,6 +1364,9 @@
+     }
+ 
+     bundle_deps += [ ":vulkan_loader_binaries" ]
++    if (current_cpu == "arm64") {
++      bundle_deps += [ ":alerse_translate_kit_library" ]
++    }
+ 
+     if (enable_separate_renderer_binary) {
+       bundle_deps += [ ":chrome_renderer_library" ]
 --- a/chrome/browser/on_device_translation/BUILD.gn
 +++ b/chrome/browser/on_device_translation/BUILD.gn
 @@ -14,6 +14,7 @@
@@ -167,3 +193,24 @@
    {
      'filename': 'chrome_renderer.dll',
      'buildtype': ['official'],
+--- a/content/browser/sandbox_parameters_mac.mm
++++ b/content/browser/sandbox_parameters_mac.mm
+@@ -279,10 +279,17 @@
+     // Setup parameters for sandbox types handled by embedders below.
+     case sandbox::mojom::Sandbox::kScreenAI:
+     case sandbox::mojom::Sandbox::kSpeechRecognition:
+-    case sandbox::mojom::Sandbox::kOnDeviceTranslation:
+       CHECK(GetContentClient()->browser()->SetupEmbedderSandboxParameters(
+           sandbox_type, serializer));
+       break;
++    case sandbox::mojom::Sandbox::kOnDeviceTranslation:
++      // Alerse bundles its translation library in the framework's Libraries
++      // folder (alerse_translate_packs.h); ungoogled-chromium-macos drops the
++      // embedder's parameter for Google's downloaded one.
++      CHECK(serializer->SetParameter(
++          sandbox::policy::kParamTranslatekitComponentPath,
++          base::apple::FrameworkBundlePath().value()));
++      break;
+   }
+   return true;
+ }

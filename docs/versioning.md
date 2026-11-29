@@ -57,6 +57,7 @@ stamped Chromium version: `alerse_<tag>_...`.
 | 0.1.25 | Windows, macOS (pre-release) | 157.0.8103.7825 | Chromium 157.0.8103.78 on both platforms, macOS built from the core for the first time. Fixes from two full tests: favorites kept when a Space is deleted and no duplicate loop with sync, no crash on an extension's menu after Allow in Incognito, subfolders in folder popups open to the right, new tabs at the top, each window restored on its own Space, the command bar finds tabs of every Space, deleting data, history, downloads and Reset settings cover every Space, no search engine icons fetched from Google or Bing, password saving offered, Boosts hidden from page scripts, a link from another app on macOS shows only the Little window, and about 70 smaller fixes |
 | 0.1.26 | Windows, macOS (pre-release) | 157.0.8103.7826 | Sync no longer makes a second profile of a Space after an update (a duplicate Work that Open in Work from the Little window went to), and deleting such a duplicate no longer deletes the Space on every device |
 | 0.1.27 | Windows | 157.0.8103.7827 | Page translation on the device (Windows x64): the translate bubble and context menu translate with Bergamot and Firefox's models, language packs download on first use; no page text leaves the computer |
+| 0.1.28 | Windows, macOS (pre-release) | 157.0.8103.7828 | Page translation on macOS (arm64) too; the context menu has Translate with every language, whatever the page's language, and Show original |
 
 Linux gets the changes from 0.1.2 on with its first release on Chromium 157.
 

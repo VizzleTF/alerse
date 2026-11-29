@@ -10,13 +10,23 @@
 namespace translate {
 
 // Whether this build translates on the device: where Alerse ships its library
-// (translate_kit/), Windows x64 so far. Elsewhere translation stays off, as in
-// ungoogled-chromium.
-#if BUILDFLAG(IS_WIN) && defined(ARCH_CPU_X86_64)
+// (translate_kit/): Windows x64 and macOS arm64. Elsewhere translation stays
+// off, as in ungoogled-chromium.
+#if (BUILDFLAG(IS_WIN) && defined(ARCH_CPU_X86_64)) || \
+    (BUILDFLAG(IS_MAC) && defined(ARCH_CPU_ARM64))
 inline constexpr bool kAlerseOnDeviceTranslation = true;
 #else
 inline constexpr bool kAlerseOnDeviceTranslation = false;
 #endif
+
+// The languages Alerse translates between (its language packs, all paired with
+// English), in Chromium's translate codes, for the context menu's Translate
+// submenu.
+inline constexpr const char* kAlerseTranslateLanguages[] = {
+    "ar", "bg", "bn", "cs", "da", "de", "el", "en", "es", "fi",
+    "fr", "hi", "hr", "hu", "id", "it", "iw", "ja", "kn", "ko",
+    "lt", "mr", "nl", "no", "pl", "pt", "ro", "ru", "sk", "sl",
+    "sv", "ta", "te", "th", "tr", "uk", "vi", "zh-CN", "zh-TW"};
 
 // Alerse's page translation library, in place of the Google Translate
 // Element that Chrome downloads. translate.js (cr.googleTranslate) drives it
@@ -124,6 +134,8 @@ inline constexpr char kAlerseTranslateElementScript[] = R"JS(
   }
 
   async function translatePage(source, target, progress) {
+    // another language for a translated page starts from the original
+    restore();
     const mine = ++run;
     let translator;
     try {

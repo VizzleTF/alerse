@@ -37,6 +37,28 @@ Python.
 
    Success is `out/alerse_translate_kit.dll`.
 
+## Build on macOS (arm64)
+
+`python3 build_macos.py <WORK_DIR> <OUT_DYLIB>` fetches the same Bergamot commit
+and PCRE2, fixes two lines of Bergamot's vendored code that today's Apple clang
+rejects, and builds `alerse_translate_kit.dylib` for macOS 12 and later. It needs
+the Xcode command line tools and Homebrew's `cmake` and `ninja`. On macOS the
+library uses Marian's full sources on Apple Accelerate and ruy, not the minimal
+ones Windows uses. The macOS build (alerse-mac `build.py`) runs it and puts the
+library into `third_party/alerse_translate_kit/`, from which `chrome/BUILD.gn`
+bundles it into the framework's `Libraries` folder.
+
+## Check a library outside the browser
+
+`harness.py` loads the library the way Chromium's translation service does and
+translates one text with one pack:
+
+```sh
+python3 harness.py out/alerse_translate_kit.dylib packs/en_ru en ru en ru "Good morning"
+```
+
+Success is a line `OUT: Доброе утро`.
+
 ## Language packs
 
 Alerse downloads a pack the first time a translation needs it, from the

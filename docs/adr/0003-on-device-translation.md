@@ -1,9 +1,10 @@
 # ADR-0003: On-device page translation with Bergamot
 
-Status: accepted, 2026-11-29. Built on Windows x64: the library ships next to
-`chrome.dll`, and language packs download on first use from
+Status: accepted, 2026-11-29. Built on Windows x64 (0.1.27, the library next to
+`chrome.dll`) and macOS arm64 (0.1.28, in the framework's `Libraries`); language
+packs download on first use from
 [alerse-translate-models](https://github.com/VizzleTF/alerse-translate-models)
-releases. The macOS and Windows arm64 libraries are not built yet.
+releases. The Windows arm64 library is not built yet.
 
 ## Context
 

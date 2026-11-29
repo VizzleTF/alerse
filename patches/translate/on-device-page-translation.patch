@@ -1,3 +1,17 @@
+--- a/chrome/app/chrome_command_ids.h
++++ b/chrome/app/chrome_command_ids.h
+@@ -330,6 +330,11 @@
+ #define IDC_ALERSE_KEYBOARD_SHORTCUTS 40412
+ // Alerse: turns the Chrome Web Store on or off (alerse_web_store.h).
+ #define IDC_ALERSE_WEB_STORE 40413
++// Alerse: the context menu's Translate submenu, one id per language in
++// kAlerseTranslateLanguages (alerse_translate_element.h), then Show original.
++#define IDC_ALERSE_TRANSLATE_TO_FIRST 40600
++#define IDC_ALERSE_TRANSLATE_TO_LAST 40679
++#define IDC_ALERSE_TRANSLATE_REVERT 40680
+ 
+ // Spell-check
+ #define IDC_SPELLCHECK_SUGGESTION_0     41000
 --- a/chrome/browser/renderer_context_menu/render_view_context_menu.cc
 +++ b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
 @@ -4,6 +4,8 @@
@@ -9,7 +23,44 @@
  #include <stddef.h>
  
  #include <algorithm>
-@@ -2732,7 +2734,8 @@
+@@ -776,9 +778,36 @@
+     return IDC_OPEN_LINK_IN_PROFILE_FIRST;
+   }
+ 
++  if (id >= IDC_ALERSE_TRANSLATE_TO_FIRST && id <= IDC_ALERSE_TRANSLATE_REVERT) {
++    return IDC_CONTENT_CONTEXT_TRANSLATE;
++  }
++
+   return id;
+ }
+ 
++// Alerse: the kAlerseTranslateLanguages index of a language tag ("en-US",
++// "he", "nb", "zh"), or -1.
++int AlerseTranslateLanguageIndex(std::string tag) {
++  static constexpr std::pair<std::string_view, std::string_view> kSynonyms[] = {
++      {"he", "iw"},          {"nb", "no"},          {"zh", "zh-CN"},
++      {"zh-Hans", "zh-CN"},  {"zh-Hant", "zh-TW"},  {"zh-HK", "zh-TW"}};
++  for (int pass = 0; pass < 2; ++pass) {
++    for (const auto& [from, to] : kSynonyms) {
++      if (tag == from) {
++        tag = std::string(to);
++      }
++    }
++    for (size_t i = 0; i < std::size(translate::kAlerseTranslateLanguages);
++         ++i) {
++      if (tag == translate::kAlerseTranslateLanguages[i]) {
++        return static_cast<int>(i);
++      }
++    }
++    tag = tag.substr(0, tag.find('-'));
++  }
++  return -1;
++}
++
+ // Returns UMA enum value for command specified by `id` or -1 if not found.
+ int FindUMAEnumValueForCommand(int id, UmaEnumIdLookupType type) {
+   if (RenderViewContextMenu::IsContentCustomCommandId(id)) {
+@@ -2732,7 +2761,8 @@
    }
  
    if (CanTranslate(/*menu_logging=*/true)) {
@@ -19,6 +70,182 @@
      AppendTranslateItem();
    }
  }
+@@ -2849,6 +2879,10 @@
+   if (features::IsMenuSimplificationEnabled() && IsPasswordField()) {
+     return;
+   }
++  if (translate::kAlerseOnDeviceTranslation) {
++    AppendAlerseTranslateSubmenu();
++    return;
++  }
+ 
+   menu_model_.AddItemWithIcon(
+       IDC_CONTENT_CONTEXT_TRANSLATE,
+@@ -2859,6 +2893,64 @@
+                                      ui::kColorMenuIcon, kTabMenuIconSize));
+ }
+ 
++// Alerse: Translate > Show original once the page is translated, the user's
++// languages, then every other language Alerse translates. Every language
++// is offered, whatever the page's own language is.
++void RenderViewContextMenu::AppendAlerseTranslateSubmenu() {
++  ChromeTranslateClient* client =
++      ChromeTranslateClient::FromWebContents(embedder_web_contents_);
++  const std::string& locale = g_browser_process->GetApplicationLocale();
++  std::vector<int> mine;
++  auto add_mine = [&mine](std::string tag) {
++    int index = AlerseTranslateLanguageIndex(std::move(tag));
++    if (index >= 0 && !std::ranges::contains(mine, index)) {
++      mine.push_back(index);
++    }
++  };
++  std::string source;
++  std::string target;
++  client->GetTranslateLanguages(embedder_web_contents_, &source, &target,
++                                /*for_display=*/false);
++  add_mine(target);
++  add_mine(locale);
++  for (const auto& tag : client->GetTranslatePrefs()->GetLanguageList()) {
++    add_mine(std::string(tag.tag_string()));
++  }
++  std::vector<std::pair<std::u16string, int>> others;
++  for (size_t i = 0; i < std::size(translate::kAlerseTranslateLanguages); ++i) {
++    if (!std::ranges::contains(mine, static_cast<int>(i))) {
++      others.emplace_back(
++          l10n_util::GetDisplayNameForLocale(
++              translate::kAlerseTranslateLanguages[i], locale, true),
++          static_cast<int>(i));
++    }
++  }
++  std::ranges::sort(others);
++
++  ui::SimpleMenuModel& submenu = alerse_translate_submenu_model_;
++  if (client->GetLanguageState().IsPageTranslated()) {
++    submenu.AddItemWithStringId(IDC_ALERSE_TRANSLATE_REVERT,
++                                IDS_TRANSLATE_BUBBLE_REVERT);
++    submenu.AddSeparator(ui::NORMAL_SEPARATOR);
++  }
++  for (int index : mine) {
++    submenu.AddCheckItem(
++        IDC_ALERSE_TRANSLATE_TO_FIRST + index,
++        l10n_util::GetDisplayNameForLocale(
++            translate::kAlerseTranslateLanguages[index], locale, true));
++  }
++  if (!mine.empty()) {
++    submenu.AddSeparator(ui::NORMAL_SEPARATOR);
++  }
++  for (const auto& [name, index] : others) {
++    submenu.AddCheckItem(IDC_ALERSE_TRANSLATE_TO_FIRST + index, name);
++  }
++  menu_model_.AddSubMenuWithStringIdAndIcon(
++      IDC_CONTENT_CONTEXT_TRANSLATE, IDS_TRANSLATE_BUBBLE_ACCEPT, &submenu,
++      ui::ImageModel::FromVectorIcon(vector_icons::kGTranslateIcon,
++                                     ui::kColorMenuIcon, kTabMenuIconSize));
++}
++
+ void RenderViewContextMenu::AppendTranslateOrPartialTranslateItem() {
+ #if !BUILDFLAG(IS_CHROMEOS)
+   if (search::DefaultSearchProviderIsGoogle(GetProfile())) {
+@@ -3510,6 +3602,19 @@
+     return params_.link_url.is_valid();
+   }
+ 
++  if (id >= IDC_ALERSE_TRANSLATE_TO_FIRST && id <= IDC_ALERSE_TRANSLATE_REVERT) {
++    ChromeTranslateClient* client =
++        ChromeTranslateClient::FromWebContents(embedder_web_contents_);
++    if (!client || !IsTranslateEnabled()) {
++      return false;
++    }
++    // a page in the language picked has nothing to translate
++    return id == IDC_ALERSE_TRANSLATE_REVERT ||
++           AlerseTranslateLanguageIndex(
++               client->GetLanguageState().source_language()) !=
++               id - IDC_ALERSE_TRANSLATE_TO_FIRST;
++  }
++
+   // On ChromeOS a dedicated OTR profile is used for captive portal signin to
+   // protect user privacy. Since some policies prevent Incognito browsing,
+   // disable options that trigger navigation in the context menu.
+@@ -3779,6 +3884,15 @@
+     return true;
+   }
+ 
++  if (id >= IDC_ALERSE_TRANSLATE_TO_FIRST && id <= IDC_ALERSE_TRANSLATE_TO_LAST) {
++    ChromeTranslateClient* client =
++        ChromeTranslateClient::FromWebContents(embedder_web_contents_);
++    return client && client->GetLanguageState().IsPageTranslated() &&
++           AlerseTranslateLanguageIndex(
++               client->GetLanguageState().current_language()) ==
++               id - IDC_ALERSE_TRANSLATE_TO_FIRST;
++  }
++
+   // See if the video is set to looping.
+   if (id == IDC_CONTENT_CONTEXT_LOOP) {
+     return (params_.media_flags & ContextMenuData::kMediaLoop) != 0;
+@@ -3889,6 +4003,11 @@
+     return;
+   }
+ 
++  if (id >= IDC_ALERSE_TRANSLATE_TO_FIRST && id <= IDC_ALERSE_TRANSLATE_REVERT) {
++    ExecAlerseTranslate(id);
++    return;
++  }
++
+   switch (id) {
+     case IDC_CONTENT_CONTEXT_OPENLINKNEWTAB: {
+       WindowOpenDisposition new_tab_disposition =
+@@ -5733,6 +5852,24 @@
+                            /*triggered_from_menu=*/true);
+ }
+ 
++void RenderViewContextMenu::ExecAlerseTranslate(int id) {
++  ChromeTranslateClient* client =
++      ChromeTranslateClient::FromWebContents(embedder_web_contents_);
++  if (!client) {
++    return;
++  }
++  translate::TranslateManager* manager = client->GetTranslateManager();
++  if (id == IDC_ALERSE_TRANSLATE_REVERT) {
++    manager->RevertTranslation();
++    return;
++  }
++  manager->ShowTranslateUI(
++      /*source_code=*/std::nullopt,
++      std::string(translate::kAlerseTranslateLanguages
++                      [id - IDC_ALERSE_TRANSLATE_TO_FIRST]),
++      /*auto_translate=*/true, /*triggered_from_menu=*/true);
++}
++
+ void RenderViewContextMenu::ExecPartialTranslate() {
+   std::string source_language;
+   std::string target_language;
+--- a/chrome/browser/renderer_context_menu/render_view_context_menu.h
++++ b/chrome/browser/renderer_context_menu/render_view_context_menu.h
+@@ -357,6 +357,7 @@
+   void AppendPrintItem();
+   void AppendPartialTranslateItem();
+   void AppendTranslateItem();
++  void AppendAlerseTranslateSubmenu();
+   void AppendTranslateOrPartialTranslateItem();
+   void AppendMediaRouterItem();
+   void AppendReadAnythingItem();
+@@ -461,6 +462,7 @@
+   void ExecPrint();
+   void ExecRouteMedia();
+   void ExecTranslate();
++  void ExecAlerseTranslate(int id);
+   void ExecPartialTranslate();
+   void ExecLanguageSettings(int event_flags);
+   void ExecProtocolHandlerSettings(int event_flags);
+@@ -554,6 +556,8 @@
+   GURL main_frame_url_;
+ 
+   ui::SimpleMenuModel profile_link_submenu_model_;
++  // Alerse: Translate > a language, Show original.
++  ui::SimpleMenuModel alerse_translate_submenu_model_{this};
+   std::vector<base::FilePath> profile_link_paths_;
+   bool multiple_profiles_open_;
+ 
 --- a/chrome/browser/ui/browser_ui_prefs.cc
 +++ b/chrome/browser/ui/browser_ui_prefs.cc
 @@ -145,7 +145,7 @@
@@ -41,7 +268,36 @@
  #include <map>
  #include <memory>
  #include <string_view>
-@@ -968,8 +970,13 @@
+@@ -200,7 +202,9 @@
+                                                     bool is_partial_translate) {
+   bool can_translate = true;
+ 
+-  if (net::NetworkChangeNotifier::IsOffline()) {
++  // Alerse translates on the device: no network, no API key, and any target
++  // language (the menu lists them all).
++  if (!kAlerseOnDeviceTranslation && net::NetworkChangeNotifier::IsOffline()) {
+     if (!menu_logging) {
+       return false;
+     }
+@@ -210,7 +214,7 @@
+     can_translate = false;
+   }
+ 
+-  if (!ignore_missing_key_for_testing_ &&
++  if (!kAlerseOnDeviceTranslation && !ignore_missing_key_for_testing_ &&
+       !::google_apis::HasAPIKeyConfigured()) {
+     if (!menu_logging) {
+       return false;
+@@ -280,7 +284,7 @@
+   const std::string target_lang = GetTargetLanguage(
+       translate_prefs.get(), language_model_,
+       TranslateDownloadManager::GetLanguageCode(source_language));
+-  if (target_lang.empty()) {
++  if (target_lang.empty() && !kAlerseOnDeviceTranslation) {
+     if (!menu_logging) {
+       return false;
+     }
+@@ -968,8 +972,13 @@
    }
  
    const base::CommandLine& command_line = *base::CommandLine::ForCurrentProcess();
