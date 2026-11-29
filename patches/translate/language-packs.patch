@@ -1,0 +1,171 @@
+--- a/chrome/browser/on_device_translation/BUILD.gn
++++ b/chrome/browser/on_device_translation/BUILD.gn
+@@ -14,6 +14,7 @@
+     "../component_updater/translate_kit_language_pack_component_installer.h",
+     "installer_impl.cc",
+     "installer_impl.h",
++    "alerse_translate_packs.h",
+     "service_controller_manager_factory.cc",
+     "service_controller_manager_factory.h",
+     "translation_manager_impl.cc",
+@@ -39,6 +40,10 @@
+     "//components/prefs",
+     "//components/update_client",
+     "//content/public/browser",
++    "//crypto",
++    "//net/traffic_annotation",
++    "//services/network/public/cpp",
++    "//third_party/zlib/google:zip",
+   ]
+   if (is_chromeos) {
+     deps += [ "//chromeos/ash/components/dbus/image_loader" ]
+--- a/chrome/browser/on_device_translation/installer_impl.cc
++++ b/chrome/browser/on_device_translation/installer_impl.cc
+@@ -13,6 +13,8 @@
+ #include "base/path_service.h"
+ #include "base/strings/string_split.h"
+ #include "base/strings/string_util.h"
++#include "base/task/thread_pool.h"
++#include "chrome/browser/on_device_translation/alerse_translate_packs.h"
+ #include "chrome/browser/browser_process.h"
+ #include "chrome/browser/component_updater/translate_kit_component_installer.h"
+ #include "chrome/browser/component_updater/translate_kit_language_pack_component_installer.h"
+@@ -52,7 +54,8 @@
+   if (command_line->HasSwitch(kTranslateKitBinaryPath)) {
+     return command_line->GetSwitchValuePath(kTranslateKitBinaryPath);
+   }
+-  return GetFilePathFromGlobalPrefs(prefs, prefs::kTranslateKitBinaryPath);
++  // Alerse ships its own library next to the browser's.
++  return alerse_translate::LibraryPath();
+ }
+ 
+ const char kTranslateKitPackagePaths[] = "translate-kit-packages";
+@@ -325,19 +328,15 @@
+ }
+ 
+ bool OnDeviceTranslationInstallerImpl::IsInit() const {
+-  if (base::CommandLine::ForCurrentProcess()->HasSwitch(
+-          kTranslateKitBinaryPath)) {
+-    return true;
+-  }
+-
+-  return !GetTranslateKitLibraryPath(g_browser_process->local_state()).empty();
++  // Alerse's library ships with the browser.
++  return true;
+ }
+ 
+ void OnDeviceTranslationInstallerImpl::Init(
+     base::RepeatingClosure on_ready_callback) {
+-  if (base::CommandLine::ForCurrentProcess()->HasSwitch(
+-          kTranslateKitBinaryPath)) {
+-    on_ready_callback.Run();
++  // Alerse's library ships with the browser; nothing to download.
++  on_ready_callback.Run();
++  if ((true)) {
+     return;
+   }
+ 
+@@ -365,6 +364,44 @@
+     return;
+   }
+ 
++  // Alerse downloads its own packs (alerse_translate_packs.h); Chrome's
++  // component updater below fetches Google's.
++  const LanguagePackComponentConfig& config =
++      on_device_translation::GetLanguagePackComponentConfig(language_pack);
++  PrefService* local_state = g_browser_process->local_state();
++  local_state->SetBoolean(GetRegisteredFlagPrefName(config), true);
++  if (!alerse_downloads_.insert(language_pack).second) {
++    return;
++  }
++  alerse_translate::PackDownload::Start(
++      alerse_translate::PackName(std::string(ToLanguageCode(config.language1)),
++                                 std::string(ToLanguageCode(config.language2))),
++      base::BindRepeating(
++          &OnDeviceTranslationInstallerImpl::Notifier::OnLanguagePackProgress,
++          notifier_->GetWeakPtr(), language_pack),
++      base::BindOnce(
++          [](base::WeakPtr<OnDeviceTranslationInstallerImpl> installer,
++             LanguagePackKey language_pack, base::FilePath folder) {
++            if (!installer) {
++              return;
++            }
++            installer->alerse_downloads_.erase(language_pack);
++            // TODO: a failed download leaves the waiting translation pending
++            // until the next attempt.
++            if (!folder.empty()) {
++              g_browser_process->local_state()->SetFilePath(
++                  GetComponentPathPrefName(
++                      on_device_translation::GetLanguagePackComponentConfig(
++                          language_pack)),
++                  folder);
++            }
++            installer->notifier_->OnLanguagePackInstalled(language_pack);
++          },
++          weak_ptr_factory_.GetWeakPtr(), language_pack));
++  if ((true)) {
++    return;
++  }
++
+   // Calculate component IDs to track progress
+   base::flat_set<std::string> component_ids = {
+       crx_file::id_util::GenerateIdFromHash(
+@@ -388,6 +425,22 @@
+ 
+ void OnDeviceTranslationInstallerImpl::UnInstallLanguagePack(
+     LanguagePackKey language_pack) {
++  const LanguagePackComponentConfig& config =
++      on_device_translation::GetLanguagePackComponentConfig(language_pack);
++  PrefService* local_state = g_browser_process->local_state();
++  const base::FilePath folder =
++      local_state->GetFilePath(GetComponentPathPrefName(config));
++  local_state->ClearPref(GetComponentPathPrefName(config));
++  local_state->ClearPref(GetRegisteredFlagPrefName(config));
++  if (!folder.empty() && alerse_translate::PacksDir().IsParent(folder)) {
++    base::ThreadPool::PostTask(
++        FROM_HERE, {base::MayBlock()},
++        base::BindOnce(base::IgnoreResult(&base::DeletePathRecursively),
++                       folder));
++  }
++  if ((true)) {
++    return;
++  }
+   // Uninstalls the TranslateKit language pack component.
+   component_updater::UninstallTranslateKitLanguagePackComponent(
+       g_browser_process->component_updater(), g_browser_process->local_state(),
+--- a/chrome/browser/on_device_translation/installer_impl.h
++++ b/chrome/browser/on_device_translation/installer_impl.h
+@@ -42,6 +42,8 @@
+   // command line flag `--translate-kit-packages` is not set.
+   const std::optional<std::map<LanguagePackKey, base::FilePath>>
+       language_packs_from_command_line_;
++  // Packs Alerse is downloading now.
++  std::set<LanguagePackKey> alerse_downloads_;
+   base::WeakPtrFactory<OnDeviceTranslationInstallerImpl> weak_ptr_factory_{
+       this};
+ };
+--- a/chrome/installer/mini_installer/chrome.release
++++ b/chrome/installer/mini_installer/chrome.release
+@@ -22,6 +22,8 @@
+ chrome_100_percent.pak: %(VersionDir)s\
+ chrome_child.dll: %(VersionDir)s\
+ chrome_elf.dll: %(VersionDir)s\
++# Alerse on-device translation (translate_kit/), built outside GN.
++alerse_translate_kit.dll: %(VersionDir)s\
+ chrome_pwa_launcher.exe: %(VersionDir)s\
+ chrome_renderer.dll: %(VersionDir)s\
+ chrome_wer.dll: %(VersionDir)s\
+--- a/chrome/tools/build/win/FILES.cfg
++++ b/chrome/tools/build/win/FILES.cfg
+@@ -68,6 +68,11 @@
+     'buildtype': ['official'],
+     'filegroup': ['default', 'symsrc'],
+   },
++  # Alerse on-device translation (translate_kit/), built outside GN.
++  {
++    'filename': 'alerse_translate_kit.dll',
++    'buildtype': ['dev', 'official'],
++  },
+   {
+     'filename': 'chrome_renderer.dll',
+     'buildtype': ['official'],

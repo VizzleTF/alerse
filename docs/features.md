@@ -89,7 +89,7 @@ the features below that came after it ([Platforms](design.md#platforms)).
 | Sync: email accounts, pairing by code, password change, key rotation | Later steps of ADR-0002 |
 | Share in sidebar menus on Windows | macOS has it through the system |
 | Translations of Alerse's own text | English only; sync error messages are hard-coded |
-| Page translation on the device ([ADR-0003](adr/0003-on-device-translation.md)) | A Windows prototype translates with language packs given on the command line; shipping the library, downloading packs and the macOS build are not done |
+| Page translation on the device ([ADR-0003](adr/0003-on-device-translation.md)) | Works in a local Windows x64 build: the bubble translates, packs download on first use; not released yet, and the macOS and arm64 libraries are not built |
 | Linux on Chromium 157 | Waits for ungoogled-chromium-portablelinux 157 |
 | macOS on Chromium 157 | Waits for ungoogled-chromium-macos 157 |
 

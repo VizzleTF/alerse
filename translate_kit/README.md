@@ -6,7 +6,10 @@ Firefox Translations models. Why: [ADR-0003](../docs/adr/0003-on-device-translat
 
 ## Build on Windows
 
-You need Visual Studio Build Tools 18 (its CMake), Ninja and Python.
+`python build_windows.py <WORK_DIR> <OUT_DLL>` does all of the steps below; the
+Windows build (alerse-win `build.py`) runs it and puts the library next to
+`chrome.dll`. By hand, you need Visual Studio Build Tools 18 (its CMake), Ninja and
+Python.
 
 1. Get Bergamot at the tested commit, with only the submodules it needs:
 
@@ -36,16 +39,20 @@ You need Visual Studio Build Tools 18 (its CMake), Ninja and Python.
 
 ## Language packs
 
-A pack is a folder per Chromium language pair (`en_ru`, `el_en`) with one
+Alerse downloads a pack the first time a translation needs it, from the
+[alerse-translate-models](https://github.com/VizzleTF/alerse-translate-models)
+release that `alerse_translate_packs.h` names, and keeps it in
+`<user data>\AlerseTranslate\<pair>`. A pack is a folder per Chromium language pair (`en_ru`, `el_en`) with one
 subfolder per direction, named `<source>_<target>`. Each direction holds
 `model.bin`, `lex.bin` and `vocab.spm` (or `srcvocab.spm` and `trgvocab.spm`):
 Mozilla's `model.*.intgemm.alphas.bin`, `lex.50.50.*.s2t.bin` and `vocab.*.spm`,
 unpacked from zstd. Mozilla lists them in the Remote Settings collection
 `translations-models-v2`.
 
-## Try it
+## Try it with your own packs
 
-Start Alerse with the library and the packs:
+A build with the library next to `chrome.dll` needs no flags. To try another
+library or local packs:
 
 ```bat
 chrome.exe --translate-kit-binary-path=C:\path\alerse_translate_kit.dll ^
