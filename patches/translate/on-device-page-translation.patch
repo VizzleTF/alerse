@@ -1,10 +1,21 @@
 --- a/chrome/browser/renderer_context_menu/render_view_context_menu.cc
 +++ b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
-@@ -2732,7 +2732,6 @@
+@@ -4,6 +4,8 @@
+ 
+ #include "chrome/browser/renderer_context_menu/render_view_context_menu.h"
+ 
++#include "components/translate/core/browser/alerse_translate_element.h"
++
+ #include <stddef.h>
+ 
+ #include <algorithm>
+@@ -2732,7 +2734,8 @@
    }
  
    if (CanTranslate(/*menu_logging=*/true)) {
 -   if (base::CommandLine::ForCurrentProcess()->HasSwitch(translate::switches::kTranslateScriptURL))
++   if (translate::kAlerseOnDeviceTranslation ||
++       base::CommandLine::ForCurrentProcess()->HasSwitch(translate::switches::kTranslateScriptURL))
      AppendTranslateItem();
    }
  }
@@ -21,16 +32,28 @@
    registry->RegisterDictionaryPref(prefs::kBrowserWindowPlacementPopup);
 --- a/components/translate/core/browser/translate_manager.cc
 +++ b/components/translate/core/browser/translate_manager.cc
-@@ -968,8 +968,10 @@
+@@ -4,6 +4,8 @@
+ 
+ #include "components/translate/core/browser/translate_manager.h"
+ 
++#include "components/translate/core/browser/alerse_translate_element.h"
++
+ #include <map>
+ #include <memory>
+ #include <string_view>
+@@ -968,8 +970,13 @@
    }
  
    const base::CommandLine& command_line = *base::CommandLine::ForCurrentProcess();
 -  if (!command_line.HasSwitch(translate::switches::kTranslateScriptURL) ||
 -      (!ignore_missing_key_for_testing_ && !::google_apis::HasAPIKeyConfigured())) {
-+  // Alerse translates on the device: Google's API key is needed only for a
-+  // --translate-script-url given by hand.
-+  if (command_line.HasSwitch(translate::switches::kTranslateScriptURL) &&
-+      !ignore_missing_key_for_testing_ && !::google_apis::HasAPIKeyConfigured()) {
++  // Alerse translates on the device where it ships its library; Google's
++  // Translate needs a --translate-script-url given by hand and an API key.
++  const bool script_url =
++      command_line.HasSwitch(translate::switches::kTranslateScriptURL);
++  if ((!kAlerseOnDeviceTranslation && !script_url) ||
++      (script_url && !ignore_missing_key_for_testing_ &&
++       !::google_apis::HasAPIKeyConfigured())) {
      // Without an API key, translate won't work, so don't offer to translate in
      // the first place. Leave kOfferTranslateEnabled on, though, because that
      // settings syncs and we don't want to turn off translate everywhere else.
@@ -45,13 +68,14 @@
  #include "base/command_line.h"
  #include "base/feature_list.h"
  #include "base/functional/bind.h"
-@@ -99,6 +101,17 @@
+@@ -99,6 +101,18 @@
      return;
    }
  
 +  // Alerse translates on the device with its own library; Google's Translate
 +  // Element is fetched only for a --translate-script-url given by hand.
-+  if (!base::CommandLine::ForCurrentProcess()->HasSwitch(
++  if (kAlerseOnDeviceTranslation &&
++      !base::CommandLine::ForCurrentProcess()->HasSwitch(
 +          translate::switches::kTranslateScriptURL)) {
 +    base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(
 +        FROM_HERE, base::BindOnce(&TranslateScript::OnScriptFetchComplete,

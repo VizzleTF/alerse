@@ -30,104 +30,102 @@
  #include "chrome/browser/browser_process.h"
  #include "chrome/browser/component_updater/translate_kit_component_installer.h"
  #include "chrome/browser/component_updater/translate_kit_language_pack_component_installer.h"
-@@ -52,7 +54,8 @@
+@@ -52,6 +54,10 @@
    if (command_line->HasSwitch(kTranslateKitBinaryPath)) {
      return command_line->GetSwitchValuePath(kTranslateKitBinaryPath);
    }
--  return GetFilePathFromGlobalPrefs(prefs, prefs::kTranslateKitBinaryPath);
 +  // Alerse ships its own library next to the browser's.
-+  return alerse_translate::LibraryPath();
++  if (alerse_translate::kLibraryShipped) {
++    return alerse_translate::LibraryPath();
++  }
+   return GetFilePathFromGlobalPrefs(prefs, prefs::kTranslateKitBinaryPath);
  }
  
- const char kTranslateKitPackagePaths[] = "translate-kit-packages";
-@@ -325,19 +328,15 @@
+@@ -325,6 +331,10 @@
  }
  
  bool OnDeviceTranslationInstallerImpl::IsInit() const {
--  if (base::CommandLine::ForCurrentProcess()->HasSwitch(
--          kTranslateKitBinaryPath)) {
--    return true;
--  }
--
--  return !GetTranslateKitLibraryPath(g_browser_process->local_state()).empty();
 +  // Alerse's library ships with the browser.
-+  return true;
- }
++  if (alerse_translate::kLibraryShipped) {
++    return true;
++  }
+   if (base::CommandLine::ForCurrentProcess()->HasSwitch(
+           kTranslateKitBinaryPath)) {
+     return true;
+@@ -335,7 +345,9 @@
  
  void OnDeviceTranslationInstallerImpl::Init(
      base::RepeatingClosure on_ready_callback) {
 -  if (base::CommandLine::ForCurrentProcess()->HasSwitch(
--          kTranslateKitBinaryPath)) {
--    on_ready_callback.Run();
 +  // Alerse's library ships with the browser; nothing to download.
-+  on_ready_callback.Run();
-+  if ((true)) {
++  if (alerse_translate::kLibraryShipped ||
++      base::CommandLine::ForCurrentProcess()->HasSwitch(
+           kTranslateKitBinaryPath)) {
+     on_ready_callback.Run();
+     return;
+@@ -365,6 +377,44 @@
      return;
    }
  
-@@ -365,6 +364,44 @@
-     return;
-   }
- 
-+  // Alerse downloads its own packs (alerse_translate_packs.h); Chrome's
-+  // component updater below fetches Google's.
-+  const LanguagePackComponentConfig& config =
-+      on_device_translation::GetLanguagePackComponentConfig(language_pack);
-+  PrefService* local_state = g_browser_process->local_state();
-+  local_state->SetBoolean(GetRegisteredFlagPrefName(config), true);
-+  if (!alerse_downloads_.insert(language_pack).second) {
-+    return;
-+  }
-+  alerse_translate::PackDownload::Start(
-+      alerse_translate::PackName(std::string(ToLanguageCode(config.language1)),
-+                                 std::string(ToLanguageCode(config.language2))),
-+      base::BindRepeating(
-+          &OnDeviceTranslationInstallerImpl::Notifier::OnLanguagePackProgress,
-+          notifier_->GetWeakPtr(), language_pack),
-+      base::BindOnce(
-+          [](base::WeakPtr<OnDeviceTranslationInstallerImpl> installer,
-+             LanguagePackKey language_pack, base::FilePath folder) {
-+            if (!installer) {
-+              return;
-+            }
-+            installer->alerse_downloads_.erase(language_pack);
-+            // TODO: a failed download leaves the waiting translation pending
-+            // until the next attempt.
-+            if (!folder.empty()) {
-+              g_browser_process->local_state()->SetFilePath(
-+                  GetComponentPathPrefName(
-+                      on_device_translation::GetLanguagePackComponentConfig(
-+                          language_pack)),
-+                  folder);
-+            }
-+            installer->notifier_->OnLanguagePackInstalled(language_pack);
-+          },
-+          weak_ptr_factory_.GetWeakPtr(), language_pack));
-+  if ((true)) {
++  if (alerse_translate::kLibraryShipped) {
++    // Alerse downloads its own packs (alerse_translate_packs.h); Chrome's
++    // component updater below fetches Google's.
++    const LanguagePackComponentConfig& config =
++        on_device_translation::GetLanguagePackComponentConfig(language_pack);
++    PrefService* local_state = g_browser_process->local_state();
++    local_state->SetBoolean(GetRegisteredFlagPrefName(config), true);
++    if (!alerse_downloads_.insert(language_pack).second) {
++      return;
++    }
++    alerse_translate::PackDownload::Start(
++        alerse_translate::PackName(std::string(ToLanguageCode(config.language1)),
++                                   std::string(ToLanguageCode(config.language2))),
++        base::BindRepeating(
++            &OnDeviceTranslationInstallerImpl::Notifier::OnLanguagePackProgress,
++            notifier_->GetWeakPtr(), language_pack),
++        base::BindOnce(
++            [](base::WeakPtr<OnDeviceTranslationInstallerImpl> installer,
++               LanguagePackKey language_pack, base::FilePath folder) {
++              if (!installer) {
++                return;
++              }
++              installer->alerse_downloads_.erase(language_pack);
++              // TODO: a failed download leaves the waiting translation pending
++              // until the next attempt.
++              if (!folder.empty()) {
++                g_browser_process->local_state()->SetFilePath(
++                    GetComponentPathPrefName(
++                        on_device_translation::GetLanguagePackComponentConfig(
++                            language_pack)),
++                    folder);
++              }
++              installer->notifier_->OnLanguagePackInstalled(language_pack);
++            },
++            weak_ptr_factory_.GetWeakPtr(), language_pack));
 +    return;
 +  }
 +
    // Calculate component IDs to track progress
    base::flat_set<std::string> component_ids = {
        crx_file::id_util::GenerateIdFromHash(
-@@ -388,6 +425,22 @@
+@@ -388,6 +438,22 @@
  
  void OnDeviceTranslationInstallerImpl::UnInstallLanguagePack(
      LanguagePackKey language_pack) {
-+  const LanguagePackComponentConfig& config =
-+      on_device_translation::GetLanguagePackComponentConfig(language_pack);
-+  PrefService* local_state = g_browser_process->local_state();
-+  const base::FilePath folder =
-+      local_state->GetFilePath(GetComponentPathPrefName(config));
-+  local_state->ClearPref(GetComponentPathPrefName(config));
-+  local_state->ClearPref(GetRegisteredFlagPrefName(config));
-+  if (!folder.empty() && alerse_translate::PacksDir().IsParent(folder)) {
-+    base::ThreadPool::PostTask(
-+        FROM_HERE, {base::MayBlock()},
-+        base::BindOnce(base::IgnoreResult(&base::DeletePathRecursively),
-+                       folder));
-+  }
-+  if ((true)) {
++  if (alerse_translate::kLibraryShipped) {
++    const LanguagePackComponentConfig& config =
++        on_device_translation::GetLanguagePackComponentConfig(language_pack);
++    PrefService* local_state = g_browser_process->local_state();
++    const base::FilePath folder =
++        local_state->GetFilePath(GetComponentPathPrefName(config));
++    local_state->ClearPref(GetComponentPathPrefName(config));
++    local_state->ClearPref(GetRegisteredFlagPrefName(config));
++    if (!folder.empty() && alerse_translate::PacksDir().IsParent(folder)) {
++      base::ThreadPool::PostTask(
++          FROM_HERE, {base::MayBlock()},
++          base::BindOnce(base::IgnoreResult(&base::DeletePathRecursively),
++                         folder));
++    }
 +    return;
 +  }
    // Uninstalls the TranslateKit language pack component.

@@ -43,6 +43,15 @@
 
 namespace alerse_translate {
 
+// Whether this build ships alerse_translate_kit: Windows x64 only so far.
+// Elsewhere Chrome's own installer code runs, which ungoogled-chromium keeps
+// from downloading anything.
+#if BUILDFLAG(IS_WIN) && defined(ARCH_CPU_X86_64)
+inline constexpr bool kLibraryShipped = true;
+#else
+inline constexpr bool kLibraryShipped = false;
+#endif
+
 // The release whose packs this build uses.
 inline constexpr char kPacksRelease[] =
     "https://github.com/VizzleTF/alerse-translate-models/releases/download/"

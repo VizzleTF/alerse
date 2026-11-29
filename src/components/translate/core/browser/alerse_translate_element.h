@@ -5,7 +5,18 @@
 #ifndef COMPONENTS_TRANSLATE_CORE_BROWSER_ALERSE_TRANSLATE_ELEMENT_H_
 #define COMPONENTS_TRANSLATE_CORE_BROWSER_ALERSE_TRANSLATE_ELEMENT_H_
 
+#include "build/build_config.h"
+
 namespace translate {
+
+// Whether this build translates on the device: where Alerse ships its library
+// (translate_kit/), Windows x64 so far. Elsewhere translation stays off, as in
+// ungoogled-chromium.
+#if BUILDFLAG(IS_WIN) && defined(ARCH_CPU_X86_64)
+inline constexpr bool kAlerseOnDeviceTranslation = true;
+#else
+inline constexpr bool kAlerseOnDeviceTranslation = false;
+#endif
 
 // Alerse's page translation library, in place of the Google Translate
 // Element that Chrome downloads. translate.js (cr.googleTranslate) drives it
