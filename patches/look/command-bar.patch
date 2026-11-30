@@ -343,7 +343,19 @@ index c018711..1e239a3 100644
  #if !defined(USE_AURA)
  
  struct WidgetEventPair {
-@@ -234,9 +243,10 @@ RoundedOmniboxResultsFrame::RoundedOmniboxResultsFrame(
+@@ -58,8 +67,9 @@ views::Widget* GetImmersiveFullscreenWidgetForEvent(
+       parent_widget->GetNativeWindow());
+ 
+   // If the results window is not a child of the overlay widget we are not in
+-  // immersive fullscreen.
+-  if (browser_view->overlay_widget() != parent_widget) {
++  // immersive fullscreen. Alerse: the command bar's results window has no
++  // browser window as its parent.
++  if (!browser_view || browser_view->overlay_widget() != parent_widget) {
+     return nullptr;
+   }
+ 
+@@ -234,9 +244,10 @@ RoundedOmniboxResultsFrame::RoundedOmniboxResultsFrame(
      views::View* contents,
      LocationBar* location_bar,
      bool forward_mouse_events)
@@ -357,7 +369,7 @@ index c018711..1e239a3 100644
    auto* webui_content = GetOmniboxPopupWebUIBaseContent();
    // When the page paints the popup's shadow, this frame must not paint a
    // background, rounded corners or a shadow: the renderer draws all of them,
-@@ -363,8 +373,7 @@ void RoundedOmniboxResultsFrame::SetCutoutVisibility(bool visible) {
+@@ -363,8 +374,7 @@ void RoundedOmniboxResultsFrame::SetCutoutVisibility(bool visible) {
  }
  
  void RoundedOmniboxResultsFrame::SetElevation(int elevation) {
@@ -367,7 +379,7 @@ index c018711..1e239a3 100644
    auto border = std::make_unique<views::BubbleBorder>(
        views::BubbleBorder::Arrow::NONE,
        elevation == 0 ? views::BubbleBorder::Shadow::NO_SHADOW
-@@ -386,11 +395,26 @@ void RoundedOmniboxResultsFrame::Layout(PassKey) {
+@@ -386,11 +396,26 @@ void RoundedOmniboxResultsFrame::Layout(PassKey) {
  
    if (top_background_->GetVisible()) {
      gfx::Rect top_bounds(contents_host_->GetContentsBounds());
@@ -395,7 +407,7 @@ index c018711..1e239a3 100644
    // `contents_` is null once it has been extracted during widget teardown (see
    // `OmniboxPopupPresenterBase::OnWidgetClosed()`). The widget can still be
    // laid out by the compositor between that point and its actual destruction,
-@@ -409,7 +433,8 @@ void RoundedOmniboxResultsFrame::Layout(PassKey) {
+@@ -409,7 +434,8 @@ void RoundedOmniboxResultsFrame::Layout(PassKey) {
    results_bounds.Inset(GetContentInsets());
  
    // Align webview horizontal bounds and positioning with the outer view.
@@ -405,7 +417,7 @@ index c018711..1e239a3 100644
    results_bounds.set_width(contents_host_->GetContentsBounds().width());
  
    auto* webui_content = GetOmniboxPopupWebUIBaseContent();
-@@ -435,6 +460,17 @@ void RoundedOmniboxResultsFrame::Layout(PassKey) {
+@@ -435,6 +461,17 @@ void RoundedOmniboxResultsFrame::Layout(PassKey) {
    contents_->SetBoundsRect(results_bounds);
  }
  
@@ -423,7 +435,7 @@ index c018711..1e239a3 100644
  void RoundedOmniboxResultsFrame::AddedToWidget() {
  #if defined(USE_AURA)
    if (!forward_mouse_events_) {
-@@ -477,7 +513,18 @@ void RoundedOmniboxResultsFrame::OnMouseEvent(ui::MouseEvent* event) {
+@@ -477,7 +514,18 @@ void RoundedOmniboxResultsFrame::OnMouseEvent(ui::MouseEvent* event) {
  // Insets used to position |contents_| within |contents_host_|.
  gfx::Insets RoundedOmniboxResultsFrame::GetContentInsets() {
    return gfx::Insets::TLBR(
