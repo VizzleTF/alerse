@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/browser_tab_strip_model_delegate.cc b/chrome/browser/ui/browser_tab_strip_model_delegate.cc
-index 874a5f3550b..9a3664369cf 100644
+index 210fb6d..67c1dc1 100644
 --- a/chrome/browser/ui/browser_tab_strip_model_delegate.cc
 +++ b/chrome/browser/ui/browser_tab_strip_model_delegate.cc
-@@ -464,6 +464,13 @@ void BrowserTabStripModelDelegate::CloseTab(
+@@ -462,6 +462,13 @@ void BrowserTabStripModelDelegate::CloseTab(
      }
    }
  
@@ -17,10 +17,10 @@ index 874a5f3550b..9a3664369cf 100644
        base::CommandLine::ForCurrentProcess()->GetSwitchValueASCII(
            "close-window-with-last-tab") == "never") {
 diff --git a/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc b/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc
-index 2e02cc461e5..ffa698bc775 100644
+index 3c3aaff..1071ed5 100644
 --- a/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc
 +++ b/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc
-@@ -873,6 +873,11 @@ bool BrowserWebContentsDelegate::ShouldFocusLocationBarByDefault(
+@@ -928,6 +928,11 @@ bool BrowserWebContentsDelegate::ShouldFocusLocationBarByDefault(
    if (source != browser_->GetTabStripModel()->GetActiveWebContents()) {
      return false;
    }
@@ -33,10 +33,10 @@ index 2e02cc461e5..ffa698bc775 100644
    // This should be based on the pending entry if there is one, so that
    // back/forward navigations to the NTP are handled.  The visible entry can't
 diff --git a/chrome/browser/ui/tabs/tab_strip_model.cc b/chrome/browser/ui/tabs/tab_strip_model.cc
-index 49011a92d85..15f854970de 100644
+index fe965c4..f6f9f96 100644
 --- a/chrome/browser/ui/tabs/tab_strip_model.cc
 +++ b/chrome/browser/ui/tabs/tab_strip_model.cc
-@@ -105,7 +105,9 @@
+@@ -115,7 +115,9 @@
  #include "components/web_modal/web_contents_modal_dialog_manager.h"
  #include "components/webapps/common/web_app_id.h"
  #include "content/public/browser/browser_thread.h"
@@ -46,7 +46,7 @@ index 49011a92d85..15f854970de 100644
  #include "content/public/browser/reload_type.h"
  #include "content/public/browser/render_process_host.h"
  #include "content/public/browser/render_widget_host.h"
-@@ -1332,9 +1334,105 @@ void TabStripModel::CloseWebContents(content::WebContents* contents,
+@@ -1343,9 +1345,105 @@ void TabStripModel::CloseWebContents(content::WebContents* contents,
  
    CHECK(contents);
    CHECK_NE(GetIndexOfWebContents(contents), kNoTab);
@@ -152,45 +152,33 @@ index 49011a92d85..15f854970de 100644
  void TabStripModel::CloseWebContentsAt(int index, uint32_t close_types) {
    CHECK(ContainsIndex(index));
    CloseWebContents(GetWebContentsAt(index), close_types);
-@@ -3430,6 +3528,7 @@ void TabStripModel::ExecuteCloseTabs(
-   ReentrancyCheck::ValidateNotReentrant(&reentrancy_guard_);
-   const std::vector<tabs::TabInterface*> tabs_to_close =
-       std::move(get_tabs_to_close).Run();
+@@ -3515,6 +3613,7 @@ void TabStripModel::ExecuteCloseTabs(
+       web_contents_to_close.push_back(t->GetContents());
+     }
+   }
 +  AlerseKeepSpaces(tabs_to_close);
-   if (!tabs_to_close.empty() && !closing_all_ &&
-       static_cast<int>(tabs_to_close.size()) == count() &&
-       delegate()->IsNormalWindow() &&
-@@ -3463,6 +3562,28 @@ void TabStripModel::ExecuteCloseTabsCommand(
-         get_tabs_to_close,
-     bool delete_groups) {
-   std::vector<tabs::TabInterface*> tabs_to_close = get_tabs_to_close.Run();
+   if (base::CommandLine::ForCurrentProcess()->GetSwitchValueASCII(
+           "close-window-with-last-tab") == "never" &&
+       !tabs_to_close.empty() && !closing_all_ &&
+@@ -3547,6 +3646,16 @@ void TabStripModel::ExecuteCloseTabsCommand(
+       tabs_to_close.push_back(t);
+     }
+   }
 +  // Alerse: a Space outlives its last tab (AlerseKeepSpaces()), so no
 +  // group is deleted and Chromium's delete-group dialog stays away. The tabs
 +  // are fixed first: keeping the Space may select its blank tab.
 +  const int count_before_keeping_spaces = count();
 +  AlerseKeepSpaces(tabs_to_close);
 +  if (count() != count_before_keeping_spaces) {
-+    std::vector<tabs::TabInterface::Handle> handles;
-+    for (tabs::TabInterface* tab : tabs_to_close) {
-+      handles.push_back(tab->GetHandle());
-+    }
 +    get_tabs_to_close = base::BindRepeating(
-+        [](const std::vector<tabs::TabInterface::Handle>& handles) {
-+          std::vector<tabs::TabInterface*> tabs;
-+          for (const tabs::TabInterface::Handle& handle : handles) {
-+            if (tabs::TabInterface* tab = handle.Get()) {
-+              tabs.push_back(tab);
-+            }
-+          }
-+          return tabs;
-+        },
-+        std::move(handles));
++        [](const std::vector<tabs::TabHandle>& handles) { return handles; },
++        tab_handles_to_close);
 +  }
    std::vector<tab_groups::TabGroupId> groups_to_delete =
-       GetGroupsDestroyedFromRemovingTabs(get_tabs_to_close.Run());
+       GetGroupsDestroyedFromRemovingTabs(tabs_to_close);
  
 diff --git a/chrome/browser/ui/tabs/tab_strip_model.h b/chrome/browser/ui/tabs/tab_strip_model.h
-index 479fe42eb67..bd0f88b0c71 100644
+index 8fae54e..074e3ce 100644
 --- a/chrome/browser/ui/tabs/tab_strip_model.h
 +++ b/chrome/browser/ui/tabs/tab_strip_model.h
 @@ -331,6 +331,15 @@ class TabStripModel {
@@ -210,7 +198,7 @@ index 479fe42eb67..bd0f88b0c71 100644
    // WebContents to be destroyed, but it may not happen immediately.
    // `close_types` is a bitmask of CloseTypes.
 diff --git a/chrome/browser/ui/toolbar/chrome_location_bar_model_delegate.cc b/chrome/browser/ui/toolbar/chrome_location_bar_model_delegate.cc
-index acd93730d47..2c9318f827a 100644
+index 5f68573..d3e51d1 100644
 --- a/chrome/browser/ui/toolbar/chrome_location_bar_model_delegate.cc
 +++ b/chrome/browser/ui/toolbar/chrome_location_bar_model_delegate.cc
 @@ -16,6 +16,7 @@
@@ -221,7 +209,7 @@ index acd93730d47..2c9318f827a 100644
  #include "chrome/common/pref_names.h"
  #include "chrome/common/url_constants.h"
  #include "chrome/common/webui_url_constants.h"
-@@ -108,6 +109,11 @@ bool ChromeLocationBarModelDelegate::ShouldDisplayURL() const {
+@@ -111,6 +112,11 @@ bool ChromeLocationBarModelDelegate::ShouldDisplayURL() const {
      return true;
    }
  
@@ -234,10 +222,10 @@ index acd93730d47..2c9318f827a 100644
        security_interstitial_tab_helper =
            security_interstitials::SecurityInterstitialTabHelper::
 diff --git a/third_party/blink/renderer/core/frame/local_frame_view.cc b/third_party/blink/renderer/core/frame/local_frame_view.cc
-index b716abb..a69f07d 100644
+index 7343fa2..e926497 100644
 --- a/third_party/blink/renderer/core/frame/local_frame_view.cc
 +++ b/third_party/blink/renderer/core/frame/local_frame_view.cc
-@@ -1825,6 +1825,13 @@ bool LocalFrameView::ShouldUseColorAdjustBackground() const {
+@@ -1872,6 +1872,13 @@ bool LocalFrameView::ShouldUseColorAdjustBackground() const {
  }
  
  Color LocalFrameView::BaseBackgroundColor() const {

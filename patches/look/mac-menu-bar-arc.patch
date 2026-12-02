@@ -1,7 +1,8 @@
 diff --git a/chrome/app/chrome_command_ids.h b/chrome/app/chrome_command_ids.h
+index 9a253e6..4101c55 100644
 --- a/chrome/app/chrome_command_ids.h
 +++ b/chrome/app/chrome_command_ids.h
-@@ -318,6 +318,10 @@
+@@ -309,6 +309,10 @@
  #define IDC_ALERSE_EXPAND_SPLIT 40405
  #define IDC_ALERSE_FOCUS_SPLIT_1 40406
  #define IDC_ALERSE_FOCUS_SPLIT_2 40407
@@ -13,9 +14,10 @@ diff --git a/chrome/app/chrome_command_ids.h b/chrome/app/chrome_command_ids.h
  // Spell-check
  #define IDC_SPELLCHECK_SUGGESTION_0     41000
 diff --git a/chrome/browser/app_controller_mac.mm b/chrome/browser/app_controller_mac.mm
+index a057e3e..9c1092f 100644
 --- a/chrome/browser/app_controller_mac.mm
 +++ b/chrome/browser/app_controller_mac.mm
-@@ -1134,11 +1134,8 @@
+@@ -1134,11 +1134,8 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
    _verticalTabSubscription = {};
  
    if (browser->GetType() == BrowserWindowInterface::Type::TYPE_NORMAL) {
@@ -30,9 +32,10 @@ diff --git a/chrome/browser/app_controller_mac.mm b/chrome/browser/app_controlle
      if (auto* vertical_tab_strip_state_controller =
              tabs::VerticalTabStripStateController::From(browser)) {
 diff --git a/chrome/browser/ui/cocoa/accelerators_cocoa.mm b/chrome/browser/ui/cocoa/accelerators_cocoa.mm
+index acbc5ee..0be8423 100644
 --- a/chrome/browser/ui/cocoa/accelerators_cocoa.mm
 +++ b/chrome/browser/ui/cocoa/accelerators_cocoa.mm
-@@ -121,6 +121,9 @@
+@@ -121,6 +121,9 @@ const struct AcceleratorMapping {
      {IDC_COPY_URL, ui::EF_COMMAND_DOWN | ui::EF_SHIFT_DOWN, ui::VKEY_C},
      {IDC_ALERSE_COPY_URL_MARKDOWN,
       ui::EF_COMMAND_DOWN | ui::EF_SHIFT_DOWN | ui::EF_ALT_DOWN, ui::VKEY_C},
@@ -42,7 +45,7 @@ diff --git a/chrome/browser/ui/cocoa/accelerators_cocoa.mm b/chrome/browser/ui/c
      // Alerse: Arc's Spaces and Tabs menus.
      {IDC_ALERSE_NEXT_SPACE, ui::EF_COMMAND_DOWN | ui::EF_ALT_DOWN,
       ui::VKEY_RIGHT},
-@@ -150,8 +153,8 @@
+@@ -150,8 +153,8 @@ ui::Accelerator AcceleratorForCloseWindow() {
  }
  
  ui::Accelerator AcceleratorForEnterFullscreen() {
@@ -54,6 +57,7 @@ diff --git a/chrome/browser/ui/cocoa/accelerators_cocoa.mm b/chrome/browser/ui/c
  
  }  // namespace
 diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/cocoa/main_menu_builder.mm
+index 0a857be..5f6a171 100644
 --- a/chrome/browser/ui/cocoa/main_menu_builder.mm
 +++ b/chrome/browser/ui/cocoa/main_menu_builder.mm
 @@ -16,6 +16,10 @@
@@ -173,7 +177,7 @@ diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/co
  // Capitalization Policy (go/chrome-capitalization):
  // Native macOS system menu bar items follow Apple Human Interface
  // Guidelines (HIG) and must use Title Case (via `_MAC` string variants or
-@@ -65,12 +163,23 @@
+@@ -65,12 +163,23 @@ NSMenuItem* BuildAppMenu(NSApplication* nsapp,
                Item(IDS_PREFERENCES)
                    .command_id(IDC_WEB_APP_SETTINGS)
                    .remove_if(!is_pwa),
@@ -199,7 +203,7 @@ diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/co
                    .remove_if(is_pwa),
                Item().is_separator(),
                Item(IDS_SERVICES_MAC)
-@@ -221,6 +330,11 @@
+@@ -221,6 +330,11 @@ NSMenuItem* BuildEditMenu(NSApplication* nsapp,
                Item(IDS_ALERSE_COPY_URL_MARKDOWN)
                    .command_id(IDC_ALERSE_COPY_URL_MARKDOWN)
                    .remove_if(is_pwa),
@@ -211,7 +215,7 @@ diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/co
                Item().is_separator(),
                Item(IDS_EDIT_FIND_SUBMENU_MAC)
                    .tag(IDC_FIND_MENU)
-@@ -310,6 +424,10 @@
+@@ -310,6 +424,10 @@ NSMenuItem* BuildViewMenu(NSApplication* nsapp,
                    .remove_if(is_pwa),
                Item(IDS_TOGGLE_FULLSCREEN_TOOLBAR_MAC)
                    .command_id(IDC_TOGGLE_FULLSCREEN_TOOLBAR),
@@ -222,7 +226,7 @@ diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/co
                Item().is_separator(),
                Item(IDS_STOP_MENU_MAC)
                    .command_id(IDC_STOP),
-@@ -487,15 +605,11 @@
+@@ -487,15 +605,11 @@ NSMenuItem* BuildWindowMenu(NSApplication* nsapp,
                     .remove_if(is_pwa),
                Item().is_separator()
                    .remove_if(is_pwa),
@@ -240,7 +244,7 @@ diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/co
                Item().is_separator()
                    .remove_if(is_pwa),
                Item(IDS_ALL_WINDOWS_FRONT_MAC)
-@@ -521,8 +635,10 @@
+@@ -521,8 +635,10 @@ NSMenuItem* BuildTabMenu(NSApplication* nsapp,
    // clang-format off
    NSMenuItem* item =
        // Alerse: Arc's Tabs menu: New Tab, Pin Tab (Command-D), New Folder,
@@ -253,7 +257,7 @@ diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/co
        Item(IDS_ALERSE_MENU_TABS)
            .tag(IDC_TAB_MENU)
            .submenu({
-@@ -537,59 +653,11 @@
+@@ -537,59 +653,11 @@ NSMenuItem* BuildTabMenu(NSApplication* nsapp,
                    .command_id(IDC_SELECT_NEXT_TAB),
                Item(IDS_ALERSE_MENU_PREVIOUS_TAB)
                    .command_id(IDC_SELECT_PREVIOUS_TAB),
@@ -315,7 +319,7 @@ diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/co
            })
            .Build();
    // clang-format on
-@@ -597,8 +665,8 @@
+@@ -597,8 +665,8 @@ NSMenuItem* BuildTabMenu(NSApplication* nsapp,
  }
  
  // Alerse: Arc's Spaces menu: a new Space, the shown Space's theme and
@@ -326,7 +330,7 @@ diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/co
  NSMenuItem* BuildSpacesMenu(NSApplication* nsapp,
                              id app_delegate,
                              const std::u16string& product_name,
-@@ -625,10 +693,17 @@
+@@ -625,10 +693,17 @@ NSMenuItem* BuildSpacesMenu(NSApplication* nsapp,
            })
            .Build();
    // clang-format on
@@ -345,7 +349,7 @@ diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/co
  NSMenuItem* BuildExtensionsMenu(NSApplication* nsapp,
                                  id app_delegate,
                                  const std::u16string& product_name,
-@@ -641,11 +716,18 @@
+@@ -641,11 +716,18 @@ NSMenuItem* BuildExtensionsMenu(NSApplication* nsapp,
    NSMenuItem* item =
        Item(IDS_ALERSE_EXTENSIONS)
            .submenu({
@@ -365,7 +369,7 @@ diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/co
    return item;
  }
  
-@@ -675,6 +757,14 @@
+@@ -675,6 +757,14 @@ NSMenuItem* BuildHelpMenu(NSApplication* nsapp,
    items.push_back(Item(IDS_HELP_MAC)
                        .string_format_1(product_name)
                        .command_id(IDC_HELP_PAGE_VIA_MENU));
@@ -380,7 +384,7 @@ diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/co
    NSMenuItem* item =
        Item(IDS_HELP_MENU_MAC)
            .submenu(items)
-@@ -715,8 +805,9 @@
+@@ -715,8 +805,9 @@ NSMenu* BuildMainMenu(NSApplication* nsapp,
      }
    }
    // Alerse: Arc's menu bar has no Bookmarks menu; it stays, hidden, for
@@ -393,9 +397,10 @@ diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/co
      [main_menu itemWithTag:AppMenuModel::kBookmarksMenuPlaceholder].hidden =
          YES;
 diff --git a/chrome/browser/ui/cocoa/profiles/profile_menu_controller.mm b/chrome/browser/ui/cocoa/profiles/profile_menu_controller.mm
+index 73db64b..db5618e 100644
 --- a/chrome/browser/ui/cocoa/profiles/profile_menu_controller.mm
 +++ b/chrome/browser/ui/cocoa/profiles/profile_menu_controller.mm
-@@ -302,7 +302,10 @@
+@@ -302,7 +302,10 @@ class Observer : public BrowserCollectionObserver, public AvatarMenuObserver {
  
    BOOL hasContent = [self insertItemsIntoMenu:menu atOffset:0 fromDock:NO];
  
@@ -408,11 +413,12 @@ diff --git a/chrome/browser/ui/cocoa/profiles/profile_menu_controller.mm b/chrom
  
  - (NSMenuItem*)createItemWithTitle:(NSString*)title action:(SEL)sel {
 diff --git a/chrome/browser/ui/views/frame/browser_native_widget_mac.mm b/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
+index 52849eb..0b9a2b8 100644
 --- a/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
 +++ b/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
-@@ -15,6 +15,16 @@
- #include "base/metrics/user_metrics_action.h"
+@@ -16,6 +16,16 @@
  #include "base/notimplemented.h"
+ #include "base/task/sequenced_task_runner.h"
  #include "chrome/app/chrome_command_ids.h"
 +#include "base/strings/strcat.h"
 +#include "base/strings/string_split.h"
@@ -427,7 +433,7 @@ diff --git a/chrome/browser/ui/views/frame/browser_native_widget_mac.mm b/chrome
  #include "chrome/browser/app_controller_mac.h"
  #include "chrome/browser/apps/app_shim/app_shim_host_mac.h"
  #include "chrome/browser/apps/app_shim/app_shim_manager_mac.h"
-@@ -412,11 +422,78 @@
+@@ -413,11 +423,78 @@ void BrowserNativeWidgetMac::OnWidgetDestroyed(views::Widget* widget) {
    NativeWidgetMac::OnWidgetDestroyed(widget);
  }
  
@@ -506,7 +512,7 @@ diff --git a/chrome/browser/ui/views/frame/browser_native_widget_mac.mm b/chrome
    if (!browser || !chrome::SupportsCommand(browser, tag)) {
      result->enable = false;
      return;
-@@ -438,6 +515,26 @@
+@@ -439,6 +516,26 @@ void BrowserNativeWidgetMac::ValidateUserInterfaceItem(
                                                 : IDS_ENTER_FULLSCREEN_MAC));
        break;
      }
@@ -533,7 +539,7 @@ diff --git a/chrome/browser/ui/views/frame/browser_native_widget_mac.mm b/chrome
      case IDC_TOGGLE_VERTICAL_TABS_COLLAPSE: {
        // Alerse: Arc's View menu says Hide Sidebar or Show Sidebar.
        const tabs::VerticalTabStripStateController* controller =
-@@ -678,6 +775,27 @@
+@@ -679,6 +776,27 @@ bool BrowserNativeWidgetMac::ExecuteCommand(
  
    BrowserWindowInterface* browser = browser_view_->browser();
  
@@ -562,7 +568,7 @@ diff --git a/chrome/browser/ui/views/frame/browser_native_widget_mac.mm b/chrome
      if (auto* controller =
              tabs::VerticalTabStripStateController::From(browser)) {
 diff --git a/chrome/browser/ui/views/tabs/vertical/BUILD.gn b/chrome/browser/ui/views/tabs/vertical/BUILD.gn
-index bdbc16f..a499d44 100644
+index 9146b1c..78421aa 100644
 --- a/chrome/browser/ui/views/tabs/vertical/BUILD.gn
 +++ b/chrome/browser/ui/views/tabs/vertical/BUILD.gn
 @@ -138,6 +138,18 @@ source_set("impl") {

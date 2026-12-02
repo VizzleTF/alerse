@@ -1,6 +1,8 @@
+diff --git a/chrome/browser/actor/execution_engine_unittest.cc b/chrome/browser/actor/execution_engine_unittest.cc
+index 682efbe..46752d3 100644
 --- a/chrome/browser/actor/execution_engine_unittest.cc
 +++ b/chrome/browser/actor/execution_engine_unittest.cc
-@@ -169,6 +169,7 @@
+@@ -170,6 +170,7 @@ class FakeChromeRenderFrame : public chrome::mojom::ChromeRenderFrame {
    void GetMediaFeedURL(GetMediaFeedURLCallback callback) override {}
    void LoadBlockedPlugins(const std::string& identifier) override {}
    void SetShouldDeferMediaLoad(bool should_defer) override {}
@@ -8,9 +10,11 @@
  
    void InitializeTool(actor::mojom::ToolInvocationPtr request,
                        InitializeToolCallback callback) override {
+diff --git a/chrome/browser/password_manager/actor_login/internal/actor_login_siwg_controller_unittest.cc b/chrome/browser/password_manager/actor_login/internal/actor_login_siwg_controller_unittest.cc
+index b9c4f56..ef5369a 100644
 --- a/chrome/browser/password_manager/actor_login/internal/actor_login_siwg_controller_unittest.cc
 +++ b/chrome/browser/password_manager/actor_login/internal/actor_login_siwg_controller_unittest.cc
-@@ -112,6 +112,7 @@
+@@ -113,6 +113,7 @@ class MockChromeRenderFrame : public chrome::mojom::ChromeRenderFrame {
    MOCK_METHOD(void, GetMediaFeedURL, (GetMediaFeedURLCallback), (override));
    MOCK_METHOD(void, LoadBlockedPlugins, (const std::string&), (override));
    MOCK_METHOD(void, SetShouldDeferMediaLoad, (bool), (override));
@@ -18,19 +22,11 @@
    MOCK_METHOD(void,
                InitializeTool,
                (actor::mojom::ToolInvocationPtr, InitializeToolCallback),
---- a/chrome/browser/password_manager/password_change/password_change_page_stability_waiter_unittest.cc
-+++ b/chrome/browser/password_manager/password_change/password_change_page_stability_waiter_unittest.cc
-@@ -101,6 +101,7 @@
-   MOCK_METHOD(void, GetMediaFeedURL, (GetMediaFeedURLCallback), (override));
-   MOCK_METHOD(void, LoadBlockedPlugins, (const std::string&), (override));
-   MOCK_METHOD(void, SetShouldDeferMediaLoad, (bool), (override));
-+  MOCK_METHOD(void, SetAlerseBoostCss, (const std::string&), (override));
-   MOCK_METHOD(void,
-               InitializeTool,
-               (actor::mojom::ToolInvocationPtr, InitializeToolCallback),
+diff --git a/chrome/common/chrome_render_frame.mojom b/chrome/common/chrome_render_frame.mojom
+index de6e6c8..dca376f 100644
 --- a/chrome/common/chrome_render_frame.mojom
 +++ b/chrome/common/chrome_render_frame.mojom
-@@ -99,6 +99,10 @@
+@@ -100,6 +100,10 @@ interface ChromeRenderFrame {
    // background.
    SetShouldDeferMediaLoad(bool should_defer);
  
@@ -41,9 +37,11 @@
    // Creates and validates the tool based on the request.
    // Returns an `InitializeToolResult` which indicates one of three states:
    //  - Success with coordinates
+diff --git a/chrome/renderer/chrome_render_frame_observer.cc b/chrome/renderer/chrome_render_frame_observer.cc
+index 80d15d6..2d73598 100644
 --- a/chrome/renderer/chrome_render_frame_observer.cc
 +++ b/chrome/renderer/chrome_render_frame_observer.cc
-@@ -682,6 +682,17 @@
+@@ -682,6 +682,17 @@ void ChromeRenderFrameObserver::SetShouldDeferMediaLoad(bool should_defer) {
    prerender::SetShouldDeferMediaLoad(render_frame(), should_defer);
  }
  
@@ -61,9 +59,11 @@
  void ChromeRenderFrameObserver::InitializeTool(
      actor::mojom::ToolInvocationPtr request,
      InitializeToolCallback callback) {
+diff --git a/chrome/renderer/chrome_render_frame_observer.h b/chrome/renderer/chrome_render_frame_observer.h
+index 6f06ca5..40b9c4c 100644
 --- a/chrome/renderer/chrome_render_frame_observer.h
 +++ b/chrome/renderer/chrome_render_frame_observer.h
-@@ -133,6 +133,7 @@
+@@ -133,6 +133,7 @@ class ChromeRenderFrameObserver : public content::RenderFrameObserver,
    void GetMediaFeedURL(GetMediaFeedURLCallback callback) override;
    void LoadBlockedPlugins(const std::string& identifier) override;
    void SetShouldDeferMediaLoad(bool should_defer) override;

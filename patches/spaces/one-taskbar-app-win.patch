@@ -1,33 +1,8 @@
-diff --git a/chrome/browser/shell_integration_win.cc b/chrome/browser/shell_integration_win.cc
---- a/chrome/browser/shell_integration_win.cc
-+++ b/chrome/browser/shell_integration_win.cc
-@@ -154,6 +154,8 @@
-     prefix = install_static::GetBaseAppId();
-   } else {
-     app_name = ShellUtil::GetBrowserModelId(is_per_user_install);
-+    // Alerse: every Space is a profile of one app (see below).
-+    profile_path.clear();
-   }
-   DCHECK(!app_name.empty());
- 
-@@ -893,10 +895,12 @@
- }
- 
- std::wstring GetAppUserModelIdForBrowser(const base::FilePath& profile_path) {
-+  // Alerse: each Space is a profile, and all of them are one app on the
-+  // taskbar, so the id carries no profile.
-   return GetAppUserModelIdImpl(
-       std::wstring(),
-       ShellUtil::GetBrowserModelId(InstallUtil::IsPerUserInstall()),
--      profile_path);
-+      base::FilePath());
- }
- 
- void UnpinShortcuts(const std::vector<base::FilePath>& shortcuts,
 diff --git a/chrome/browser/profiles/profile_shortcut_manager_win.cc b/chrome/browser/profiles/profile_shortcut_manager_win.cc
+index 16e4db6..58e32cb 100644
 --- a/chrome/browser/profiles/profile_shortcut_manager_win.cc
 +++ b/chrome/browser/profiles/profile_shortcut_manager_win.cc
-@@ -873,21 +873,9 @@
+@@ -874,21 +874,9 @@ void ProfileShortcutManager::DisableForUnitTests() {
  
  // static
  bool ProfileShortcutManager::IsFeatureEnabled() {
@@ -43,7 +18,7 @@ diff --git a/chrome/browser/profiles/profile_shortcut_manager_win.cc b/chrome/br
 -
 -  base::FilePath user_data_dir;
 -  bool success = base::PathService::Get(chrome::DIR_USER_DATA, &user_data_dir);
--  DCHECK(success);
+-  CHECK(success, base::NotFatalUntil::M162);
 -  return user_data_dir == policy_user_data_dir ||
 -         chrome::IsUsingDefaultDataDirectory().value_or(false);
 +  // Alerse: a Space is a profile, not a second browser; it gets no shortcut,
@@ -52,10 +27,38 @@ diff --git a/chrome/browser/profiles/profile_shortcut_manager_win.cc b/chrome/br
  }
  
  // static
+diff --git a/chrome/browser/shell_integration_win.cc b/chrome/browser/shell_integration_win.cc
+index c46f6ea..10b3579 100644
+--- a/chrome/browser/shell_integration_win.cc
++++ b/chrome/browser/shell_integration_win.cc
+@@ -154,6 +154,8 @@ std::wstring GetExpectedAppId(const base::CommandLine& command_line,
+     prefix = install_static::GetBaseAppId();
+   } else {
+     app_name = ShellUtil::GetBrowserModelId(is_per_user_install);
++    // Alerse: every Space is a profile of one app (see below).
++    profile_path.clear();
+   }
+   CHECK(!app_name.empty(), base::NotFatalUntil::M162);
+ 
+@@ -893,10 +895,12 @@ std::wstring GetAppUserModelIdForApp(const std::wstring& app_name,
+ }
+ 
+ std::wstring GetAppUserModelIdForBrowser(const base::FilePath& profile_path) {
++  // Alerse: each Space is a profile, and all of them are one app on the
++  // taskbar, so the id carries no profile.
+   return GetAppUserModelIdImpl(
+       std::wstring(),
+       ShellUtil::GetBrowserModelId(InstallUtil::IsPerUserInstall()),
+-      profile_path);
++      base::FilePath());
+ }
+ 
+ void UnpinShortcuts(const std::vector<base::FilePath>& shortcuts,
 diff --git a/chrome/browser/taskbar/taskbar_decorator_win.cc b/chrome/browser/taskbar/taskbar_decorator_win.cc
+index 90969f7..3d52d05 100644
 --- a/chrome/browser/taskbar/taskbar_decorator_win.cc
 +++ b/chrome/browser/taskbar/taskbar_decorator_win.cc
-@@ -193,37 +193,9 @@
+@@ -193,37 +193,9 @@ void DrawTaskbarDecoration(gfx::NativeWindow window, const gfx::Image* image) {
  }
  
  void UpdateTaskbarDecoration(Profile* profile, gfx::NativeWindow window) {

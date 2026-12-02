@@ -1,7 +1,8 @@
 diff --git a/chrome/browser/ui/omnibox/chrome_omnibox_client.cc b/chrome/browser/ui/omnibox/chrome_omnibox_client.cc
+index a8e0c6e..d7600bd 100644
 --- a/chrome/browser/ui/omnibox/chrome_omnibox_client.cc
 +++ b/chrome/browser/ui/omnibox/chrome_omnibox_client.cc
-@@ -130,6 +130,9 @@
+@@ -132,6 +132,9 @@
  #include "ui/gfx/vector_icon_types.h"
  #include "url/gurl.h"
  
@@ -11,7 +12,7 @@ diff --git a/chrome/browser/ui/omnibox/chrome_omnibox_client.cc b/chrome/browser
  #if BUILDFLAG(ENABLE_EXTENSIONS)
  #include "chrome/browser/ui/extensions/settings_api_bubble_helpers.h"
  
-@@ -970,6 +973,16 @@
+@@ -974,6 +977,16 @@ void ChromeOmniboxClient::OnAutocompleteAccept(
      disposition = WindowOpenDisposition::NEW_FOREGROUND_TAB;
    }
  
@@ -25,6 +26,6 @@ diff --git a/chrome/browser/ui/omnibox/chrome_omnibox_client.cc b/chrome/browser
 +    return;
 +  }
 +
-   // Store the details necessary to open the omnibox match via browser commands.
-   location_bar_->set_navigation_params(LocationBar::NavigationParams(
-       destination_url, disposition, transition, match_selection_timestamp,
+   // Tells Search when the query matches text the user recently copied, so it
+   // can slice metrics by it.
+   GURL url = destination_url;

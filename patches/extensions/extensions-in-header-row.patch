@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc b/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
-index a36455069d3..bc17a2395ab 100644
+index 8fc2755..562ecb1 100644
 --- a/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
 +++ b/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
 @@ -187,6 +187,10 @@ bool ExtensionsToolbarButton::GetExtensionsMenuShowing() const {
@@ -14,10 +14,10 @@ index a36455069d3..bc17a2395ab 100644
    if (touch_ui && !web_app::AppBrowserController::IsWebApp(browser_)) {
      return kDefaultTouchableIconSize;
 diff --git a/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc b/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc
-index b554db63414..445920959f7 100644
+index c6e7356..d31d8c0 100644
 --- a/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc
 +++ b/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc
-@@ -709,8 +709,27 @@ views::LabelButton* ExtensionsToolbarDesktop::GetOverflowReferenceView() const {
+@@ -710,8 +710,27 @@ views::LabelButton* ExtensionsToolbarDesktop::GetOverflowReferenceView() const {
    return GetExtensionsButton();
  }
  
@@ -46,7 +46,7 @@ index b554db63414..445920959f7 100644
        BrowserView::GetBrowserViewForBrowser(browser_);
    return browser_view
 diff --git a/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.h b/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.h
-index b6de9f344dc..3cf1975bf09 100644
+index b6de9f3..ef8555b 100644
 --- a/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.h
 +++ b/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.h
 @@ -125,6 +125,11 @@ class ExtensionsToolbarDesktop : public ToolbarIconContainerView,
@@ -71,10 +71,10 @@ index b6de9f344dc..3cf1975bf09 100644
    struct DropInfo;
  
 diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-index 10738007cdc..ddc5bc9eec3 100644
+index 125f92d..11ed943 100644
 --- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
 +++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-@@ -21,7 +21,11 @@
+@@ -20,7 +20,11 @@
  #include "chrome/browser/ui/user_education/browser_user_education_interface.h"
  #include "base/numerics/safe_conversions.h"
  #include "chrome/browser/ui/views/frame/browser_frame_view.h"
@@ -84,7 +84,7 @@ index 10738007cdc..ddc5bc9eec3 100644
  #include "chrome/browser/ui/views/frame/browser_view.h"
 +#include "chrome/browser/ui/views/toolbar/toolbar_view.h"
  #include "chrome/browser/ui/views/frame/layout/browser_view_layout_params.h"
- #include "chrome/browser/ui/views/tabs/organizer/organizer_panel_host.h"
+ #include "chrome/browser/ui/views/tabs/organizer/layout_constants.h"
  #include "chrome/browser/ui/views/tabs/shared/tab_strip_combo_button.h"
 @@ -41,6 +45,7 @@
  #include "ui/gfx/canvas.h"
@@ -94,7 +94,7 @@ index 10738007cdc..ddc5bc9eec3 100644
  #include "ui/views/actions/action_view_controller.h"
  #include "ui/views/animation/ink_drop.h"
  #include "ui/views/controls/button/image_button.h"
-@@ -310,6 +315,7 @@ VerticalTabStripTopContainer::VerticalTabStripTopContainer(
+@@ -300,6 +305,7 @@ VerticalTabStripTopContainer::VerticalTabStripTopContainer(
  }
  
  VerticalTabStripTopContainer::~VerticalTabStripTopContainer() {
@@ -102,7 +102,7 @@ index 10738007cdc..ddc5bc9eec3 100644
    for (int command : {IDC_BACK, IDC_FORWARD, IDC_RELOAD}) {
      chrome::RemoveCommandObserver(browser_, command, this);
    }
-@@ -337,6 +343,7 @@ void VerticalTabStripTopContainer::OnBoundsChanged(
+@@ -329,6 +335,7 @@ void VerticalTabStripTopContainer::OnBoundsChanged(
  
  void VerticalTabStripTopContainer::AddedToWidget() {
    InvalidateLayout();
@@ -110,7 +110,7 @@ index 10738007cdc..ddc5bc9eec3 100644
  }
  
  views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
-@@ -505,6 +512,18 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
+@@ -478,6 +485,18 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
      const int row_x[2] = {grid.first_row_x, grid.second_row_x};
      const int row_center[2] = {grid.first_row_center,
                                 grid.first_row_center + kArcHeaderPitch};
@@ -129,7 +129,7 @@ index 10738007cdc..ddc5bc9eec3 100644
      for (size_t row = 0; row < 2; ++row) {
        for (size_t i = 0; i < 3; ++i) {
          if (!rows[row][i]) {
-@@ -755,7 +774,8 @@ bool VerticalTabStripTopContainer::IsPositionInWindowCaption(
+@@ -730,7 +749,8 @@ bool VerticalTabStripTopContainer::IsPositionInWindowCaption(
    for (views::View* arc_button :
         {arc_logo_button_.get(), arc_sidebar_button_.get(),
          arc_downloads_button_.get(), arc_back_button_.get(),
@@ -139,7 +139,7 @@ index 10738007cdc..ddc5bc9eec3 100644
      if (arc_button && IsHitInView(arc_button, point)) {
        return false;
      }
-@@ -840,6 +860,7 @@ void VerticalTabStripTopContainer::SetToolbarHeightForLayout(
+@@ -815,6 +835,7 @@ void VerticalTabStripTopContainer::SetToolbarHeightForLayout(
      return;
    }
    toolbar_height_ = toolbar_height;
@@ -147,8 +147,8 @@ index 10738007cdc..ddc5bc9eec3 100644
    InvalidateLayout(/*avoid_propagate_during_layout=*/true);
  }
  
-@@ -961,5 +982,80 @@ void VerticalTabStripTopContainer::UpdateControlsVisibility() {
-   }
+@@ -917,5 +938,80 @@ int VerticalTabStripTopContainer::GetBaselineMinHeight(
+   return std::max(toolbar_height_, min_height);
  }
  
 +void VerticalTabStripTopContainer::RemovedFromWidget() {
@@ -229,7 +229,7 @@ index 10738007cdc..ddc5bc9eec3 100644
  BEGIN_METADATA(VerticalTabStripTopContainer)
  END_METADATA
 diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h
-index 0f80e8ca76d..fd6d8346a17 100644
+index 5fce439..09861b5 100644
 --- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h
 +++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h
 @@ -6,6 +6,8 @@
@@ -273,9 +273,9 @@ index 0f80e8ca76d..fd6d8346a17 100644
  
    // Alerse: the Arc header's app menu and downloads buttons, which stand in
    // for the toolbar's while it hides.
-@@ -119,6 +130,14 @@ class VerticalTabStripTopContainer : public views::View,
-  private:
-   void OnCollapseButtonContextMenuClosed();
+@@ -124,6 +135,14 @@ class VerticalTabStripTopContainer : public views::View,
+   // (`segmented_control_` or `combo_button_`) should be shown horizontally.
+   gfx::Size GetTrailingControlPreferredSize(bool show_segmented_control) const;
  
 +  // Alerse: while no toolbar is beside the sidebar (macOS), the toolbar's
 +  // extensions, pinned ones and the extensions button, end the navigation
@@ -287,8 +287,8 @@ index 0f80e8ca76d..fd6d8346a17 100644
 +
    // Calculates the width of the visible buttons and returns the sum along with
    // the padding between them.
-   int GetPreferredWidth() const;
-@@ -143,6 +162,10 @@ class VerticalTabStripTopContainer : public views::View,
+   int GetPreferredWidth(bool show_segmented_control) const;
+@@ -147,6 +166,10 @@ class VerticalTabStripTopContainer : public views::View,
    raw_ptr<views::View> arc_back_button_ = nullptr;
    raw_ptr<views::View> arc_forward_button_ = nullptr;
    raw_ptr<views::View> arc_reload_button_ = nullptr;
@@ -298,8 +298,8 @@ index 0f80e8ca76d..fd6d8346a17 100644
 +      arc_extensions_placeholder_observation_{this};
  
    PrefChangeRegistrar pref_registrar_;
-   base::CallbackListSubscription collapse_subscription_;
-@@ -171,6 +194,7 @@ class VerticalTabStripTopContainer : public views::View,
+   base::CallbackListSubscription expand_on_hover_subscription_;
+@@ -174,6 +197,7 @@ class VerticalTabStripTopContainer : public views::View,
    // This is updated during layout calculation and then applied during layout.
    mutable views::LayoutOrientation combo_button_orientation_ =
        views::LayoutOrientation::kHorizontal;
@@ -308,10 +308,10 @@ index 0f80e8ca76d..fd6d8346a17 100644
  
  #endif  // CHROME_BROWSER_UI_VIEWS_TABS_VERTICAL_VERTICAL_TAB_STRIP_TOP_CONTAINER_H_
 diff --git a/chrome/browser/ui/views/toolbar/toolbar_view.cc b/chrome/browser/ui/views/toolbar/toolbar_view.cc
-index c2a9113673c..104716b65b1 100644
+index da0470b..61c1a7d 100644
 --- a/chrome/browser/ui/views/toolbar/toolbar_view.cc
 +++ b/chrome/browser/ui/views/toolbar/toolbar_view.cc
-@@ -549,13 +549,6 @@ void ToolbarView::Init() {
+@@ -552,13 +552,6 @@ void ToolbarView::Init() {
  
    if (extensions_container) {
      extensions_container_ = AddChildView(std::move(extensions_container));
@@ -326,7 +326,7 @@ index c2a9113673c..104716b65b1 100644
          std::make_unique<ExtensionsToolbarCoordinator>(extensions_container_);
    }
 diff --git a/chrome/browser/ui/views/toolbar/toolbar_view.h b/chrome/browser/ui/views/toolbar/toolbar_view.h
-index e10dc91a671..0e951a95b03 100644
+index e38c93e..f33f09d 100644
 --- a/chrome/browser/ui/views/toolbar/toolbar_view.h
 +++ b/chrome/browser/ui/views/toolbar/toolbar_view.h
 @@ -180,6 +180,11 @@ class ToolbarView : public views::AccessiblePaneView,

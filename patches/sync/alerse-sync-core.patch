@@ -1,8 +1,8 @@
 diff --git a/components/sync/BUILD.gn b/components/sync/BUILD.gn
-index 1458d9d387b..69be325082d 100644
+index 8428f72..bccda3d 100644
 --- a/components/sync/BUILD.gn
 +++ b/components/sync/BUILD.gn
-@@ -277,6 +277,8 @@ source_set("unit_tests") {
+@@ -276,6 +276,8 @@ source_set("unit_tests") {
      "service/sync_error_unittest.cc",
      "service/sync_feature_status_for_migrations_recorder_unittest.cc",
      "service/sync_internals_util_unittest.cc",
@@ -12,7 +12,7 @@ index 1458d9d387b..69be325082d 100644
      "service/sync_service_crypto_unittest.cc",
      "service/sync_service_impl_startup_unittest.cc",
 diff --git a/components/sync/service/BUILD.gn b/components/sync/service/BUILD.gn
-index 60d8dc0f7d6..4e7bf97b3dc 100644
+index ea7b0dd..c767d4a 100644
 --- a/components/sync/service/BUILD.gn
 +++ b/components/sync/service/BUILD.gn
 @@ -4,6 +4,14 @@
@@ -39,7 +39,7 @@ index 60d8dc0f7d6..4e7bf97b3dc 100644
    ]
  
 diff --git a/components/sync/service/sync_prefs.cc b/components/sync/service/sync_prefs.cc
-index bb41a4f21d0..8c5d6fd8c5f 100644
+index b939820..381c11a 100644
 --- a/components/sync/service/sync_prefs.cc
 +++ b/components/sync/service/sync_prefs.cc
 @@ -32,6 +32,7 @@
@@ -50,7 +50,7 @@ index bb41a4f21d0..8c5d6fd8c5f 100644
  #include "components/sync/service/glue/sync_transport_data_prefs.h"
  #include "components/sync/service/sync_feature_status_for_migrations_recorder.h"
  #include "google_apis/gaia/gaia_id.h"
-@@ -93,8 +94,10 @@ SyncPrefObserver::~SyncPrefObserver() = default;
+@@ -89,8 +90,10 @@ SyncPrefObserver::~SyncPrefObserver() = default;
  
  SyncPrefs::SyncPrefs(PrefService* pref_service)
      : pref_service_(pref_service),
@@ -62,7 +62,7 @@ index bb41a4f21d0..8c5d6fd8c5f 100644
    DCHECK(pref_service);
    // Watch the preference that indicates sync is managed so we can take
    // appropriate action.
-@@ -196,6 +199,7 @@ void SyncPrefs::RegisterProfilePrefs(PrefRegistrySimple* registry) {
+@@ -186,6 +189,7 @@ void SyncPrefs::RegisterProfilePrefs(PrefRegistrySimple* registry) {
    registry->RegisterIntegerPref(
        prefs::internal::kSyncPassphrasePromptMutedProductVersion, 0);
    registry->RegisterBooleanPref(prefs::kEnableLocalSyncBackend, false);
@@ -71,7 +71,7 @@ index bb41a4f21d0..8c5d6fd8c5f 100644
  #if BUILDFLAG(ENABLE_DICE_SUPPORT)
    registry->RegisterBooleanPref(kAutofillPerAccountPrefMigrationDone, false);
 diff --git a/components/sync/service/sync_service_impl.cc b/components/sync/service/sync_service_impl.cc
-index 1f03761e186..165393bc468 100644
+index 3f4d67c..623190a 100644
 --- a/components/sync/service/sync_service_impl.cc
 +++ b/components/sync/service/sync_service_impl.cc
 @@ -7,6 +7,7 @@
@@ -79,10 +79,10 @@ index 1f03761e186..165393bc468 100644
  #include <utility>
  
 +#include "base/auto_reset.h"
- #include "base/barrier_callback.h"
  #include "base/check_is_test.h"
  #include "base/command_line.h"
-@@ -40,6 +41,9 @@
+ #include "base/containers/flat_set.h"
+@@ -39,6 +40,9 @@
  #include "components/sync/base/command_line_switches.h"
  #include "components/sync/base/custom_passphrase_bootstrap_token.h"
  #include "components/sync/base/data_type.h"
@@ -92,7 +92,7 @@ index 1f03761e186..165393bc468 100644
  #include "components/sync/base/data_type_histogram.h"
  #include "components/sync/base/features.h"
  #include "components/sync/base/stop_source.h"
-@@ -595,6 +599,26 @@ void SyncServiceImpl::TryStartImpl(
+@@ -580,6 +584,26 @@ void SyncServiceImpl::TryStartImpl(
    base::UmaHistogramTimes("Sync.EncryptorReceivedTime",
                            base::TimeTicks::Now() - try_start_time);
  
@@ -107,7 +107,7 @@ index 1f03761e186..165393bc468 100644
 +  }
 +  if (alerse_server_url.is_valid()) {
 +    alerse_account_ = AlerseSyncAccount::Load(
-+        sync_client_->GetPrefService(), *encryptors[0]);
++        sync_client_->GetPrefService(), *encryptor);
 +    if (!alerse_account_) {
 +      LOG(ERROR) << "Alerse sync is set up without a secret; not starting";
 +      return;
@@ -116,10 +116,10 @@ index 1f03761e186..165393bc468 100644
 +    sync_prefs_.SetInitialSyncFeatureSetupComplete();
 +  }
 +
-   // One instance of Encryptor is needed for SyncServiceImpl and one for
-   // SyncEngine.
-   crypto_.SetEncryptor(std::move(encryptors[0]));
-@@ -640,7 +664,7 @@ void SyncServiceImpl::TryStartImpl(
+   crypto_.SetEncryptor(encryptor);
+ 
+   if (!deferral_time.is_null()) {
+@@ -623,7 +647,7 @@ void SyncServiceImpl::TryStartImpl(
  
    params.sync_manager_factory =
        std::make_unique<SyncManagerFactory>(network_connection_tracker_);
@@ -128,7 +128,7 @@ index 1f03761e186..165393bc468 100644
      params.engine_components_factory =
          EngineComponentsFactoryImpl::CreateForLocalSync(
              EngineSwitchesFromCommandLine(),
-@@ -648,7 +672,8 @@ void SyncServiceImpl::TryStartImpl(
+@@ -631,7 +655,8 @@ void SyncServiceImpl::TryStartImpl(
    } else {
      params.engine_components_factory =
          EngineComponentsFactoryImpl::CreateForServerSync(
@@ -138,7 +138,7 @@ index 1f03761e186..165393bc468 100644
              base::BindOnce(
                  create_http_post_provider_factory_override_for_test_.value_or(
                      create_http_post_provider_factory_),
-@@ -667,6 +692,64 @@ void SyncServiceImpl::TryStartImpl(
+@@ -650,6 +675,64 @@ void SyncServiceImpl::TryStartImpl(
    }
  
    engine_->Initialize(std::move(params));
@@ -203,7 +203,7 @@ index 1f03761e186..165393bc468 100644
  }
  
  void SyncServiceImpl::Shutdown() {
-@@ -763,6 +846,9 @@ std::unique_ptr<SyncEngine> SyncServiceImpl::ResetEngine(
+@@ -746,6 +829,9 @@ std::unique_ptr<SyncEngine> SyncServiceImpl::ResetEngine(
  
    engine_->Shutdown(shutdown_reason);
    std::unique_ptr<SyncEngine> engine_to_be_destroyed = std::move(engine_);
@@ -213,7 +213,7 @@ index 1f03761e186..165393bc468 100644
  
    // Clear various state.
    crypto_.Reset();
-@@ -984,6 +1070,7 @@ void SyncServiceImpl::NotifyObservers() {
+@@ -967,6 +1053,7 @@ void SyncServiceImpl::NotifyObservers() {
    if (is_shutting_down_) {
      return;
    }
@@ -221,7 +221,7 @@ index 1f03761e186..165393bc468 100644
    CHECK(observers_);
    SyncService::UserActionableError user_actionable_error =
        GetUserActionableError();
-@@ -1087,6 +1174,22 @@ void SyncServiceImpl::OnEngineInitialized(bool success,
+@@ -1070,6 +1157,22 @@ void SyncServiceImpl::OnEngineInitialized(bool success,
  
    crypto_.SetSyncEngine(GetAccountInfo(), engine_.get());
  
@@ -245,7 +245,7 @@ index 1f03761e186..165393bc468 100644
    tasks.swap(tasks_waiting_for_engine_initialization_);
    for (base::OnceClosure& task : tasks) {
 diff --git a/components/sync/service/sync_service_impl.h b/components/sync/service/sync_service_impl.h
-index ba56598bb08..75f0d9815b8 100644
+index 42ea6e3..1f5dd6e 100644
 --- a/components/sync/service/sync_service_impl.h
 +++ b/components/sync/service/sync_service_impl.h
 @@ -23,6 +23,8 @@
@@ -269,7 +269,7 @@ index ba56598bb08..75f0d9815b8 100644
    void TriggerRefresh(TriggerRefreshSource source,
                        const DataTypeSet& types) override;
    void DataTypePreconditionChanged(DataType type) override;
-@@ -519,6 +526,16 @@ class SyncServiceImpl : public SyncService,
+@@ -518,6 +525,16 @@ class SyncServiceImpl : public SyncService,
  
    bool is_shutting_down_ = false;
  

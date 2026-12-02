@@ -1,249 +1,67 @@
-diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-index 493bf20..3558a63 100644
---- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-+++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-@@ -45,10 +45,13 @@
- #include "ui/base/ui_base_features.h"
- #include "ui/color/color_id.h"
- #include "ui/gfx/canvas.h"
-+#include "ui/gfx/geometry/rect_f.h"
-+#include "ui/gfx/geometry/vector2d_f.h"
- #include "ui/gfx/color_utils.h"
- #include "ui/views/accessibility/view_accessibility.h"
- #include "ui/views/background.h"
- #include "ui/views/actions/action_view_controller.h"
-+#include "ui/base/accelerators/accelerator.h"
- #include "ui/views/animation/ink_drop.h"
- #include "ui/views/controls/button/image_button.h"
- #include "ui/views/controls/button/image_button_factory.h"
-@@ -90,6 +93,43 @@ constexpr int kArcHeaderEdge = 12;
- constexpr int kArcHeaderEdge = 18;
- #endif
- constexpr int kArcHeaderCenter = 20;
+diff --git a/chrome/browser/ui/layout_constants.cc b/chrome/browser/ui/layout_constants.cc
+index 8a048ff..a3a0099 100644
+--- a/chrome/browser/ui/layout_constants.cc
++++ b/chrome/browser/ui/layout_constants.cc
+@@ -175,7 +175,13 @@ int GetLayoutConstant(LayoutConstant constant) {
+     case LayoutConstant::kVerticalTabStripHorizontalPadding:
+       return 12;
+     case LayoutConstant::kVerticalTabStripUncollapsedVerticalPadding:
 +#if BUILDFLAG(IS_MAC)
-+// Arc for macOS' header is one row after the window controls: back, forward
-+// and "...", 28 pt apart, the first centred 88 pt into the window; the
-+// address field starts 46 pt down, 4 pt below this container.
-+constexpr int kArcMacRowPitch = 28;
-+constexpr int kArcMacFirstCenterX = 88;
-+constexpr int kArcMacRowCenterY = 24;
-+constexpr int kArcMacHeaderHeight = 34;
-+// Arc for macOS' arrows are 13 pt wide: 22 pt icons.
-+constexpr int kArcMacIconSize = 22;
-+
-+// Arc for macOS' "..." button: three 3 pt dots 5 pt apart. It opens the
-+// header menu (alerse_app_menu.h).
-+class ArcMoreButton : public views::Button {
-+  METADATA_HEADER(ArcMoreButton, views::Button)
-+
-+ public:
-+  explicit ArcMoreButton(PressedCallback callback)
-+      : views::Button(std::move(callback)) {
-+    SetTooltipText(l10n_util::GetStringUTF16(IDS_ALERSE_MORE));
-+    GetViewAccessibility().SetName(l10n_util::GetStringUTF16(IDS_ALERSE_MORE));
-+  }
-+
-+  void PaintButtonContents(gfx::Canvas* canvas) override {
-+    cc::PaintFlags flags;
-+    flags.setAntiAlias(true);
-+    flags.setColor(SkColorSetRGB(0xA1, 0xA1, 0xA1));
-+    const gfx::PointF center = gfx::RectF(GetLocalBounds()).CenterPoint();
-+    for (int i = -1; i <= 1; ++i) {
-+      canvas->DrawCircle(center + gfx::Vector2dF(i * 5.0f, 0), 1.5f, flags);
-+    }
-+  }
-+};
-+
-+BEGIN_METADATA(ArcMoreButton)
-+END_METADATA
-+#endif
- 
- #if !BUILDFLAG(IS_MAC)
- // Arc for Windows' header icons: thin glyphs a shade off white.
-@@ -277,15 +317,64 @@ VerticalTabStripTopContainer::VerticalTabStripTopContainer(
-               chrome::ExecuteCommand(browser, command);
-             },
-             base::Unretained(browser_), nav.command),
--        nav.icon, kArcHeaderIconSize);
-+        nav.icon,
-+#if BUILDFLAG(IS_MAC)
-+        // Arc for macOS' arrows are larger than its other header icons.
-+        kArcMacIconSize
++      // Alerse: Arc for macOS' Space bar plates end 9 pt above the
++      // window's bottom.
++      return 9;
 +#else
-+        kArcHeaderIconSize
+       return 12;
 +#endif
-+    );
-     StyleArcHeaderButton(button.get());
-+#if BUILDFLAG(IS_MAC)
-+    // Arc for macOS names the shortcut, as the menu bar's: Cmd+[ and Cmd+].
-+    std::u16string tooltip = l10n_util::GetStringUTF16(nav.name);
-+    if (nav.command != IDC_RELOAD) {
-+      tooltip += u"  " + ui::Accelerator(nav.command == IDC_BACK
-+                                             ? ui::VKEY_OEM_4
-+                                             : ui::VKEY_OEM_6,
-+                                         ui::EF_COMMAND_DOWN)
-+                             .GetShortcutText();
-+    }
-+    button->SetTooltipText(tooltip);
-+#else
-     button->SetTooltipText(l10n_util::GetStringUTF16(nav.name));
-+#endif
-     button->GetViewAccessibility().SetName(l10n_util::GetStringUTF16(nav.name));
-     button->SetEnabled(chrome::IsCommandEnabled(browser_, nav.command));
-+#if BUILDFLAG(IS_MAC)
-+    // Arc shows no plate on a dimmed arrow.
-+    views::InkDrop::Get(button.get())
-+        ->SetMode(button->GetEnabled() ? views::InkDropHost::InkDropMode::ON
-+                                       : views::InkDropHost::InkDropMode::OFF);
-+#endif
-     *nav.button = AddChildView(std::move(button));
-     chrome::AddCommandObserver(browser_, nav.command, this);
-   }
- 
-+#if BUILDFLAG(IS_MAC)
-+  arc_more_button_ = AddChildView(std::make_unique<ArcMoreButton>(
-+      base::BindRepeating(
-+          [](VerticalTabStripTopContainer* container) {
-+            alerse::ShowHeaderMenu(
-+                container->browser_, container->arc_more_button_,
-+                base::BindRepeating(
-+                    [](tabs::VerticalTabStripStateController* controller) {
-+                      controller->RequestCollapse(!controller->IsCollapsed());
-+                    },
-+                    base::Unretained(container->state_controller_.get())));
-+          },
-+          base::Unretained(this))));
-+  StyleArcHeaderButton(static_cast<views::Button*>(arc_more_button_.get()));
-+  // Arc for macOS keeps only back and forward in its header; the rest is in
-+  // the "..." menu and the menu bar.
-+  for (views::View* button :
-+       {arc_logo_button_.get(), arc_sidebar_button_.get(),
-+        arc_downloads_button_.get(), arc_reload_button_.get()}) {
-+    button->SetVisible(false);
-+  }
-+#endif
-+
-   combo_button_ = AddChildView(std::make_unique<TabStripComboButton>(
-       browser_, TabStripComboButton::Context::kVerticalTabStrip));
-   combo_button_->SetOrientation(
-@@ -340,6 +429,11 @@ void VerticalTabStripTopContainer::EnabledStateChangedForCommand(int id,
-                         : id == IDC_FORWARD ? arc_forward_button_.get()
-                                             : arc_reload_button_.get();
-   button->SetEnabled(enabled);
-+#if BUILDFLAG(IS_MAC)
-+  views::InkDrop::Get(button)->SetMode(
-+      enabled ? views::InkDropHost::InkDropMode::ON
-+              : views::InkDropHost::InkDropMode::OFF);
-+#endif
- }
- 
- void VerticalTabStripTopContainer::Layout(PassKey) {
-@@ -412,7 +506,8 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
-     for (views::View* arc_button :
-          {arc_logo_button_.get(), arc_sidebar_button_.get(),
-           arc_downloads_button_.get(), arc_back_button_.get(),
--          arc_forward_button_.get(), arc_reload_button_.get()}) {
-+          arc_forward_button_.get(), arc_reload_button_.get(),
-+          arc_more_button_.get()}) {
-       if (arc_button) {
-         layout.child_layouts.emplace_back(arc_button, false, gfx::Rect());
-       }
-@@ -516,6 +611,44 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
-     // toolbar (Windows) the row lines up with it and the toolbar has the
-     // navigation buttons.
-     const ArcHeaderGrid grid = GetArcHeaderGrid();
-+#if BUILDFLAG(IS_MAC)
-+    {
-+      int first_x = grid.second_row_x + kArcMacFirstCenterX;
-+      int center_y = grid.first_row_center;
-+      if (const views::Widget* window =
-+              GetWidget() ? GetWidget()->GetTopLevelWidget() : nullptr) {
-+        gfx::Point edge =
-+            window->GetWindowBoundsInScreen().origin() +
-+            gfx::Vector2d(kArcMacFirstCenterX, kArcMacRowCenterY);
-+        views::View::ConvertPointFromScreen(this, &edge);
-+        first_x = edge.x();
-+        center_y = edge.y();
-+      }
-+      views::View* const row[] = {arc_back_button_.get(),
-+                                  arc_forward_button_.get(),
-+                                  arc_more_button_.get()};
-+      for (size_t i = 0; i < std::size(row); ++i) {
-+        layout.child_layouts.emplace_back(
-+            row[i], true,
-+            gfx::Rect(first_x + static_cast<int>(i) * kArcMacRowPitch -
-+                          kArcHeaderButtonSize / 2,
-+                      center_y - kArcHeaderButtonSize / 2,
-+                      kArcHeaderButtonSize, kArcHeaderButtonSize));
-+      }
-+      for (views::View* hidden :
-+           {arc_logo_button_.get(), arc_sidebar_button_.get(),
-+            arc_downloads_button_.get(), arc_reload_button_.get(),
-+            arc_extensions_.get(),
-+            static_cast<views::View*>(unfocus_button_.get()),
-+            static_cast<views::View*>(collapse_button_.get()),
-+            static_cast<views::View*>(combo_button_.get())}) {
-+        if (hidden) {
-+          layout.child_layouts.emplace_back(hidden, false, gfx::Rect());
-+        }
-+      }
-+      host_size.set_height(kArcMacHeaderHeight);
-+    }
-+#else
-     const size_t row_count = toolbar_height_ > 0 ? 1 : 2;
-     views::View* const rows[2][3] = {
-         {arc_logo_button_.get(), arc_sidebar_button_.get(),
-@@ -563,6 +696,7 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
-         layout.child_layouts.emplace_back(chromium_button, false, gfx::Rect());
-       }
+     case LayoutConstant::kVerticalTabStripCollapsedVerticalPadding:
+       return 8;
+     case LayoutConstant::kVerticalTabStripComboButtonIconSize:
+diff --git a/chrome/browser/ui/views/frame/browser_native_widget_mac.mm b/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
+index fd4cc9a..dcc59fb 100644
+--- a/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
++++ b/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
+@@ -288,6 +288,11 @@ void BrowserNativeWidgetMac::GetWindowFrameTitlebarHeight(
+     if (!browser_view_->ShouldDrawTabStrip()) {
+       *titlebar_height += kWebAppMenuMargin * 2;
      }
-+#endif
++    // Alerse: Arc for macOS centres its window controls 24 pt down, in line
++    // with the sidebar's header row.
++    if (browser_view_->IsAlerseSidebarShown()) {
++      *titlebar_height = 48;
++    }
    } else {
-     // If the vertical tab strip is uncollapsed, then lay out the buttons
-     // horizontally. The exact y-level of the buttons depends on if they can lay
-@@ -788,7 +922,7 @@ bool VerticalTabStripTopContainer::IsPositionInWindowCaption(
-        {arc_logo_button_.get(), arc_sidebar_button_.get(),
-         arc_downloads_button_.get(), arc_back_button_.get(),
-         arc_forward_button_.get(), arc_reload_button_.get(),
--        arc_extensions_.get()}) {
-+        arc_extensions_.get(), arc_more_button_.get()}) {
-     if (arc_button && IsHitInView(arc_button, point)) {
-       return false;
-     }
-@@ -1026,8 +1160,13 @@ void VerticalTabStripTopContainer::ScheduleUpdateExtensions() {
- void VerticalTabStripTopContainer::UpdateExtensions() {
-   BrowserView* browser_view = BrowserView::GetBrowserViewForBrowser(browser_);
-   ToolbarView* toolbar = browser_view ? browser_view->toolbar() : nullptr;
--  const bool take = arc_logo_button_ && GetWidget() && IsDrawn() && toolbar &&
--                    !browser_view->IsToolbarVisible();
-+  bool take = arc_logo_button_ && GetWidget() && IsDrawn() && toolbar &&
-+              !browser_view->IsToolbarVisible();
+     *override_titlebar_height = false;
+     *titlebar_height = 0;
+diff --git a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
+index 9ca72b0..528c8ae 100644
+--- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
++++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
+@@ -189,12 +189,19 @@ VerticalTabStripRegionView::VerticalTabStripRegionView(
+       views::kFlexBehaviorKey,
+       views::FlexSpecification(views::MinimumFlexSizeRule::kPreferred,
+                                views::MaximumFlexSizeRule::kPreferred));
 +#if BUILDFLAG(IS_MAC)
-+  // Arc for macOS' header has no room for them: Site Controls in the "..."
-+  // menu shows every extension.
-+  take = false;
++  // Alerse: Arc for macOS' Space bar plates reach 8 pt from the sidebar's
++  // sides.
++  constexpr int kBottomHorizontalPadding = 8;
++#else
++  const int kBottomHorizontalPadding = region_horizontal_padding;
 +#endif
-   if (!take) {
-     ReturnExtensions();
-     return;
-diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h
-index fd6d834..02abaaa 100644
---- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h
-+++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h
-@@ -162,6 +162,8 @@ class VerticalTabStripTopContainer : public views::View,
-   raw_ptr<views::View> arc_back_button_ = nullptr;
-   raw_ptr<views::View> arc_forward_button_ = nullptr;
-   raw_ptr<views::View> arc_reload_button_ = nullptr;
-+  // Alerse: Arc for macOS' "..." button, after back and forward.
-+  raw_ptr<views::View> arc_more_button_ = nullptr;
-   raw_ptr<views::View> arc_extensions_ = nullptr;
-   raw_ptr<views::View> arc_extensions_placeholder_ = nullptr;
-   base::ScopedObservation<views::View, views::ViewObserver>
+   bottom_button_container_->SetProperty(
+       views::kMarginsKey,
+       gfx::Insets::TLBR(
+           GetLayoutConstant(
+               LayoutConstant::kVerticalTabStripCollapsedVerticalPadding),
+-          region_horizontal_padding, 0, region_horizontal_padding));
++          kBottomHorizontalPadding, 0, kBottomHorizontalPadding));
+ 
+   gemini_button_ =
+       content_area_view_->AddChildView(std::make_unique<views::View>());
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-index b423530..3f7b71a 100644
+index cc96f28..57647e2 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-@@ -818,6 +818,12 @@ void LocationBarView::SetAlerseCompact(bool compact) {
+@@ -811,6 +811,12 @@ void LocationBarView::SetAlerseCompact(bool compact) {
    }
    UpdateAlerseAlignment();
    InvalidateLayout();
@@ -256,7 +74,7 @@ index b423530..3f7b71a 100644
  }
  
  void LocationBarView::SetAlerseCentered(bool centered) {
-@@ -865,19 +871,22 @@ void LocationBarView::SetAlerseCommandBar(bool command_bar) {
+@@ -858,19 +864,22 @@ void LocationBarView::SetAlerseCommandBar(bool command_bar) {
    }
    alerse_command_bar_ = command_bar;
    // Arc for Windows' command bar sets what you type 16 px high, larger than
@@ -284,7 +102,7 @@ index b423530..3f7b71a 100644
    RefreshBackground();
    InvalidateLayout();
  }
-@@ -912,6 +921,12 @@ std::optional<std::u16string> LocationBarView::GetAlersePlaceholder() const {
+@@ -905,6 +914,12 @@ std::optional<std::u16string> LocationBarView::GetAlersePlaceholder() const {
    }
    // Arc's sidebar says "Search..." where there is no address, not which
    // search engine; Arc's command bar shows none.
@@ -297,7 +115,7 @@ index b423530..3f7b71a 100644
    return alerse_command_bar_ ? std::u16string() : l10n_util::GetStringUTF16(IDS_ALERSE_SIDEBAR_PLACEHOLDER);
  }
  
-@@ -987,13 +1002,27 @@ void LocationBarView::OnPaintBackground(gfx::Canvas* canvas) {
+@@ -980,13 +995,27 @@ void LocationBarView::OnPaintBackground(gfx::Canvas* canvas) {
      const gfx::ImageSkia magnifier = gfx::CreateVectorIcon(
          vector_icons::kAlerseSearchIcon, 16,
          GetColorProvider()->GetColor(kColorOmniboxText));
@@ -325,7 +143,7 @@ index b423530..3f7b71a 100644
    }
    if (alerse_pill_bounds_.IsEmpty()) {
      return;
-@@ -1021,6 +1050,12 @@ void LocationBarView::SetAlerseHovered(bool hovered) {
+@@ -1014,6 +1043,12 @@ void LocationBarView::SetAlerseHovered(bool hovered) {
    }
    alerse_hovered_ = hovered;
    InvalidateLayout();
@@ -338,7 +156,7 @@ index b423530..3f7b71a 100644
  }
  
  void LocationBarView::Layout(PassKey) {
-@@ -1313,7 +1348,18 @@ void LocationBarView::Layout(PassKey) {
+@@ -1293,7 +1328,18 @@ void LocationBarView::Layout(PassKey) {
      LayoutAlerseCentered();
    } else if (IsAlerseSidebarSearch()) {
      // The text 36 px in, after the magnifier (OnPaintBackground).
@@ -357,7 +175,7 @@ index b423530..3f7b71a 100644
      location_icon_view_->SetVisible(false);
      omnibox_view_->SetBounds(kTextInset, omnibox_view_->y(),
                               std::max(0, omnibox_view_->bounds().right() -
-@@ -1323,6 +1369,10 @@ void LocationBarView::Layout(PassKey) {
+@@ -1303,6 +1349,10 @@ void LocationBarView::Layout(PassKey) {
      // Arc's command bar: a magnifier 20 px into the panel (OnPaintBackground)
      // and the address 51 px in; this row sits 6 px into the panel.
      constexpr int kTextInset = 51 - 6;
@@ -368,7 +186,7 @@ index b423530..3f7b71a 100644
      location_icon_view_->SetVisible(false);
      omnibox_view_->SetBounds(kTextInset, omnibox_view_->y(),
                               std::max(0, omnibox_view_->bounds().right() -
-@@ -1754,6 +1804,16 @@ void LocationBarView::RefreshBackground() {
+@@ -1729,6 +1779,16 @@ void LocationBarView::RefreshBackground() {
      // In Arc's command bar the panel behind paints the row.
      background_color_ = color_provider->GetColor(kColorOmniboxResultsBackground);
      SetBackground(nullptr);
@@ -385,24 +203,8 @@ index b423530..3f7b71a 100644
    } else if (is_popup_mode_) {
      SetBackground(views::CreateSolidBackground(background_color_));
    } else {
-diff --git a/chrome/browser/ui/views/frame/browser_native_widget_mac.mm b/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
-index 73a8db2..40247ca 100644
---- a/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
-+++ b/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
-@@ -287,6 +287,11 @@ void BrowserNativeWidgetMac::GetWindowFrameTitlebarHeight(
-     if (!browser_view_->ShouldDrawTabStrip()) {
-       *titlebar_height += kWebAppMenuMargin * 2;
-     }
-+    // Alerse: Arc for macOS centres its window controls 24 pt down, in line
-+    // with the sidebar's header row.
-+    if (browser_view_->IsAlerseSidebarShown()) {
-+      *titlebar_height = 48;
-+    }
-   } else {
-     *override_titlebar_height = false;
-     *titlebar_height = 0;
 diff --git a/chrome/browser/ui/views/omnibox/rounded_omnibox_results_frame.cc b/chrome/browser/ui/views/omnibox/rounded_omnibox_results_frame.cc
-index 7e02826..ab11e27 100644
+index 3278446..2b1a3fc 100644
 --- a/chrome/browser/ui/views/omnibox/rounded_omnibox_results_frame.cc
 +++ b/chrome/browser/ui/views/omnibox/rounded_omnibox_results_frame.cc
 @@ -31,6 +31,14 @@
@@ -506,7 +308,7 @@ index 7e02826..ab11e27 100644
  
  #if !defined(USE_AURA)
  
-@@ -341,7 +426,7 @@ gfx::Insets RoundedOmniboxResultsFrame::GetContentInsets() {
+@@ -341,7 +426,7 @@ gfx::Insets RoundedOmniboxResultsFrame::GetLocationBarAlignmentInsets() {
  // Popups that paint their own shadow reserve this margin as `body` padding.
  // LINT.IfChange(ShadowInsets)
  gfx::Insets RoundedOmniboxResultsFrame::GetShadowInsets() {
@@ -515,7 +317,7 @@ index 7e02826..ab11e27 100644
  }
  // LINT.ThenChange(//chrome/browser/resources/omnibox_popup/omnibox_popup_document_style.css:ShadowMargin)
  
-@@ -374,6 +459,10 @@ void RoundedOmniboxResultsFrame::SetTopBackgroundVisible(bool visible) {
+@@ -374,6 +459,10 @@ void RoundedOmniboxResultsFrame::SetCutoutVisibility(bool visible) {
  }
  
  void RoundedOmniboxResultsFrame::SetElevation(int elevation) {
@@ -526,7 +328,7 @@ index 7e02826..ab11e27 100644
    const int corner_radius = kAlerseCommandBarRadius;
    auto border = std::make_unique<views::BubbleBorder>(
        views::BubbleBorder::Arrow::NONE,
-@@ -391,6 +480,10 @@ void RoundedOmniboxResultsFrame::Layout(PassKey) {
+@@ -392,6 +481,10 @@ void RoundedOmniboxResultsFrame::Layout(PassKey) {
    // animated smoothly.
    // TODO(tapted): Investigate using a static Widget size.
    gfx::Rect bounds = GetContentsBounds();
@@ -537,7 +339,7 @@ index 7e02826..ab11e27 100644
    contents_host_->SetBoundsRect(bounds);
  
    if (top_background_->GetVisible()) {
-@@ -450,10 +543,10 @@ void RoundedOmniboxResultsFrame::OnThemeChanged() {
+@@ -466,10 +559,10 @@ void RoundedOmniboxResultsFrame::OnThemeChanged() {
    if (draw_shadow_in_webui_) {
      return;
    }
@@ -552,53 +354,251 @@ index 7e02826..ab11e27 100644
  }
  
  void RoundedOmniboxResultsFrame::AddedToWidget() {
-diff --git a/chrome/browser/ui/layout_constants.cc b/chrome/browser/ui/layout_constants.cc
-index f606c52..263a877 100644
---- a/chrome/browser/ui/layout_constants.cc
-+++ b/chrome/browser/ui/layout_constants.cc
-@@ -175,7 +175,13 @@ int GetLayoutConstant(LayoutConstant constant) {
-     case LayoutConstant::kVerticalTabStripHorizontalPadding:
-       return 12;
-     case LayoutConstant::kVerticalTabStripUncollapsedVerticalPadding:
+diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
+index d9ed179..be67a02 100644
+--- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
++++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
+@@ -45,10 +45,13 @@
+ #include "ui/color/color_id.h"
+ #include "ui/compositor/layer.h"
+ #include "ui/gfx/canvas.h"
++#include "ui/gfx/geometry/rect_f.h"
++#include "ui/gfx/geometry/vector2d_f.h"
+ #include "ui/gfx/color_utils.h"
+ #include "ui/views/accessibility/view_accessibility.h"
+ #include "ui/views/background.h"
+ #include "ui/views/actions/action_view_controller.h"
++#include "ui/base/accelerators/accelerator.h"
+ #include "ui/views/animation/ink_drop.h"
+ #include "ui/views/controls/button/image_button.h"
+ #include "ui/views/controls/button/image_button_factory.h"
+@@ -90,6 +93,43 @@ constexpr int kArcHeaderEdge = 12;
+ constexpr int kArcHeaderEdge = 18;
+ #endif
+ constexpr int kArcHeaderCenter = 20;
 +#if BUILDFLAG(IS_MAC)
-+      // Alerse: Arc for macOS' Space bar plates end 9 pt above the
-+      // window's bottom.
-+      return 9;
-+#else
-       return 12;
++// Arc for macOS' header is one row after the window controls: back, forward
++// and "...", 28 pt apart, the first centred 88 pt into the window; the
++// address field starts 46 pt down, 4 pt below this container.
++constexpr int kArcMacRowPitch = 28;
++constexpr int kArcMacFirstCenterX = 88;
++constexpr int kArcMacRowCenterY = 24;
++constexpr int kArcMacHeaderHeight = 34;
++// Arc for macOS' arrows are 13 pt wide: 22 pt icons.
++constexpr int kArcMacIconSize = 22;
++
++// Arc for macOS' "..." button: three 3 pt dots 5 pt apart. It opens the
++// header menu (alerse_app_menu.h).
++class ArcMoreButton : public views::Button {
++  METADATA_HEADER(ArcMoreButton, views::Button)
++
++ public:
++  explicit ArcMoreButton(PressedCallback callback)
++      : views::Button(std::move(callback)) {
++    SetTooltipText(l10n_util::GetStringUTF16(IDS_ALERSE_MORE));
++    GetViewAccessibility().SetName(l10n_util::GetStringUTF16(IDS_ALERSE_MORE));
++  }
++
++  void PaintButtonContents(gfx::Canvas* canvas) override {
++    cc::PaintFlags flags;
++    flags.setAntiAlias(true);
++    flags.setColor(SkColorSetRGB(0xA1, 0xA1, 0xA1));
++    const gfx::PointF center = gfx::RectF(GetLocalBounds()).CenterPoint();
++    for (int i = -1; i <= 1; ++i) {
++      canvas->DrawCircle(center + gfx::Vector2dF(i * 5.0f, 0), 1.5f, flags);
++    }
++  }
++};
++
++BEGIN_METADATA(ArcMoreButton)
++END_METADATA
 +#endif
-     case LayoutConstant::kVerticalTabStripCollapsedVerticalPadding:
-       return 8;
-     case LayoutConstant::kVerticalTabStripComboButtonIconSize:
-diff --git a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
-index bda23d2..fb01980 100644
---- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
-+++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
-@@ -188,12 +188,19 @@ VerticalTabStripRegionView::VerticalTabStripRegionView(
-       views::kFlexBehaviorKey,
-       views::FlexSpecification(views::MinimumFlexSizeRule::kPreferred,
-                                views::MaximumFlexSizeRule::kPreferred));
-+#if BUILDFLAG(IS_MAC)
-+  // Alerse: Arc for macOS' Space bar plates reach 8 pt from the sidebar's
-+  // sides.
-+  constexpr int kBottomHorizontalPadding = 8;
-+#else
-+  const int kBottomHorizontalPadding = region_horizontal_padding;
-+#endif
-   bottom_button_container_->SetProperty(
-       views::kMarginsKey,
-       gfx::Insets::TLBR(
-           GetLayoutConstant(
-               LayoutConstant::kVerticalTabStripCollapsedVerticalPadding),
--          region_horizontal_padding, 0, region_horizontal_padding));
-+          kBottomHorizontalPadding, 0, kBottomHorizontalPadding));
  
-   gemini_button_ =
-       content_area_view_->AddChildView(std::make_unique<views::View>());
+ #if !BUILDFLAG(IS_MAC)
+ // Arc for Windows' header icons: thin glyphs a shade off white.
+@@ -287,15 +327,64 @@ VerticalTabStripTopContainer::VerticalTabStripTopContainer(
+               chrome::ExecuteCommand(browser, command);
+             },
+             base::Unretained(browser_), nav.command),
+-        nav.icon, kArcHeaderIconSize);
++        nav.icon,
++#if BUILDFLAG(IS_MAC)
++        // Arc for macOS' arrows are larger than its other header icons.
++        kArcMacIconSize
++#else
++        kArcHeaderIconSize
++#endif
++    );
+     StyleArcHeaderButton(button.get());
++#if BUILDFLAG(IS_MAC)
++    // Arc for macOS names the shortcut, as the menu bar's: Cmd+[ and Cmd+].
++    std::u16string tooltip = l10n_util::GetStringUTF16(nav.name);
++    if (nav.command != IDC_RELOAD) {
++      tooltip += u"  " + ui::Accelerator(nav.command == IDC_BACK
++                                             ? ui::VKEY_OEM_4
++                                             : ui::VKEY_OEM_6,
++                                         ui::EF_COMMAND_DOWN)
++                             .GetShortcutText();
++    }
++    button->SetTooltipText(tooltip);
++#else
+     button->SetTooltipText(l10n_util::GetStringUTF16(nav.name));
++#endif
+     button->GetViewAccessibility().SetName(l10n_util::GetStringUTF16(nav.name));
+     button->SetEnabled(chrome::IsCommandEnabled(browser_, nav.command));
++#if BUILDFLAG(IS_MAC)
++    // Arc shows no plate on a dimmed arrow.
++    views::InkDrop::Get(button.get())
++        ->SetMode(button->GetEnabled() ? views::InkDropHost::InkDropMode::ON
++                                       : views::InkDropHost::InkDropMode::OFF);
++#endif
+     *nav.button = AddChildView(std::move(button));
+     chrome::AddCommandObserver(browser_, nav.command, this);
+   }
+ 
++#if BUILDFLAG(IS_MAC)
++  arc_more_button_ = AddChildView(std::make_unique<ArcMoreButton>(
++      base::BindRepeating(
++          [](VerticalTabStripTopContainer* container) {
++            alerse::ShowHeaderMenu(
++                container->browser_, container->arc_more_button_,
++                base::BindRepeating(
++                    [](tabs::VerticalTabStripStateController* controller) {
++                      controller->RequestCollapse(!controller->IsCollapsed());
++                    },
++                    base::Unretained(container->state_controller_.get())));
++          },
++          base::Unretained(this))));
++  StyleArcHeaderButton(static_cast<views::Button*>(arc_more_button_.get()));
++  // Arc for macOS keeps only back and forward in its header; the rest is in
++  // the "..." menu and the menu bar.
++  for (views::View* button :
++       {arc_logo_button_.get(), arc_sidebar_button_.get(),
++        arc_downloads_button_.get(), arc_reload_button_.get()}) {
++    button->SetVisible(false);
++  }
++#endif
++
+   combo_button_ = AddChildView(std::make_unique<TabStripComboButton>(
+       browser_, TabStripComboButton::Context::kVerticalTabStrip));
+   combo_button_->SetPaintToLayer();
+@@ -345,6 +434,11 @@ void VerticalTabStripTopContainer::EnabledStateChangedForCommand(int id,
+                         : id == IDC_FORWARD ? arc_forward_button_.get()
+                                             : arc_reload_button_.get();
+   button->SetEnabled(enabled);
++#if BUILDFLAG(IS_MAC)
++  views::InkDrop::Get(button)->SetMode(
++      enabled ? views::InkDropHost::InkDropMode::ON
++              : views::InkDropHost::InkDropMode::OFF);
++#endif
+ }
+ 
+ void VerticalTabStripTopContainer::Layout(PassKey) {
+@@ -414,7 +508,8 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
+     for (views::View* arc_button :
+          {arc_logo_button_.get(), arc_sidebar_button_.get(),
+           arc_downloads_button_.get(), arc_back_button_.get(),
+-          arc_forward_button_.get(), arc_reload_button_.get()}) {
++          arc_forward_button_.get(), arc_reload_button_.get(),
++          arc_more_button_.get()}) {
+       if (arc_button) {
+         layout.child_layouts.emplace_back(arc_button, false, gfx::Rect());
+       }
+@@ -504,6 +599,43 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
+     // toolbar (Windows) the row lines up with it and the toolbar has the
+     // navigation buttons.
+     const ArcHeaderGrid grid = GetArcHeaderGrid();
++#if BUILDFLAG(IS_MAC)
++    {
++      int first_x = grid.second_row_x + kArcMacFirstCenterX;
++      int center_y = grid.first_row_center;
++      if (const views::Widget* window =
++              GetWidget() ? GetWidget()->GetTopLevelWidget() : nullptr) {
++        gfx::Point edge =
++            window->GetWindowBoundsInScreen().origin() +
++            gfx::Vector2d(kArcMacFirstCenterX, kArcMacRowCenterY);
++        views::View::ConvertPointFromScreen(this, &edge);
++        first_x = edge.x();
++        center_y = edge.y();
++      }
++      views::View* const row[] = {arc_back_button_.get(),
++                                  arc_forward_button_.get(),
++                                  arc_more_button_.get()};
++      for (size_t i = 0; i < std::size(row); ++i) {
++        layout.child_layouts.emplace_back(
++            row[i], true,
++            gfx::Rect(first_x + static_cast<int>(i) * kArcMacRowPitch -
++                          kArcHeaderButtonSize / 2,
++                      center_y - kArcHeaderButtonSize / 2,
++                      kArcHeaderButtonSize, kArcHeaderButtonSize));
++      }
++      for (views::View* hidden :
++           {arc_logo_button_.get(), arc_sidebar_button_.get(),
++            arc_downloads_button_.get(), arc_reload_button_.get(),
++            arc_extensions_.get(),
++            static_cast<views::View*>(collapse_button_.get()),
++            static_cast<views::View*>(combo_button_.get())}) {
++        if (hidden) {
++          layout.child_layouts.emplace_back(hidden, false, gfx::Rect());
++        }
++      }
++      host_size.set_height(kArcMacHeaderHeight);
++    }
++#else
+     const size_t row_count = toolbar_height_ > 0 ? 1 : 2;
+     views::View* const rows[2][3] = {
+         {arc_logo_button_.get(), arc_sidebar_button_.get(),
+@@ -550,6 +682,7 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
+         layout.child_layouts.emplace_back(chromium_button, false, gfx::Rect());
+       }
+     }
++#endif
+   } else {
+     // If the vertical tab strip is uncollapsed, then lay out the buttons
+     // horizontally. The exact y-level of the buttons depends on if they can lay
+@@ -778,7 +911,7 @@ bool VerticalTabStripTopContainer::IsPositionInWindowCaption(
+        {arc_logo_button_.get(), arc_sidebar_button_.get(),
+         arc_downloads_button_.get(), arc_back_button_.get(),
+         arc_forward_button_.get(), arc_reload_button_.get(),
+-        arc_extensions_.get()}) {
++        arc_extensions_.get(), arc_more_button_.get()}) {
+     if (arc_button && IsHitInView(arc_button, point)) {
+       return false;
+     }
+@@ -997,8 +1130,13 @@ void VerticalTabStripTopContainer::ScheduleUpdateExtensions() {
+ void VerticalTabStripTopContainer::UpdateExtensions() {
+   BrowserView* browser_view = BrowserView::GetBrowserViewForBrowser(browser_);
+   ToolbarView* toolbar = browser_view ? browser_view->toolbar() : nullptr;
+-  const bool take = arc_logo_button_ && GetWidget() && IsDrawn() && toolbar &&
+-                    !browser_view->IsToolbarVisible();
++  bool take = arc_logo_button_ && GetWidget() && IsDrawn() && toolbar &&
++              !browser_view->IsToolbarVisible();
++#if BUILDFLAG(IS_MAC)
++  // Arc for macOS' header has no room for them: Site Controls in the "..."
++  // menu shows every extension.
++  take = false;
++#endif
+   if (!take) {
+     ReturnExtensions();
+     return;
+diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h
+index 09861b5..3f82cf2 100644
+--- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h
++++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h
+@@ -166,6 +166,8 @@ class VerticalTabStripTopContainer : public views::View,
+   raw_ptr<views::View> arc_back_button_ = nullptr;
+   raw_ptr<views::View> arc_forward_button_ = nullptr;
+   raw_ptr<views::View> arc_reload_button_ = nullptr;
++  // Alerse: Arc for macOS' "..." button, after back and forward.
++  raw_ptr<views::View> arc_more_button_ = nullptr;
+   raw_ptr<views::View> arc_extensions_ = nullptr;
+   raw_ptr<views::View> arc_extensions_placeholder_ = nullptr;
+   base::ScopedObservation<views::View, views::ViewObserver>
 diff --git a/ui/gfx/harfbuzz_font_skia.cc b/ui/gfx/harfbuzz_font_skia.cc
+index 3ab4a3c..0dfe3d5 100644
 --- a/ui/gfx/harfbuzz_font_skia.cc
 +++ b/ui/gfx/harfbuzz_font_skia.cc
-@@ -301,6 +301,12 @@
+@@ -330,6 +330,12 @@ hb_font_t* CreateHarfBuzzFont(sk_sp<SkTypeface> skia_face,
  
    const int scale = SkiaScalarToHarfBuzzUnits(text_size);
    hb_font_set_scale(harfbuzz_font, scale, scale);

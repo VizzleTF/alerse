@@ -1,17 +1,5 @@
-diff --git a/components/vector_icons/BUILD.gn b/components/vector_icons/BUILD.gn
---- a/components/vector_icons/BUILD.gn
-+++ b/components/vector_icons/BUILD.gn
-@@ -19,6 +19,8 @@
-       "alerse_download.icon",
-       "alerse_forward.icon",
-       "alerse_link.icon",
-+      "alerse_mac_back.icon",
-+      "alerse_mac_forward.icon",
-       "alerse_reload.icon",
-       "alerse_search.icon",
-       "alerse_sidebar.icon",
 diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-index a9a6182..9a6a761 100644
+index a8ace0c..6624cb6 100644
 --- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
 +++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
 @@ -154,23 +154,21 @@ class ArcMoreButton : public views::Button,
@@ -100,7 +88,7 @@ index a9a6182..9a6a761 100644
  #endif
  
  #if !BUILDFLAG(IS_MAC)
-@@ -365,6 +411,13 @@ VerticalTabStripTopContainer::VerticalTabStripTopContainer(
+@@ -375,6 +421,13 @@ VerticalTabStripTopContainer::VerticalTabStripTopContainer(
    // The toolbar's icons.
    const bool rounded = features::IsRoundedIconsEnabled();
    const NavButton nav_buttons[] = {
@@ -114,7 +102,7 @@ index a9a6182..9a6a761 100644
        {IDC_BACK,
         rounded ? vector_icons::kArrowBackIcon
                 : vector_icons::kBackArrowChromeRefreshOldIcon,
-@@ -373,26 +426,25 @@ VerticalTabStripTopContainer::VerticalTabStripTopContainer(
+@@ -383,26 +436,25 @@ VerticalTabStripTopContainer::VerticalTabStripTopContainer(
         rounded ? vector_icons::kArrowForwardIcon
                 : vector_icons::kForwardArrowChromeRefreshOldIcon,
         IDS_ALERSE_FORWARD, &arc_forward_button_},
@@ -151,3 +139,16 @@ index a9a6182..9a6a761 100644
      StyleArcHeaderButton(button.get());
  #if BUILDFLAG(IS_MAC)
      // Arc for macOS' pill: "Go back" with Cmd [ as keycaps, as the menu
+diff --git a/components/vector_icons/BUILD.gn b/components/vector_icons/BUILD.gn
+index e5bd276..fbe2ede 100644
+--- a/components/vector_icons/BUILD.gn
++++ b/components/vector_icons/BUILD.gn
+@@ -19,6 +19,8 @@ if (current_toolchain == default_toolchain) {
+       "alerse_download.icon",
+       "alerse_forward.icon",
+       "alerse_link.icon",
++      "alerse_mac_back.icon",
++      "alerse_mac_forward.icon",
+       "alerse_reload.icon",
+       "alerse_search.icon",
+       "alerse_sidebar.icon",

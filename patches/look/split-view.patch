@@ -1,8 +1,8 @@
 diff --git a/chrome/app/chrome_command_ids.h b/chrome/app/chrome_command_ids.h
-index 39744cf..9c56500 100644
+index d782042..9a253e6 100644
 --- a/chrome/app/chrome_command_ids.h
 +++ b/chrome/app/chrome_command_ids.h
-@@ -312,6 +312,12 @@
+@@ -303,6 +303,12 @@
  #define IDC_ALERSE_TOGGLE_PINNED 40401
  // Alerse: Arc's Copy URL as Markdown.
  #define IDC_ALERSE_COPY_URL_MARKDOWN 40402
@@ -16,10 +16,10 @@ index 39744cf..9c56500 100644
  // Spell-check
  #define IDC_SPELLCHECK_SUGGESTION_0     41000
 diff --git a/chrome/browser/global_keyboard_shortcuts_mac.mm b/chrome/browser/global_keyboard_shortcuts_mac.mm
-index 1bbe4c5..712ec10 100644
+index 4e41528..38177e5 100644
 --- a/chrome/browser/global_keyboard_shortcuts_mac.mm
 +++ b/chrome/browser/global_keyboard_shortcuts_mac.mm
-@@ -149,6 +149,13 @@
+@@ -149,6 +149,13 @@ const std::vector<KeyboardShortcutData>& GetShortcutsNotPresentInMainMenu() {
        {true,  false, false, true,  kVK_ANSI_C,            IDC_DEV_TOOLS_INSPECT},
        {true,  false, false, true,  kVK_DownArrow,         IDC_FOCUS_NEXT_PANE},
        {true,  false, false, true,  kVK_UpArrow,           IDC_FOCUS_PREVIOUS_PANE},
@@ -34,13 +34,13 @@ index 1bbe4c5..712ec10 100644
        {true,  false, false, true,  kVK_ANSI_R,            IDC_SHOW_READING_MODE_KEYBOARD},
      });
 diff --git a/chrome/browser/ui/accelerator_table.cc b/chrome/browser/ui/accelerator_table.cc
-index 031fd4d..c277067 100644
+index 0a5fd02..b13efa7 100644
 --- a/chrome/browser/ui/accelerator_table.cc
 +++ b/chrome/browser/ui/accelerator_table.cc
-@@ -256,10 +256,17 @@ const AcceleratorMapping kAcceleratorMap[] = {
-     {ui::VKEY_J, ui::EF_CONTROL_DOWN, IDC_SHOW_DOWNLOADS},
-     {ui::VKEY_H, ui::EF_CONTROL_DOWN, IDC_SHOW_HISTORY},
- #if !BUILDFLAG(IS_CHROMEOS)
+@@ -200,10 +200,17 @@ constexpr AcceleratorMapping kNonChromeOSAcceleratorMap[] = {
+     // On Windows, all VKEY_BROWSER_* keys except VKEY_BROWSER_SEARCH are
+     // handled via WM_APPCOMMAND.
+     {ui::VKEY_BROWSER_SEARCH, ui::EF_NONE, IDC_FOCUS_SEARCH},
 -    // On Chrome OS, these keys are assigned to change UI scale.
 +    // Alerse: Arc's Add Split View, Close this Split Pane and Switch to
 +    // Split View 1 and 2, as on macOS; Chromium's zoom keeps Ctrl+= and
@@ -55,25 +55,21 @@ index 031fd4d..c277067 100644
 +     IDC_ALERSE_FOCUS_SPLIT_1},
 +    {ui::VKEY_2, ui::EF_SHIFT_DOWN | ui::EF_CONTROL_DOWN,
 +     IDC_ALERSE_FOCUS_SPLIT_2},
- #endif  // !BUILDFLAG(IS_CHROMEOS)
- #endif  // !BUILDFLAG(IS_MAC)
  };
-@@ -324,10 +331,9 @@ std::vector<AcceleratorMapping> GetAcceleratorList() {
-                          std::begin(kDevToolsAcceleratorMap),
-                          std::end(kDevToolsAcceleratorMap));
+ #endif  // !BUILDFLAG(IS_MAC) && !BUILDFLAG(IS_CHROMEOS)
  
--#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
--    accelerators->emplace_back(AcceleratorMapping(
--        {ui::VKEY_N, ui::EF_SHIFT_DOWN | ui::EF_ALT_DOWN, IDC_NEW_SPLIT_TAB}));
--#elif BUILDFLAG(IS_CHROMEOS)
-+    // Alerse: Add Split View is Arc's Ctrl+Shift+= (kAcceleratorMap) on
-+    // Windows and Linux, so menus show that key, not Alt+Shift+N.
-+#if BUILDFLAG(IS_CHROMEOS)
-     accelerators->emplace_back(
-         AcceleratorMapping({ui::VKEY_N, ui::EF_CONTROL_DOWN | ui::EF_ALT_DOWN,
-                             IDC_NEW_SPLIT_TAB}));
+@@ -256,7 +263,8 @@ constexpr AcceleratorMapping kLinuxAndWinAcceleratorMap[] = {
+     {ui::VKEY_NEXT, ui::EF_CONTROL_DOWN | ui::EF_SHIFT_DOWN, IDC_MOVE_TAB_NEXT},
+     {ui::VKEY_PRIOR, ui::EF_CONTROL_DOWN | ui::EF_SHIFT_DOWN,
+      IDC_MOVE_TAB_PREVIOUS},
+-    {ui::VKEY_N, ui::EF_SHIFT_DOWN | ui::EF_ALT_DOWN, IDC_NEW_SPLIT_TAB},
++    // Alerse: Add Split View is Arc's Ctrl+Shift+= (kNonChromeOSAcceleratorMap)
++    // on Windows and Linux, so menus show that key, not Alt+Shift+N.
+ };
+ #endif  // BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_WIN)
+ 
 diff --git a/chrome/browser/ui/browser_command_controller.cc b/chrome/browser/ui/browser_command_controller.cc
-index 3df71c6..7a4c003 100644
+index cf1e322..92ddbcf 100644
 --- a/chrome/browser/ui/browser_command_controller.cc
 +++ b/chrome/browser/ui/browser_command_controller.cc
 @@ -29,6 +29,7 @@
@@ -84,7 +80,7 @@ index 3df71c6..7a4c003 100644
  #include "chrome/browser/bookmarks/bookmark_model_factory.h"
  #include "chrome/browser/browser_process.h"
  #include "chrome/browser/browsing_data/browsing_data_important_sites_util.h"
-@@ -556,6 +557,8 @@ bool BrowserCommandController::IsReservedCommandOrKey(
+@@ -563,6 +564,8 @@ bool BrowserCommandController::IsReservedCommandOrKey(
  void BrowserCommandController::TabStateChanged() {
    UpdateCommandsForTabState();
    UpdateCommandsForWebContentsFocus();
@@ -93,7 +89,7 @@ index 3df71c6..7a4c003 100644
  }
  
  void BrowserCommandController::ZoomStateChanged() {
-@@ -1012,6 +1015,14 @@ void BrowserCommandController::HandleCommandWithDisposition(
+@@ -1030,6 +1033,14 @@ void BrowserCommandController::HandleCommandWithDisposition(
      case IDC_ALERSE_CLEAR_TODAY:
        alerse::RunSpaceCommand(browser_, id);
        break;
@@ -108,7 +104,7 @@ index 3df71c6..7a4c003 100644
      // Alerse: imports Arc's Spaces and other browsers' bookmarks.
      case IDC_ALERSE_IMPORT:
        ShowSingletonTab(browser_, GURL("chrome://alerse-import/"));
-@@ -1749,6 +1760,12 @@ void BrowserCommandController::TabGroupedStateChanged(
+@@ -1774,6 +1785,12 @@ void BrowserCommandController::TabGroupedStateChanged(
    UpdateCommandsForTabStripStateChanged();
  }
  
@@ -121,7 +117,7 @@ index 3df71c6..7a4c003 100644
  void BrowserCommandController::OnTabBlockedStateChanged(
      tabs::TabInterface* tab) {
    PrintingStateChanged();
-@@ -2892,9 +2909,23 @@ void BrowserCommandController::UpdateCommandsForTabStripStateChanged() {
+@@ -2929,9 +2946,23 @@ void BrowserCommandController::UpdateCommandsForTabStripStateChanged() {
                                           CanCloseOtherTabs(browser_));
    command_updater_->UpdateCommandEnabled(IDC_MOVE_TAB_TO_NEW_WINDOW,
                                           CanMoveActiveTabToNewWindow(browser_));
@@ -147,22 +143,22 @@ index 3df71c6..7a4c003 100644
                                           CanGroupAllUngroupedTabs(browser_));
  
 diff --git a/chrome/browser/ui/browser_command_controller.h b/chrome/browser/ui/browser_command_controller.h
-index 1eac817..6e6f927 100644
+index 153345b..a3fbb68 100644
 --- a/chrome/browser/ui/browser_command_controller.h
 +++ b/chrome/browser/ui/browser_command_controller.h
-@@ -151,6 +151,7 @@ class BrowserCommandController : public CommandUpdater,
+@@ -159,6 +159,7 @@ class BrowserCommandController : public CommandUpdater,
                                std::optional<tab_groups::TabGroupId> new_group,
                                tabs::TabInterface* tab,
                                int index) override;
 +  void OnSplitTabChanged(const SplitTabChange& change) override;
    void OnTabBlockedStateChanged(tabs::TabInterface* tab) override;
    void OnTabPinnedStateChanged(tabs::TabInterface* tab, int index) override;
-   void OnTabGroupFocusChanged(
+ 
 diff --git a/chrome/browser/ui/browser_commands.cc b/chrome/browser/ui/browser_commands.cc
-index 99bddb6..a16ba2d 100644
+index 5424e65..2d826f7 100644
 --- a/chrome/browser/ui/browser_commands.cc
 +++ b/chrome/browser/ui/browser_commands.cc
-@@ -1845,6 +1845,9 @@ void NewSplitTab(BrowserWindowInterface* browser,
+@@ -1825,6 +1825,9 @@ void NewSplitTab(BrowserWindowInterface* browser,
        {active_index}, split_tabs::SplitTabVisualData(layout), source);
  
    tab_strip_model->ActivateTabAt(active_index + 1);
@@ -173,7 +169,7 @@ index 99bddb6..a16ba2d 100644
  
  void AddNewTabToGroup(BrowserWindowInterface* browser) {
 diff --git a/chrome/browser/ui/cocoa/accelerators_cocoa.mm b/chrome/browser/ui/cocoa/accelerators_cocoa.mm
-index f594db8..f8b8b6c 100644
+index 3e0646e..acbc5ee 100644
 --- a/chrome/browser/ui/cocoa/accelerators_cocoa.mm
 +++ b/chrome/browser/ui/cocoa/accelerators_cocoa.mm
 @@ -134,6 +134,9 @@ const struct AcceleratorMapping {
@@ -187,7 +183,7 @@ index f594db8..f8b8b6c 100644
  
  ui::Accelerator AcceleratorForCloseWindow() {
 diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/cocoa/main_menu_builder.mm
-index eb6af9c..6a5990f 100644
+index d22bc7e..0a857be 100644
 --- a/chrome/browser/ui/cocoa/main_menu_builder.mm
 +++ b/chrome/browser/ui/cocoa/main_menu_builder.mm
 @@ -319,6 +319,20 @@ NSMenuItem* BuildViewMenu(NSApplication* nsapp,
@@ -212,6 +208,7 @@ index eb6af9c..6a5990f 100644
                    .tag(IDC_FULLSCREEN)
                    .action(@selector(toggleFullScreen:)),
 diff --git a/chrome/browser/ui/views/frame/multi_contents_view_delegate.cc b/chrome/browser/ui/views/frame/multi_contents_view_delegate.cc
+index 7598ec5..3e87bc5 100644
 --- a/chrome/browser/ui/views/frame/multi_contents_view_delegate.cc
 +++ b/chrome/browser/ui/views/frame/multi_contents_view_delegate.cc
 @@ -6,6 +6,7 @@
@@ -222,7 +219,7 @@ diff --git a/chrome/browser/ui/views/frame/multi_contents_view_delegate.cc b/chr
  #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
  #include "chrome/browser/ui/navigator/browser_navigator.h"
  #include "chrome/browser/ui/navigator/browser_navigator_params.h"
-@@ -91,6 +92,14 @@
+@@ -91,6 +92,14 @@ void MultiContentsViewDelegateImpl::ResizeWebContents(double start_ratio,
  void MultiContentsViewDelegateImpl::HandleLinkDrop(
      MultiContentsDropTargetView::DropSide side,
      const ui::DropTargetEvent& event) {
@@ -238,6 +235,7 @@ diff --git a/chrome/browser/ui/views/frame/multi_contents_view_delegate.cc b/chr
    CHECK(!urls.empty());
    tabs::TabInterface* active_tab = tab_strip_model_->GetActiveTab();
 diff --git a/chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views.cc b/chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views.cc
+index f2b4799..cd4ae13 100644
 --- a/chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views.cc
 +++ b/chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views.cc
 @@ -15,6 +15,7 @@
@@ -248,7 +246,7 @@ diff --git a/chrome/browser/ui/views/tab_contents/chrome_web_contents_view_deleg
  #include "chrome/browser/ui/views/renderer_context_menu/render_view_context_menu_views.h"
  #include "chrome/browser/ui/views/sad_tab_view.h"
  #include "chrome/browser/ui/views/tab_contents/chrome_web_contents_view_focus_helper.h"
-@@ -184,6 +185,14 @@
+@@ -184,6 +185,14 @@ bool ChromeWebContentsViewDelegateViews::IsContextMenuShowingForTesting() {
  void ChromeWebContentsViewDelegateViews::OnPerformingDrop(
      const content::DropData& drop_data,
      DropCompletionCallback callback) {
@@ -264,6 +262,7 @@ diff --git a/chrome/browser/ui/views/tab_contents/chrome_web_contents_view_deleg
  }
  
 diff --git a/chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views_mac.mm b/chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views_mac.mm
+index e06c839..0569fff 100644
 --- a/chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views_mac.mm
 +++ b/chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views_mac.mm
 @@ -16,6 +16,7 @@
@@ -274,7 +273,7 @@ diff --git a/chrome/browser/ui/views/tab_contents/chrome_web_contents_view_deleg
  #include "chrome/browser/ui/ui_features.h"
  #include "chrome/browser/ui/views/sad_tab_view.h"
  #include "chrome/browser/ui/views/tab_contents/chrome_web_contents_view_focus_helper.h"
-@@ -167,6 +168,14 @@
+@@ -167,6 +168,14 @@ bool ChromeWebContentsViewDelegateViewsMac::TakeFocus(bool reverse) {
  void ChromeWebContentsViewDelegateViewsMac::OnPerformingDrop(
      const content::DropData& drop_data,
      DropCompletionCallback callback) {

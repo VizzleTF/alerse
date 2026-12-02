@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/vertical/BUILD.gn b/chrome/browser/ui/views/tabs/vertical/BUILD.gn
-index b0f3ec9cf42..8aa040374e4 100644
+index cbd657e..fb71915 100644
 --- a/chrome/browser/ui/views/tabs/vertical/BUILD.gn
 +++ b/chrome/browser/ui/views/tabs/vertical/BUILD.gn
 @@ -7,6 +7,7 @@ import("//chrome/common/features.gni")
@@ -19,7 +19,7 @@ index b0f3ec9cf42..8aa040374e4 100644
      "alerse_address_bar.cc",
      "alerse_sidebar_view.cc",
 diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-index ddc5bc9eec3..493bf206bc5 100644
+index 11ed943..d9ed179 100644
 --- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
 +++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
 @@ -4,6 +4,8 @@
@@ -31,7 +31,7 @@ index ddc5bc9eec3..493bf206bc5 100644
  #include "cc/paint/paint_flags.h"
  #include "chrome/app/chrome_command_ids.h"
  #include "chrome/app/vector_icons/vector_icons.h"
-@@ -107,12 +109,12 @@ void StyleArcHeaderButton(views::Button* button) {
+@@ -107,47 +109,62 @@ void StyleArcHeaderButton(views::Button* button) {
                                                  kArcHeaderButtonRadius);
  }
  
@@ -48,12 +48,15 @@ index ddc5bc9eec3..493bf206bc5 100644
        : views::Button(std::move(callback)) {
      SetTooltipText(l10n_util::GetStringUTF16(IDS_ALERSE_MENU));
      GetViewAccessibility().SetName(l10n_util::GetStringUTF16(IDS_ALERSE_MENU));
-@@ -120,34 +122,49 @@ class ArcLogoButton : public views::Button {
+     StyleArcHeaderButton(this);
    }
  
--  void PaintButtonContents(gfx::Canvas* canvas) override {
--    const gfx::PointF origin((width() - kArcHeaderIconSize) / 2.0f,
--                             (height() - kArcHeaderIconSize) / 2.0f);
++  // Alerse: Alerse's "A" (artwork/alerse_1024.png) in the header's icon
++  // color: a trunk for the left leg with a small branch off it, the right
++  // leg, and a crossbar that curls up into the right leg.
+   void PaintButtonContents(gfx::Canvas* canvas) override {
+     const gfx::PointF origin((width() - kArcHeaderIconSize) / 2.0f,
+                              (height() - kArcHeaderIconSize) / 2.0f);
 -    SkPathBuilder arch;
 -    arch.moveTo(origin.x() + 2.5f, origin.y() + 14);
 -    arch.cubicTo(origin.x() + 3.5f, origin.y() + 4, origin.x() + 6,
@@ -64,25 +67,6 @@ index ddc5bc9eec3..493bf206bc5 100644
 -    swoosh.moveTo(origin.x() + 1, origin.y() + 10.5f);
 -    swoosh.cubicTo(origin.x() + 5, origin.y() + 6.5f, origin.x() + 10,
 -                   origin.y() + 6.5f, origin.x() + 15, origin.y() + 9.5f);
--    cc::PaintFlags flags;
--    flags.setAntiAlias(true);
--    flags.setStyle(cc::PaintFlags::kStroke_Style);
--    flags.setStrokeWidth(1.4f);
--    flags.setStrokeCap(cc::PaintFlags::kRound_Cap);
--#if BUILDFLAG(IS_MAC)
--    flags.setColor(GetColorProvider()->GetColor(ui::kColorIcon));
--#else
--    flags.setColor(GetArcHeaderIconColor(*this));
--#endif
--    canvas->DrawPath(arch.detach(), flags);
--    canvas->DrawPath(swoosh.detach(), flags);
--  }
-+  // Alerse: Alerse's "A" (artwork/alerse_1024.png) in the header's icon
-+  // color: a trunk for the left leg with a small branch off it, the right
-+  // leg, and a crossbar that curls up into the right leg.
-+  void PaintButtonContents(gfx::Canvas* canvas) override {
-+    const gfx::PointF origin((width() - kArcHeaderIconSize) / 2.0f,
-+                             (height() - kArcHeaderIconSize) / 2.0f);
 +    const auto at = [&origin](float x, float y) {
 +      return SkPoint::Make(origin.x() + x, origin.y() + y);
 +    };
@@ -99,15 +83,18 @@ index ddc5bc9eec3..493bf206bc5 100644
 +    crossbar.moveTo(at(3.8f, 11.2f));
 +    crossbar.cubicTo(at(6.2f, 9.8f), at(9, 10.6f), at(10.4f, 9));
 +    crossbar.cubicTo(at(11, 8.2f), at(10.8f, 7), at(10, 6.4f));
-+    cc::PaintFlags flags;
-+    flags.setAntiAlias(true);
-+    flags.setStyle(cc::PaintFlags::kStroke_Style);
-+    flags.setStrokeCap(cc::PaintFlags::kRound_Cap);
-+#if BUILDFLAG(IS_MAC)
-+    flags.setColor(GetColorProvider()->GetColor(ui::kColorIcon));
-+#else
-+    flags.setColor(GetArcHeaderIconColor(*this));
-+#endif
+     cc::PaintFlags flags;
+     flags.setAntiAlias(true);
+     flags.setStyle(cc::PaintFlags::kStroke_Style);
+-    flags.setStrokeWidth(1.4f);
+     flags.setStrokeCap(cc::PaintFlags::kRound_Cap);
+ #if BUILDFLAG(IS_MAC)
+     flags.setColor(GetColorProvider()->GetColor(ui::kColorIcon));
+ #else
+     flags.setColor(GetArcHeaderIconColor(*this));
+ #endif
+-    canvas->DrawPath(arch.detach(), flags);
+-    canvas->DrawPath(swoosh.detach(), flags);
 +    // The trunk is the heaviest stroke, the branch the lightest.
 +    const auto stroke = [&](SkPathBuilder& path, float stroke_width) {
 +      flags.setStrokeWidth(stroke_width);
@@ -117,7 +104,7 @@ index ddc5bc9eec3..493bf206bc5 100644
 +    stroke(branch, 1.2f);
 +    stroke(right_leg, 1.5f);
 +    stroke(crossbar, 1.3f);
-+  }
+   }
  };
  
 -BEGIN_METADATA(ArcLogoButton)
@@ -125,9 +112,9 @@ index ddc5bc9eec3..493bf206bc5 100644
  END_METADATA
  
  #if !BUILDFLAG(IS_MAC)
-@@ -202,8 +219,19 @@ VerticalTabStripTopContainer::VerticalTabStripTopContainer(
-     unfocus_button_->SetVisible(false);
-   }
+@@ -197,8 +214,19 @@ VerticalTabStripTopContainer::VerticalTabStripTopContainer(
+   collapse_button_->SetProperty(views::kElementIdentifierKey,
+                                 kVerticalTabStripCollapseButtonElementId);
  
 -  arc_logo_button_ = AddChildView(std::make_unique<ArcLogoButton>(
 -      base::BindRepeating(&chrome::ShowAppMenu, base::Unretained(browser_))));

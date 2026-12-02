@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/tabs/vertical_tab_strip_state.h b/chrome/browser/ui/tabs/vertical_tab_strip_state.h
-index 2798e14..508f79c 100644
+index ef79f80..409f91d 100644
 --- a/chrome/browser/ui/tabs/vertical_tab_strip_state.h
 +++ b/chrome/browser/ui/tabs/vertical_tab_strip_state.h
 @@ -21,7 +21,9 @@ inline constexpr int kVerticalTabStripUncollapsedMinWidth = 126;
@@ -13,8 +13,277 @@ index 2798e14..508f79c 100644
  // TODO(crbug.com/465833741): Determine snapping behavior.
  inline constexpr int kVerticalTabStripCollapseSnapWidth =
      (kVerticalTabStripUncollapsedMinWidth + kVerticalTabStripCollapsedWidth) /
+diff --git a/chrome/browser/ui/views/frame/browser_native_widget_mac.mm b/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
+index dcc59fb..52849eb 100644
+--- a/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
++++ b/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
+@@ -439,6 +439,16 @@ void BrowserNativeWidgetMac::ValidateUserInterfaceItem(
+                                                : IDS_ENTER_FULLSCREEN_MAC));
+       break;
+     }
++    case IDC_TOGGLE_VERTICAL_TABS_COLLAPSE: {
++      // Alerse: Arc's View menu says Hide Sidebar or Show Sidebar.
++      const tabs::VerticalTabStripStateController* controller =
++          tabs::VerticalTabStripStateController::From(browser);
++      result->new_title.emplace(l10n_util::GetStringUTF16(
++          controller && controller->IsCollapsed()
++              ? IDS_ALERSE_MENU_SHOW_SIDEBAR
++              : IDS_ALERSE_MENU_HIDE_SIDEBAR));
++      break;
++    }
+     case IDC_SHOW_AS_TAB: {
+       // Hide this menu option if the window is tabbed or is the devtools
+       // window.
+@@ -1243,3 +1253,28 @@ void BrowserNativeWidgetMac::UpdateBackgroundColor() {
+         [NSColor colorWithSRGBRed:r green:g blue:b alpha:1.0].CGColor;
+   }
+ }
++
++// Implemented by the browser window's frame
++// (browser_native_widget_window_mac.mm).
++@interface NSView (AlerseWindowControls)
++- (void)setAlerseFloatingControls:(BOOL)floating;
++@end
++
++namespace alerse {
++
++void SetWindowControlsHidden(views::Widget* widget,
++                             bool hidden,
++                             bool floating) {
++  NSWindow* window = widget->GetNativeWindow().GetNativeNSWindow();
++  for (NSWindowButton type : {NSWindowCloseButton, NSWindowMiniaturizeButton,
++                              NSWindowZoomButton}) {
++    [window standardWindowButton:type].hidden = hidden;
++  }
++  // The frame moves them into the floating sidebar and redraws Arc's look.
++  NSView* frame = window.contentView.superview;
++  if ([frame respondsToSelector:@selector(setAlerseFloatingControls:)]) {
++    [frame setAlerseFloatingControls:floating];
++  }
++}
++
++}  // namespace alerse
+diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
+index e8e9928..14fe3aa 100644
+--- a/chrome/browser/ui/views/frame/browser_view.cc
++++ b/chrome/browser/ui/views/frame/browser_view.cc
+@@ -1486,7 +1486,13 @@ bool BrowserView::ShouldDrawWebAppFrameToolbar() const {
+ }
+ 
+ bool BrowserView::IsAlerseSidebarShown() const {
++#if BUILDFLAG(IS_MAC)
++  // Alerse: Arc for macOS' hidden sidebar floats over the page, so the
++  // toolbar stays away.
++  return ShouldDrawVerticalTabStrip();
++#else
+   return ShouldDrawVerticalTabStrip() && !IsVerticalTabStripCollapsed();
++#endif
+ }
+ 
+ views::View* BrowserView::GetAlerseAppMenuAnchor() {
+diff --git a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
+index f7b137b..64403dd 100644
+--- a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
++++ b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
+@@ -788,7 +788,13 @@ int BrowserViewTabbedLayoutImpl::GetCollapsedVerticalTabStripRelativeTop()
+ 
+   // Try to align with toolbar. But if it's not visible, then don't.
+   if (!delegate().IsToolbarVisible()) {
++#if BUILDFLAG(IS_MAC)
++    // Alerse: Arc for macOS' hidden sidebar floats over the window's whole
++    // height; it hides the window controls while it is away.
++    return 0;
++#else
+     return exclusion_height;
++#endif
+   }
+ 
+   // Gets where the bottom of the toolbar will be laid out.
+@@ -958,6 +964,17 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
+                     vertical_tab_strip_width,
+                     params.visual_client_area.height() -
+                         vertical_tab_strip_animation.top_offset);
++      // Alerse: Arc for macOS' hidden sidebar floats 5 pt in from the
++      // window's edges.
++      if (horizontal_layout.vertical_tab_strip_collapsed_state ==
++              VerticalTabStripCollapsedState::kCollapsed &&
++          vertical_tab_strip_animation.expand_on_hover_width > 0.0) {
++        const int inset = base::ClampRound(
++            5 * vertical_tab_strip_animation.expand_on_hover_width);
++        vertical_tab_strip_bounds.Offset(inset, inset);
++        vertical_tab_strip_bounds.set_height(
++            std::max(0, vertical_tab_strip_bounds.height() - 2 * inset));
++      }
+ 
+       if (layout_data_->window_state == WindowState::kFullscreenWithToolbar &&
+           layout_data_->separator_info.adjust_for_missing_separator) {
+diff --git a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
+index 528c8ae..1de0796 100644
+--- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
++++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
+@@ -16,7 +16,9 @@
+ #include "base/metrics/user_metrics.h"
+ #include "base/metrics/user_metrics_action.h"
+ #include "base/numerics/safe_conversions.h"
++#include "base/task/sequenced_task_runner.h"
+ #include "base/time/time.h"
++#include "cc/paint/paint_flags.h"
+ #include "chrome/browser/ui/actions/chrome_action_id.h"
+ #include "chrome/browser/ui/animation/browser_animation_controller.h"
+ #include "chrome/browser/ui/animation/browser_animation_types.h"
+@@ -62,11 +64,13 @@
+ #include "chrome/grit/generated_resources.h"
+ #include "components/tabs/public/tab_group.h"
+ #include "components/tabs/public/tab_interface.h"
++#include "content/public/browser/web_contents.h"
+ #include "ui/base/dragdrop/os_exchange_data.h"
+ #include "ui/base/interaction/element_tracker.h"
+ #include "ui/base/l10n/l10n_util.h"
+ #include "ui/base/metadata/metadata_impl_macros.h"
+ #include "ui/compositor/layer.h"
++#include "ui/gfx/canvas.h"
+ #include "ui/display/screen.h"
+ #include "ui/events/event.h"
+ #include "ui/gfx/geometry/point.h"
+@@ -94,10 +98,12 @@ constexpr int kSnapDistance = 15;
+ // Shadow is used in expand-on-hover mode. Shadow radius and opacity are dynamic
+ // and set by the layout.
+ constexpr int kExpandOnHoverShadowElevation = 4;
++// Alerse: Arc for macOS' floating sidebar casts a faint shadow, a few levels
++// off the page beside it (#2C2C2D by #2E2E2E), a quarter of Chromium's.
+ constexpr ShadowFrameView::ShadowAlpha kExpandOnHoverShadowAlpha(
+     {.light_key = 0.3,
+      .light_ambient = 0.0,
+-     .dark_key = 0.6,
++     .dark_key = 0.15,
+      .dark_ambient = 0.0});
+ 
+ // This is the minimum time before EOH can be triggered.
+@@ -480,8 +486,9 @@ views::ProposedLayout VerticalTabStripRegionView::CalculateProposedLayout(
+ 
+   // Lay out the top button container. Alerse: expanded, it spans the strip
+   // and places the Arc header buttons on its own grid.
+-  const int header_padding =
+-      state_controller_->IsCollapsed() ? horizontal_padding : 0;
++  bool header_collapsed = state_controller_->IsCollapsed();
++  header_collapsed = header_collapsed && !IsAlerseFloating();
++  const int header_padding = header_collapsed ? horizontal_padding : 0;
+   layout.child_layouts.push_back(
+       {.child_view = top_button_container_.get(),
+        .visible = true,
+@@ -515,6 +522,13 @@ views::ProposedLayout VerticalTabStripRegionView::CalculateProposedLayout(
+                                     .bounds = organizer_bounds});
+   }
+ 
++  // Alerse: Arc for macOS' hidden sidebar shows nothing until it floats.
++  if (state_controller_->IsCollapsed() && !IsAlerseFloating()) {
++    for (auto& child_layout : layout.child_layouts) {
++      child_layout.visible = false;
++    }
++  }
++
+   return layout;
+ }
+ 
+@@ -955,6 +969,7 @@ void VerticalTabStripRegionView::OnCollapseStateChanged(
+   if (tab_strip_view()) {
+     tab_strip_view()->SetCollapsedState(collapsed);
+   }
++  UpdateAlerseFloating();
+ 
+   if ((state == tabs::VerticalTabStripCollapseState::kCollapsing) ||
+       (state == tabs::VerticalTabStripCollapseState::kExpanded &&
+@@ -975,7 +990,12 @@ void VerticalTabStripRegionView::OnCollapseStateChanged(
+ 
+   if (state == tabs::VerticalTabStripCollapseState::kExpanded ||
+       state == tabs::VerticalTabStripCollapseState::kCollapsed) {
+-    UpdateExpandOnHoverState();
++    // Alerse: a blank page floats the hidden sidebar at once, which starts
++    // an animation; not from inside the collapse animation's end.
++    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
++        FROM_HERE,
++        base::BindOnce(&VerticalTabStripRegionView::UpdateExpandOnHoverState,
++                       alerse_weak_factory_.GetWeakPtr(), std::nullopt));
+   }
+ }
+ 
+@@ -1161,6 +1181,7 @@ void VerticalTabStripRegionView::ResetExpandOnHoverTimers() {
+ 
+ void VerticalTabStripRegionView::AnimateExpandOnHover(bool expand) {
+   is_expanded_on_hover_ = expand;
++  UpdateAlerseFloating();
+   ResetExpandOnHoverTimers();
+ 
+   if (expand) {
+@@ -1253,6 +1274,18 @@ void VerticalTabStripRegionView::OnActiveTabChanged(
+     const tabs::TabInterface* active_tab) {
+   BaseTabStripRegionView::OnActiveTabChanged(active_tab);
+   omnibox_tab_helper_observation_.Reset();
++  // Alerse: with no page to show (an empty Space's blank tab), Arc for
++  // macOS keeps its hidden sidebar floating.
++  const bool blank =
++      !active_tab || !active_tab->GetContents() ||
++      active_tab->GetContents()->GetVisibleURL().is_empty() ||
++      active_tab->GetContents()->GetVisibleURL().IsAboutBlank();
++  if (!blank) {
++    alerse_blank_page_lock_.reset();
++  } else if (!alerse_blank_page_lock_ && GetWidget()) {
++    alerse_blank_page_lock_ =
++        GetExpandOnHoverLock(ExpandOnHoverLockType::kKeepExpanded);
++  }
+ 
+   if (active_tab) {
+     OmniboxTabHelper* const tab_helper =
+@@ -1265,3 +1298,47 @@ void VerticalTabStripRegionView::OnActiveTabChanged(
+ 
+ BEGIN_METADATA(VerticalTabStripRegionView)
+ END_METADATA
++
++bool VerticalTabStripRegionView::IsAlerseFloating() const {
++  return state_controller_->IsCollapsed() && is_expanded_on_hover_;
++}
++
++void VerticalTabStripRegionView::UpdateAlerseFloating() {
++  const bool hidden = state_controller_->IsCollapsed();
++  const bool floating = IsAlerseFloating();
++  // The Arc sidebar, not Chromium's tab list, floats.
++  if (tab_strip_view()) {
++    tab_strip_view()->SetCollapsedState(hidden && !floating);
++  }
++  top_button_container_->SetAlerseFloating(floating);
++  bottom_button_container_->UpdateButtonStyles(hidden && !floating);
++  if (GetWidget()) {
++#if BUILDFLAG(IS_MAC)
++    // Elsewhere the window controls stay in the top bar.
++    alerse::SetWindowControlsHidden(GetWidget(), hidden && !floating,
++                                      floating);
++#endif
++  }
++  InvalidateLayout();
++  SchedulePaint();
++}
++
++void VerticalTabStripRegionView::OnPaintBackground(gfx::Canvas* canvas) {
++  if (!IsAlerseFloating()) {
++    BaseTabStripRegionView::OnPaintBackground(canvas);
++    return;
++  }
++  // Arc for macOS' floating sidebar: #0D0D0D with 11 pt corners and a 1 pt
++  // #565656 rim.
++  constexpr float kRadius = 11;
++  cc::PaintFlags flags;
++  flags.setAntiAlias(true);
++  flags.setColor(SkColorSetRGB(0x0D, 0x0D, 0x0D));
++  gfx::RectF panel(GetLocalBounds());
++  canvas->DrawRoundRect(panel, kRadius, flags);
++  flags.setStyle(cc::PaintFlags::kStroke_Style);
++  flags.setStrokeWidth(1);
++  flags.setColor(SkColorSetRGB(0x56, 0x56, 0x56));
++  panel.Inset(0.5f);
++  canvas->DrawRoundRect(panel, kRadius - 0.5f, flags);
++}
 diff --git a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
-index 85f1aaa..045da5a 100644
+index 5c8d5a6..cf03c42 100644
 --- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
 +++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
 @@ -9,8 +9,10 @@
@@ -82,344 +351,8 @@ index 85f1aaa..045da5a 100644
 +#endif
 +
  #endif  // CHROME_BROWSER_UI_VIEWS_FRAME_VERTICAL_TAB_STRIP_REGION_VIEW_H_
-diff --git a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
-index fb01980..5757fa9 100644
---- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
-+++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
-@@ -16,7 +16,9 @@
- #include "base/metrics/user_metrics.h"
- #include "base/metrics/user_metrics_action.h"
- #include "base/numerics/safe_conversions.h"
-+#include "base/task/sequenced_task_runner.h"
- #include "base/time/time.h"
-+#include "cc/paint/paint_flags.h"
- #include "chrome/browser/ui/actions/chrome_action_id.h"
- #include "chrome/browser/ui/animation/browser_animation_controller.h"
- #include "chrome/browser/ui/animation/browser_animation_types.h"
-@@ -61,11 +63,13 @@
- #include "chrome/grit/generated_resources.h"
- #include "components/tabs/public/tab_group.h"
- #include "components/tabs/public/tab_interface.h"
-+#include "content/public/browser/web_contents.h"
- #include "ui/base/dragdrop/os_exchange_data.h"
- #include "ui/base/interaction/element_tracker.h"
- #include "ui/base/l10n/l10n_util.h"
- #include "ui/base/metadata/metadata_impl_macros.h"
- #include "ui/compositor/layer.h"
-+#include "ui/gfx/canvas.h"
- #include "ui/display/screen.h"
- #include "ui/events/event.h"
- #include "ui/gfx/geometry/point.h"
-@@ -93,11 +97,13 @@ constexpr int kSnapDistance = 15;
- // Shadow is used in expand-on-hover mode. Shadow radius and opacity are dynamic
- // and set by the layout.
- constexpr int kExpandOnHoverShadowElevation = 4;
--constexpr ShadowFrameView::ShadowAlpha kExpandOnHoverShadowAlpha(
--    {.light_key = 0.3,
--     .light_ambient = 0.0,
--     .dark_key = 0.6,
--     .dark_ambient = 0.0});
-+// Alerse: Arc for macOS' floating sidebar casts a faint shadow, a few levels
-+// off the page beside it (#2C2C2D by #2E2E2E), a quarter of Chromium's.
-+constexpr ShadowFrameView::ShadowAlpha kExpandOnHoverShadowAlpha(
-+    {.light_key = 0.3,
-+     .light_ambient = 0.0,
-+     .dark_key = 0.15,
-+     .dark_ambient = 0.0});
- 
- // This is the minimum time before EOH can be triggered.
- constexpr base::TimeDelta kVerticalTabsExpandOnHoverVelocityHeuristicDelay =
-@@ -465,8 +471,9 @@ views::ProposedLayout VerticalTabStripRegionView::CalculateProposedLayout(
- 
-   // Lay out the top button container. Alerse: expanded, it spans the strip
-   // and places the Arc header buttons on its own grid.
--  const int header_padding =
--      state_controller_->IsCollapsed() ? horizontal_padding : 0;
-+  bool header_collapsed = state_controller_->IsCollapsed();
-+  header_collapsed = header_collapsed && !IsAlerseFloating();
-+  const int header_padding = header_collapsed ? horizontal_padding : 0;
-   layout.child_layouts.push_back(
-       {.child_view = top_button_container_.get(),
-        .visible = true,
-@@ -501,6 +508,13 @@ views::ProposedLayout VerticalTabStripRegionView::CalculateProposedLayout(
-                                     .bounds = organizer_bounds});
-   }
- 
-+  // Alerse: Arc for macOS' hidden sidebar shows nothing until it floats.
-+  if (state_controller_->IsCollapsed() && !IsAlerseFloating()) {
-+    for (auto& child_layout : layout.child_layouts) {
-+      child_layout.visible = false;
-+    }
-+  }
-+
-   return layout;
- }
- 
-@@ -936,6 +950,7 @@ void VerticalTabStripRegionView::OnCollapseStateChanged(
-   if (tab_strip_view()) {
-     tab_strip_view()->SetCollapsedState(collapsed);
-   }
-+  UpdateAlerseFloating();
- 
-   if ((state == tabs::VerticalTabStripCollapseState::kCollapsing) ||
-       (state == tabs::VerticalTabStripCollapseState::kExpanded &&
-@@ -959,7 +974,12 @@ void VerticalTabStripRegionView::OnCollapseStateChanged(
- 
-   if (state == tabs::VerticalTabStripCollapseState::kExpanded ||
-       state == tabs::VerticalTabStripCollapseState::kCollapsed) {
--    UpdateExpandOnHoverState();
-+    // Alerse: a blank page floats the hidden sidebar at once, which starts
-+    // an animation; not from inside the collapse animation's end.
-+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
-+        FROM_HERE,
-+        base::BindOnce(&VerticalTabStripRegionView::UpdateExpandOnHoverState,
-+                       alerse_weak_factory_.GetWeakPtr(), std::nullopt));
-   }
- }
- 
-@@ -1145,6 +1165,7 @@ void VerticalTabStripRegionView::ResetExpandOnHoverTimers() {
- 
- void VerticalTabStripRegionView::AnimateExpandOnHover(bool expand) {
-   is_expanded_on_hover_ = expand;
-+  UpdateAlerseFloating();
-   ResetExpandOnHoverTimers();
- 
-   if (expand) {
-@@ -1237,6 +1258,18 @@ void VerticalTabStripRegionView::OnActiveTabChanged(
-     const tabs::TabInterface* active_tab) {
-   BaseTabStripRegionView::OnActiveTabChanged(active_tab);
-   omnibox_tab_helper_observation_.Reset();
-+  // Alerse: with no page to show (an empty Space's blank tab), Arc for
-+  // macOS keeps its hidden sidebar floating.
-+  const bool blank =
-+      !active_tab || !active_tab->GetContents() ||
-+      active_tab->GetContents()->GetVisibleURL().is_empty() ||
-+      active_tab->GetContents()->GetVisibleURL().IsAboutBlank();
-+  if (!blank) {
-+    alerse_blank_page_lock_.reset();
-+  } else if (!alerse_blank_page_lock_ && GetWidget()) {
-+    alerse_blank_page_lock_ =
-+        GetExpandOnHoverLock(ExpandOnHoverLockType::kKeepExpanded);
-+  }
- 
-   if (active_tab) {
-     OmniboxTabHelper* const tab_helper =
-@@ -1249,3 +1282,47 @@ void VerticalTabStripRegionView::OnActiveTabChanged(
- 
- BEGIN_METADATA(VerticalTabStripRegionView)
- END_METADATA
-+
-+bool VerticalTabStripRegionView::IsAlerseFloating() const {
-+  return state_controller_->IsCollapsed() && is_expanded_on_hover_;
-+}
-+
-+void VerticalTabStripRegionView::UpdateAlerseFloating() {
-+  const bool hidden = state_controller_->IsCollapsed();
-+  const bool floating = IsAlerseFloating();
-+  // The Arc sidebar, not Chromium's tab list, floats.
-+  if (tab_strip_view()) {
-+    tab_strip_view()->SetCollapsedState(hidden && !floating);
-+  }
-+  top_button_container_->SetAlerseFloating(floating);
-+  bottom_button_container_->UpdateButtonStyles(hidden && !floating);
-+  if (GetWidget()) {
-+#if BUILDFLAG(IS_MAC)
-+    // Elsewhere the window controls stay in the top bar.
-+    alerse::SetWindowControlsHidden(GetWidget(), hidden && !floating,
-+                                      floating);
-+#endif
-+  }
-+  InvalidateLayout();
-+  SchedulePaint();
-+}
-+
-+void VerticalTabStripRegionView::OnPaintBackground(gfx::Canvas* canvas) {
-+  if (!IsAlerseFloating()) {
-+    BaseTabStripRegionView::OnPaintBackground(canvas);
-+    return;
-+  }
-+  // Arc for macOS' floating sidebar: #0D0D0D with 11 pt corners and a 1 pt
-+  // #565656 rim.
-+  constexpr float kRadius = 11;
-+  cc::PaintFlags flags;
-+  flags.setAntiAlias(true);
-+  flags.setColor(SkColorSetRGB(0x0D, 0x0D, 0x0D));
-+  gfx::RectF panel(GetLocalBounds());
-+  canvas->DrawRoundRect(panel, kRadius, flags);
-+  flags.setStyle(cc::PaintFlags::kStroke_Style);
-+  flags.setStrokeWidth(1);
-+  flags.setColor(SkColorSetRGB(0x56, 0x56, 0x56));
-+  panel.Inset(0.5f);
-+  canvas->DrawRoundRect(panel, kRadius - 0.5f, flags);
-+}
-diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h
-index 02abaaa..0dc8fe0 100644
---- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h
-+++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h
-@@ -125,6 +125,9 @@ class VerticalTabStripTopContainer : public views::View,
-   void SetToolbarHeightForLayout(int toolbar_height);
-   void SetCaptionButtonWidthForLayout(int caption_button_width);
-   void SetIsExitingExpandOnHoverForLayout(bool is_exiting_expand_on_hover);
-+  // Alerse: while the hidden sidebar floats (macOS), the Arc header row
-+  // shows as if expanded, inside the floating panel.
-+  void SetAlerseFloating(bool floating);
-   bool WillWrapDueToOverflow(int available_width) const;
- 
-  private:
-@@ -188,6 +191,7 @@ class VerticalTabStripTopContainer : public views::View,
-   // rendered inside of it becaused that area is reserved for outside UI
-   // elements.
-   int caption_button_width_ = 0;
-+  bool alerse_floating_ = false;
-   // This is true when the width of the tab strip needs to shrink while exiting
-   // the expand-on-hover animation. This is because the final state needs to be
-   // within the wrapped state bounds when leading caption buttons are present.
-diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-index 8f81485..868b30a 100644
---- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-+++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-@@ -467,7 +467,8 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
-           ? host_size.width()
-           : parent()->GetAvailableSize(this).width().value_or(0);
- 
--  const bool is_collapsed = state_controller_->IsCollapsed();
-+  const bool is_collapsed =
-+      state_controller_->IsCollapsed() && !alerse_floating_;
-   const bool is_expand_on_hover =
-       state_controller_ && state_controller_->IsExpandOnHoverEnabled();
-   const bool is_segmented_expand_on_hover =
-@@ -619,6 +620,11 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
-         gfx::Point edge =
-             window->GetWindowBoundsInScreen().origin() +
-             gfx::Vector2d(kArcMacFirstCenterX, kArcMacRowCenterY);
-+        // Arc's floating sidebar sits 5 pt in from the window's corner and
-+        // its header with it.
-+        if (alerse_floating_) {
-+          edge.Offset(5, 5);
-+        }
-         views::View::ConvertPointFromScreen(this, &edge);
-         first_x = edge.x();
-         center_y = edge.y();
-@@ -1019,6 +1025,13 @@ void VerticalTabStripTopContainer::SetCaptionButtonWidthForLayout(
-   InvalidateLayout(/*avoid_propagate_during_layout=*/true);
- }
- 
-+void VerticalTabStripTopContainer::SetAlerseFloating(bool floating) {
-+  if (alerse_floating_ != floating) {
-+    alerse_floating_ = floating;
-+    InvalidateLayout();
-+  }
-+}
-+
- void VerticalTabStripTopContainer::SetIsExitingExpandOnHoverForLayout(
-     bool is_exiting_expand_on_hover) {
-   if (is_exiting_expand_on_hover_ == is_exiting_expand_on_hover) {
-diff --git a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
-index ac06020..909e8cc 100644
---- a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
-+++ b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
-@@ -775,7 +775,13 @@ int BrowserViewTabbedLayoutImpl::GetCollapsedVerticalTabStripRelativeTop()
- 
-   // Try to align with toolbar. But if it's not visible, then don't.
-   if (!delegate().IsToolbarVisible()) {
-+#if BUILDFLAG(IS_MAC)
-+    // Alerse: Arc for macOS' hidden sidebar floats over the window's whole
-+    // height; it hides the window controls while it is away.
-+    return 0;
-+#else
-     return exclusion_height;
-+#endif
-   }
- 
-   // Gets where the bottom of the toolbar will be laid out.
-@@ -945,6 +951,17 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
-                     vertical_tab_strip_width,
-                     params.visual_client_area.height() -
-                         vertical_tab_strip_animation.top_offset);
-+      // Alerse: Arc for macOS' hidden sidebar floats 5 pt in from the
-+      // window's edges.
-+      if (horizontal_layout.vertical_tab_strip_collapsed_state ==
-+              VerticalTabStripCollapsedState::kCollapsed &&
-+          vertical_tab_strip_animation.expand_on_hover_width > 0.0) {
-+        const int inset = base::ClampRound(
-+            5 * vertical_tab_strip_animation.expand_on_hover_width);
-+        vertical_tab_strip_bounds.Offset(inset, inset);
-+        vertical_tab_strip_bounds.set_height(
-+            std::max(0, vertical_tab_strip_bounds.height() - 2 * inset));
-+      }
- 
-       if (layout_data_->window_state == WindowState::kFullscreenWithToolbar &&
-           layout_data_->separator_info.adjust_for_missing_separator) {
-diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
-index cfedea8..f018ea3 100644
---- a/chrome/browser/ui/views/frame/browser_view.cc
-+++ b/chrome/browser/ui/views/frame/browser_view.cc
-@@ -1473,7 +1473,13 @@ bool BrowserView::ShouldDrawWebAppFrameToolbar() const {
- }
- 
- bool BrowserView::IsAlerseSidebarShown() const {
-+#if BUILDFLAG(IS_MAC)
-+  // Alerse: Arc for macOS' hidden sidebar floats over the page, so the
-+  // toolbar stays away.
-+  return ShouldDrawVerticalTabStrip();
-+#else
-   return ShouldDrawVerticalTabStrip() && !IsVerticalTabStripCollapsed();
-+#endif
- }
- 
- views::View* BrowserView::GetAlerseAppMenuAnchor() {
-diff --git a/chrome/browser/ui/views/frame/browser_native_widget_mac.mm b/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
-index 40247ca..cb47fbf 100644
---- a/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
-+++ b/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
-@@ -438,6 +438,16 @@ void BrowserNativeWidgetMac::ValidateUserInterfaceItem(
-                                                : IDS_ENTER_FULLSCREEN_MAC));
-       break;
-     }
-+    case IDC_TOGGLE_VERTICAL_TABS_COLLAPSE: {
-+      // Alerse: Arc's View menu says Hide Sidebar or Show Sidebar.
-+      const tabs::VerticalTabStripStateController* controller =
-+          tabs::VerticalTabStripStateController::From(browser);
-+      result->new_title.emplace(l10n_util::GetStringUTF16(
-+          controller && controller->IsCollapsed()
-+              ? IDS_ALERSE_MENU_SHOW_SIDEBAR
-+              : IDS_ALERSE_MENU_HIDE_SIDEBAR));
-+      break;
-+    }
-     case IDC_SHOW_AS_TAB: {
-       // Hide this menu option if the window is tabbed or is the devtools
-       // window.
-@@ -1199,3 +1209,28 @@ void BrowserNativeWidgetMac::UpdateBackgroundColor() {
-         [NSColor colorWithSRGBRed:r green:g blue:b alpha:1.0].CGColor;
-   }
- }
-+
-+// Implemented by the browser window's frame
-+// (browser_native_widget_window_mac.mm).
-+@interface NSView (AlerseWindowControls)
-+- (void)setAlerseFloatingControls:(BOOL)floating;
-+@end
-+
-+namespace alerse {
-+
-+void SetWindowControlsHidden(views::Widget* widget,
-+                             bool hidden,
-+                             bool floating) {
-+  NSWindow* window = widget->GetNativeWindow().GetNativeNSWindow();
-+  for (NSWindowButton type : {NSWindowCloseButton, NSWindowMiniaturizeButton,
-+                              NSWindowZoomButton}) {
-+    [window standardWindowButton:type].hidden = hidden;
-+  }
-+  // The frame moves them into the floating sidebar and redraws Arc's look.
-+  NSView* frame = window.contentView.superview;
-+  if ([frame respondsToSelector:@selector(setAlerseFloatingControls:)]) {
-+    [frame setAlerseFloatingControls:floating];
-+  }
-+}
-+
-+}  // namespace alerse
 diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_bottom_container.h b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_bottom_container.h
-index 8627b11..4d000f6 100644
+index cae065c..f8651a9 100644
 --- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_bottom_container.h
 +++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_bottom_container.h
 @@ -39,12 +39,14 @@ class VerticalTabStripBottomContainer : public views::FlexLayoutView {
@@ -439,3 +372,67 @@ index 8627b11..4d000f6 100644
    raw_ptr<BrowserWindowInterface> browser_ = nullptr;
    raw_ptr<actions::ActionItem> root_action_item_ = nullptr;
    raw_ptr<AlerseSpaceSwitcher> space_switcher_ = nullptr;
+diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
+index be67a02..4626df8 100644
+--- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
++++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
+@@ -475,8 +475,9 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
+           ? host_size.width()
+           : parent()->GetAvailableSize(this).width().value_or(0);
+ 
+-  const bool is_collapsed =
+-      state_controller_ && state_controller_->IsCollapsed();
++  const bool is_collapsed = state_controller_ &&
++                            state_controller_->IsCollapsed() &&
++                            !alerse_floating_;
+   const bool is_collapsing =
+       state_controller_ && state_controller_->GetCollapseState() ==
+                                tabs::VerticalTabStripCollapseState::kCollapsing;
+@@ -608,6 +609,11 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
+         gfx::Point edge =
+             window->GetWindowBoundsInScreen().origin() +
+             gfx::Vector2d(kArcMacFirstCenterX, kArcMacRowCenterY);
++        // Arc's floating sidebar sits 5 pt in from the window's corner and
++        // its header with it.
++        if (alerse_floating_) {
++          edge.Offset(5, 5);
++        }
+         views::View::ConvertPointFromScreen(this, &edge);
+         first_x = edge.x();
+         center_y = edge.y();
+@@ -1009,6 +1015,13 @@ void VerticalTabStripTopContainer::SetCaptionButtonWidthForLayout(
+   InvalidateLayout(/*avoid_propagate_during_layout=*/true);
+ }
+ 
++void VerticalTabStripTopContainer::SetAlerseFloating(bool floating) {
++  if (alerse_floating_ != floating) {
++    alerse_floating_ = floating;
++    InvalidateLayout();
++  }
++}
++
+ void VerticalTabStripTopContainer::SetIsExitingExpandOnHoverForLayout(
+     bool is_exiting_expand_on_hover) {
+   if (is_exiting_expand_on_hover_ == is_exiting_expand_on_hover) {
+diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h
+index 3f82cf2..366a402 100644
+--- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h
++++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h
+@@ -122,6 +122,9 @@ class VerticalTabStripTopContainer : public views::View,
+   void SetToolbarHeightForLayout(int toolbar_height);
+   void SetCaptionButtonWidthForLayout(int caption_button_width);
+   void SetIsExitingExpandOnHoverForLayout(bool is_exiting_expand_on_hover);
++  // Alerse: while the hidden sidebar floats (macOS), the Arc header row
++  // shows as if expanded, inside the floating panel.
++  void SetAlerseFloating(bool floating);
+   bool WillWrapDueToOverflow(int available_width) const;
+ 
+  private:
+@@ -191,6 +194,7 @@ class VerticalTabStripTopContainer : public views::View,
+   // rendered inside of it becaused that area is reserved for outside UI
+   // elements.
+   int caption_button_width_ = 0;
++  bool alerse_floating_ = false;
+   // This is true when the width of the tab strip needs to shrink while exiting
+   // the expand-on-hover animation. This is because the final state needs to be
+   // within the wrapped state bounds when leading caption buttons are present.

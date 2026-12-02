@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/extensions/BUILD.gn b/chrome/browser/ui/views/extensions/BUILD.gn
-index b35075073d2..58a2bae9c74 100644
+index e26e7dc..65baa7f 100644
 --- a/chrome/browser/ui/views/extensions/BUILD.gn
 +++ b/chrome/browser/ui/views/extensions/BUILD.gn
-@@ -812,9 +812,24 @@ source_set("extensions_toolbar_button") {
+@@ -817,9 +817,24 @@ source_set("extensions_toolbar_button") {
  }
  
  source_set("extensions_toolbar_button_impl") {
@@ -30,7 +30,7 @@ index b35075073d2..58a2bae9c74 100644
      ":extensions_menu_view",
      ":extensions_request_access_button",
 diff --git a/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc b/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
-index bc17a2395ab..902f4441ccd 100644
+index 562ecb1..f7a2641 100644
 --- a/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
 +++ b/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
 @@ -11,12 +11,14 @@
@@ -107,7 +107,7 @@ index bc17a2395ab..902f4441ccd 100644
    return pressed_lock_.get();
  }
 diff --git a/chrome/browser/ui/views/extensions/extensions_toolbar_button.h b/chrome/browser/ui/views/extensions/extensions_toolbar_button.h
-index 668a4ffa010..436e43632fe 100644
+index 917c20f..a82d828 100644
 --- a/chrome/browser/ui/views/extensions/extensions_toolbar_button.h
 +++ b/chrome/browser/ui/views/extensions/extensions_toolbar_button.h
 @@ -38,6 +38,10 @@ class ExtensionsToolbarButton : public ToolbarChipButton,
@@ -122,7 +122,7 @@ index 668a4ffa010..436e43632fe 100644
    bool GetExtensionsMenuShowing() const;
  
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-index b8f608da259..691bb4c6581 100644
+index 1b8d052..c28655b 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
 @@ -74,6 +74,8 @@
@@ -133,8 +133,8 @@ index b8f608da259..691bb4c6581 100644
 +#include "chrome/browser/ui/views/extensions/extensions_toolbar_desktop.h"
  #include "chrome/browser/ui/views/frame/browser_view.h"
  #include "chrome/browser/ui/views/location_bar/content_setting_image_view.h"
- #include "chrome/browser/ui/views/location_bar/location_bar_actions.h"
-@@ -834,15 +836,12 @@ void LocationBarView::SetAlerseCentered(bool centered) {
+ #include "chrome/browser/ui/views/location_bar/location_bar_layout.h"
+@@ -827,15 +829,12 @@ void LocationBarView::SetAlerseCentered(bool centered) {
      copy->SetVisible(false);
      alerse_copy_button_ = AddChildView(std::move(copy));
      auto site = views::CreateVectorImageButtonWithNativeTheme(
@@ -154,7 +154,7 @@ index b8f608da259..691bb4c6581 100644
      site->SetVisible(false);
      alerse_site_button_ = AddChildView(std::move(site));
    }
-@@ -873,6 +872,22 @@ bool LocationBarView::AlerseOpensNewTab() const {
+@@ -866,6 +865,22 @@ bool LocationBarView::AlerseOpensNewTab() const {
    return alerse_command_bar_ && alerse_new_tab_;
  }
  
@@ -178,10 +178,10 @@ index b8f608da259..691bb4c6581 100644
    return alerse_centered_ && alerse_compact_ && !omnibox_view_->HasFocus();
  }
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.h b/chrome/browser/ui/views/location_bar/location_bar_view.h
-index 7791daccbe7..e741553ba85 100644
+index f300489..609700e 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.h
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.h
-@@ -621,6 +621,7 @@ class LocationBarView
+@@ -609,6 +609,7 @@ class LocationBarView
    bool IsAlerseSidebarSearch() const;
    void LayoutAlerseCentered();
    void CopyAlerseAddress();

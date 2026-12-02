@@ -27,10 +27,10 @@ index ee887ad..95a6d34 100644
    content::SessionStorageNamespaceHandle* session_storage_namespace =
        tab->GetController().GetDefaultSessionStorageNamespace();
 diff --git a/chrome/browser/ui/browser_live_tab_context.cc b/chrome/browser/ui/browser_live_tab_context.cc
-index d48ee3c..93bbb97 100644
+index cc8786f..ed47eb4 100644
 --- a/chrome/browser/ui/browser_live_tab_context.cc
 +++ b/chrome/browser/ui/browser_live_tab_context.cc
-@@ -33,6 +33,7 @@
+@@ -34,6 +34,7 @@
  #include "chrome/browser/ui/browser_window/public/create_browser_window.h"
  #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
  #include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
@@ -38,14 +38,13 @@ index d48ee3c..93bbb97 100644
  #include "chrome/browser/ui/tabs/saved_tab_groups/saved_tab_group_utils.h"
  #include "chrome/browser/ui/tabs/tab_group_model.h"
  #include "chrome/browser/ui/tabs/tab_strip_model.h"
-@@ -200,6 +201,13 @@ std::map<std::string, std::string> BrowserLiveTabContext::GetExtraDataForTab(
- 
-   glic::PopulateGlicExtraData(tab_strip_model_->GetTabAtIndex(index),
-                               &extra_data);
+@@ -207,6 +208,12 @@ std::map<std::string, std::string> BrowserLiveTabContext::GetExtraDataForTab(
+               &browser_.get())) {
+     extra_data.merge(contextual_tasks_controller->GetTabRestoreData(tab));
+   }
 +  // Alerse: a reopened tab binds to its pinned item again, unless the item
 +  // has another tab by then.
-+  if (std::string pinned = alerse::GetPinnedTabUuid(
-+          tab_strip_model_->GetWebContentsAt(index));
++  if (std::string pinned = alerse::GetPinnedTabUuid(tab->GetContents());
 +      !pinned.empty()) {
 +    extra_data[alerse::kPinnedTabExtraDataKey] = pinned;
 +  }
@@ -53,10 +52,10 @@ index d48ee3c..93bbb97 100644
    return extra_data;
  }
 diff --git a/chrome/browser/ui/browser_tabrestore.cc b/chrome/browser/ui/browser_tabrestore.cc
-index 6aca93a..128a6ed 100644
+index f2a9542..7f01245 100644
 --- a/chrome/browser/ui/browser_tabrestore.cc
 +++ b/chrome/browser/ui/browser_tabrestore.cc
-@@ -20,6 +20,7 @@
+@@ -21,6 +21,7 @@
  #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
  #include "chrome/browser/ui/send_tab_to_self/send_tab_to_self_activation_tracker.h"
  #include "chrome/browser/ui/tab_ui_helper.h"
@@ -64,8 +63,8 @@ index 6aca93a..128a6ed 100644
  #include "chrome/browser/ui/tabs/public/tab_features.h"
  #include "chrome/browser/ui/tabs/tab_enums.h"
  #include "chrome/browser/ui/tabs/tab_group_model.h"
-@@ -85,6 +86,11 @@ std::unique_ptr<WebContents> CreateRestoredTab(
-   glic::RestoreGlicStateFromExtraData(web_contents.get(), extra_data);
+@@ -88,6 +89,11 @@ std::unique_ptr<WebContents> CreateRestoredTab(
+       web_contents.get(), extra_data);
    send_tab_to_self::SendTabToSelfActivationTracker::RestoreFromExtraData(
        web_contents.get(), extra_data);
 +  // Alerse: the sidebar binds the tab to its pinned item again.

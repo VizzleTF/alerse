@@ -1,6 +1,8 @@
+diff --git a/chrome/app/chrome_command_ids.h b/chrome/app/chrome_command_ids.h
+index 5584366..55e97e0 100644
 --- a/chrome/app/chrome_command_ids.h
 +++ b/chrome/app/chrome_command_ids.h
-@@ -330,6 +330,11 @@
+@@ -321,6 +321,11 @@
  #define IDC_ALERSE_KEYBOARD_SHORTCUTS 40412
  // Alerse: turns the Chrome Web Store on or off (alerse_web_store.h).
  #define IDC_ALERSE_WEB_STORE 40413
@@ -12,6 +14,8 @@
  
  // Spell-check
  #define IDC_SPELLCHECK_SUGGESTION_0     41000
+diff --git a/chrome/browser/renderer_context_menu/render_view_context_menu.cc b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
+index 83d10b7..c386e24 100644
 --- a/chrome/browser/renderer_context_menu/render_view_context_menu.cc
 +++ b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
 @@ -4,6 +4,8 @@
@@ -23,7 +27,7 @@
  #include <stddef.h>
  
  #include <algorithm>
-@@ -776,9 +778,36 @@
+@@ -788,9 +790,36 @@ int CollapseCommandsForUMA(int id) {
      return IDC_OPEN_LINK_IN_PROFILE_FIRST;
    }
  
@@ -60,7 +64,7 @@
  // Returns UMA enum value for command specified by `id` or -1 if not found.
  int FindUMAEnumValueForCommand(int id, UmaEnumIdLookupType type) {
    if (RenderViewContextMenu::IsContentCustomCommandId(id)) {
-@@ -2732,7 +2761,8 @@
+@@ -2775,7 +2804,8 @@ void RenderViewContextMenu::AppendPageItems() {
    }
  
    if (CanTranslate(/*menu_logging=*/true)) {
@@ -70,7 +74,7 @@
      AppendTranslateItem();
    }
  }
-@@ -2849,6 +2879,10 @@
+@@ -2892,6 +2922,10 @@ void RenderViewContextMenu::AppendTranslateItem() {
    if (features::IsMenuSimplificationEnabled() && IsPasswordField()) {
      return;
    }
@@ -81,7 +85,7 @@
  
    menu_model_.AddItemWithIcon(
        IDC_CONTENT_CONTEXT_TRANSLATE,
-@@ -2859,6 +2893,64 @@
+@@ -2902,6 +2936,64 @@ void RenderViewContextMenu::AppendTranslateItem() {
                                       ui::kColorMenuIcon, kTabMenuIconSize));
  }
  
@@ -146,7 +150,7 @@
  void RenderViewContextMenu::AppendTranslateOrPartialTranslateItem() {
  #if !BUILDFLAG(IS_CHROMEOS)
    if (search::DefaultSearchProviderIsGoogle(GetProfile())) {
-@@ -3510,6 +3602,19 @@
+@@ -3562,6 +3654,19 @@ bool RenderViewContextMenu::IsCommandIdEnabled(int id) const {
      return params_.link_url.is_valid();
    }
  
@@ -166,7 +170,7 @@
    // On ChromeOS a dedicated OTR profile is used for captive portal signin to
    // protect user privacy. Since some policies prevent Incognito browsing,
    // disable options that trigger navigation in the context menu.
-@@ -3779,6 +3884,15 @@
+@@ -3832,6 +3937,15 @@ bool RenderViewContextMenu::IsCommandIdChecked(int id) const {
      return true;
    }
  
@@ -182,7 +186,7 @@
    // See if the video is set to looping.
    if (id == IDC_CONTENT_CONTEXT_LOOP) {
      return (params_.media_flags & ContextMenuData::kMediaLoop) != 0;
-@@ -3889,6 +4003,11 @@
+@@ -3942,6 +4056,11 @@ void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {
      return;
    }
  
@@ -194,7 +198,7 @@
    switch (id) {
      case IDC_CONTENT_CONTEXT_OPENLINKNEWTAB: {
        WindowOpenDisposition new_tab_disposition =
-@@ -5733,6 +5852,24 @@
+@@ -5767,6 +5886,24 @@ void RenderViewContextMenu::ExecTranslate() {
                             /*triggered_from_menu=*/true);
  }
  
@@ -219,9 +223,11 @@
  void RenderViewContextMenu::ExecPartialTranslate() {
    std::string source_language;
    std::string target_language;
+diff --git a/chrome/browser/renderer_context_menu/render_view_context_menu.h b/chrome/browser/renderer_context_menu/render_view_context_menu.h
+index 545bcad..059ba69 100644
 --- a/chrome/browser/renderer_context_menu/render_view_context_menu.h
 +++ b/chrome/browser/renderer_context_menu/render_view_context_menu.h
-@@ -357,6 +357,7 @@
+@@ -357,6 +357,7 @@ class RenderViewContextMenu
    void AppendPrintItem();
    void AppendPartialTranslateItem();
    void AppendTranslateItem();
@@ -229,7 +235,7 @@
    void AppendTranslateOrPartialTranslateItem();
    void AppendMediaRouterItem();
    void AppendReadAnythingItem();
-@@ -461,6 +462,7 @@
+@@ -465,6 +466,7 @@ class RenderViewContextMenu
    void ExecPrint();
    void ExecRouteMedia();
    void ExecTranslate();
@@ -237,7 +243,7 @@
    void ExecPartialTranslate();
    void ExecLanguageSettings(int event_flags);
    void ExecProtocolHandlerSettings(int event_flags);
-@@ -554,6 +556,8 @@
+@@ -558,6 +560,8 @@ class RenderViewContextMenu
    GURL main_frame_url_;
  
    ui::SimpleMenuModel profile_link_submenu_model_;
@@ -246,9 +252,11 @@
    std::vector<base::FilePath> profile_link_paths_;
    bool multiple_profiles_open_;
  
+diff --git a/chrome/browser/ui/browser_ui_prefs.cc b/chrome/browser/ui/browser_ui_prefs.cc
+index 42a5109..7a1a918 100644
 --- a/chrome/browser/ui/browser_ui_prefs.cc
 +++ b/chrome/browser/ui/browser_ui_prefs.cc
-@@ -145,7 +145,7 @@
+@@ -145,7 +145,7 @@ void RegisterBrowserUserPrefs(user_prefs::PrefRegistrySyncable* registry) {
    registry->RegisterBooleanPref(prefs::kWebAppCreateInAppsMenu, true);
    registry->RegisterBooleanPref(prefs::kWebAppCreateInQuickLaunchBar, true);
    registry->RegisterBooleanPref(
@@ -257,6 +265,8 @@
        user_prefs::PrefRegistrySyncable::SYNCABLE_PREF);
    registry->RegisterDictionaryPref(prefs::kBrowserWindowPlacement);
    registry->RegisterDictionaryPref(prefs::kBrowserWindowPlacementPopup);
+diff --git a/components/translate/core/browser/translate_manager.cc b/components/translate/core/browser/translate_manager.cc
+index 1bfd894..3d9bf71 100644
 --- a/components/translate/core/browser/translate_manager.cc
 +++ b/components/translate/core/browser/translate_manager.cc
 @@ -4,6 +4,8 @@
@@ -268,7 +278,7 @@
  #include <map>
  #include <memory>
  #include <string_view>
-@@ -200,7 +202,9 @@
+@@ -200,7 +202,9 @@ bool TranslateManager::CanManuallyTranslateInternal(bool menu_logging,
                                                      bool is_partial_translate) {
    bool can_translate = true;
  
@@ -279,7 +289,7 @@
      if (!menu_logging) {
        return false;
      }
-@@ -210,7 +214,7 @@
+@@ -210,7 +214,7 @@ bool TranslateManager::CanManuallyTranslateInternal(bool menu_logging,
      can_translate = false;
    }
  
@@ -288,7 +298,7 @@
        !::google_apis::HasAPIKeyConfigured()) {
      if (!menu_logging) {
        return false;
-@@ -280,7 +284,7 @@
+@@ -280,7 +284,7 @@ bool TranslateManager::CanManuallyTranslateInternal(bool menu_logging,
    const std::string target_lang = GetTargetLanguage(
        translate_prefs.get(), language_model_,
        TranslateDownloadManager::GetLanguageCode(source_language));
@@ -297,7 +307,7 @@
      if (!menu_logging) {
        return false;
      }
-@@ -968,8 +972,13 @@
+@@ -968,8 +972,13 @@ void TranslateManager::FilterIsTranslatePossible(
    }
  
    const base::CommandLine& command_line = *base::CommandLine::ForCurrentProcess();
@@ -313,6 +323,8 @@
      // Without an API key, translate won't work, so don't offer to translate in
      // the first place. Leave kOfferTranslateEnabled on, though, because that
      // settings syncs and we don't want to turn off translate everywhere else.
+diff --git a/components/translate/core/browser/translate_script.cc b/components/translate/core/browser/translate_script.cc
+index 981b97f..f5fab13 100644
 --- a/components/translate/core/browser/translate_script.cc
 +++ b/components/translate/core/browser/translate_script.cc
 @@ -4,6 +4,8 @@
@@ -324,7 +336,7 @@
  #include "base/command_line.h"
  #include "base/feature_list.h"
  #include "base/functional/bind.h"
-@@ -99,6 +101,18 @@
+@@ -99,6 +101,18 @@ void TranslateScript::Request(RequestCallback callback,
      return;
    }
  
@@ -343,9 +355,11 @@
    GURL translate_script_url = GetTranslateScriptURL();
  
    if (base::FeatureList::IsEnabled(kTranslateElementRegionalization)) {
+diff --git a/third_party/blink/renderer/modules/ai/on_device_translation/create_translator_client.cc b/third_party/blink/renderer/modules/ai/on_device_translation/create_translator_client.cc
+index bb7af01..fcb8e2f 100644
 --- a/third_party/blink/renderer/modules/ai/on_device_translation/create_translator_client.cc
 +++ b/third_party/blink/renderer/modules/ai/on_device_translation/create_translator_client.cc
-@@ -241,8 +241,14 @@
+@@ -215,8 +215,14 @@ void CreateTranslatorClient::OnGotAvailability(
    // they lack the ability to do so.
    CHECK(window != nullptr || context->IsServiceWorkerGlobalScope());
  

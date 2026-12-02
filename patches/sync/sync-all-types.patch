@@ -1,12 +1,12 @@
 diff --git a/components/history/core/browser/browsing_history_service.cc b/components/history/core/browser/browsing_history_service.cc
-index 65af28275b1..be3430ddd91 100644
+index 2a119ee..af59cbe 100644
 --- a/components/history/core/browser/browsing_history_service.cc
 +++ b/components/history/core/browser/browsing_history_service.cc
-@@ -465,7 +465,9 @@ void BrowsingHistoryService::RemoveVisits(
+@@ -454,7 +454,9 @@ void BrowsingHistoryService::RemoveVisits(
      expire_args.restrict_app_id = entry.app_id;
  
      // TODO(dubroy): Figure out the proper way to handle an error here.
--    if (web_history && local_history_) {
+-    if (local_history_ && web_history_ && web_history_->IsEnabled()) {
 +    // Alerse: syncs history without Google's web history, so the directive
 +    // goes out whenever history delete directives sync.
 +    if (local_history_) {
@@ -14,37 +14,37 @@ index 65af28275b1..be3430ddd91 100644
      }
  
 diff --git a/components/history/core/browser/history_service.cc b/components/history/core/browser/history_service.cc
-index f3058ade218..8ffe1bf3047 100644
+index ba5b140..1ea8155 100644
 --- a/components/history/core/browser/history_service.cc
 +++ b/components/history/core/browser/history_service.cc
-@@ -1756,10 +1756,10 @@ void HistoryService::DeleteLocalAndRemoteHistoryBetween(
+@@ -1759,10 +1759,10 @@ void HistoryService::DeleteLocalAndRemoteHistoryBetween(
      base::CancelableTaskTracker* tracker) {
    // TODO(crbug.com/41439580): This should be factored out into a separate class
    // that dispatches deletions to the proper places.
 +  // Alerse: the directive also syncs without Google's web history.
 +  delete_directive_handler_->CreateTimeRangeDeleteDirective(begin_time,
 +                                                            end_time);
-   if (web_history) {
+   if (web_history && web_history->IsEnabled()) {
 -    delete_directive_handler_->CreateTimeRangeDeleteDirective(begin_time,
 -                                                              end_time);
 -
      // Attempt online deletion from the history server, but ignore the result.
      // Deletion directives ensure that the results will eventually be deleted.
      //
-@@ -1802,9 +1802,9 @@ void HistoryService::DeleteLocalAndRemoteUrl(WebHistoryService* web_history,
+@@ -1805,9 +1805,9 @@ void HistoryService::DeleteLocalAndRemoteUrl(WebHistoryService* web_history,
    DCHECK(url.is_valid());
    // TODO(crbug.com/41439580): This should be factored out into a separate class
    // that dispatches deletions to the proper places.
 +  // Alerse: the directive also syncs without Google's web history.
 +  delete_directive_handler_->CreateUrlDeleteDirective(url);
-   if (web_history) {
+   if (web_history && web_history->IsEnabled()) {
 -    delete_directive_handler_->CreateUrlDeleteDirective(url);
 -
      // Attempt online deletion from the history server, but ignore the result.
      // Deletion directives ensure that the results will eventually be deleted.
      net::PartialNetworkTrafficAnnotationTag partial_traffic_annotation =
 diff --git a/components/history/core/browser/sync/history_data_type_controller.cc b/components/history/core/browser/sync/history_data_type_controller.cc
-index fd2ff8758f0..29f1979e42f 100644
+index fd2ff87..e992ab8 100644
 --- a/components/history/core/browser/sync/history_data_type_controller.cc
 +++ b/components/history/core/browser/sync/history_data_type_controller.cc
 @@ -47,11 +47,13 @@ HistoryDataTypeController::HistoryDataTypeController(
@@ -77,7 +77,7 @@ index fd2ff8758f0..29f1979e42f 100644
  }
  
 diff --git a/components/history/core/browser/sync/history_delete_directives_data_type_controller.cc b/components/history/core/browser/sync/history_delete_directives_data_type_controller.cc
-index 154bd84a1c6..743a8f0403a 100644
+index 154bd84..fdd38f5 100644
 --- a/components/history/core/browser/sync/history_delete_directives_data_type_controller.cc
 +++ b/components/history/core/browser/sync/history_delete_directives_data_type_controller.cc
 @@ -65,9 +65,8 @@ syncer::DataTypeController::PreconditionState
@@ -93,7 +93,7 @@ index 154bd84a1c6..743a8f0403a 100644
  }
  
 diff --git a/components/sync/base/data_type.cc b/components/sync/base/data_type.cc
-index 23a494f2739..345bf120a4c 100644
+index 23a494f..462a867 100644
 --- a/components/sync/base/data_type.cc
 +++ b/components/sync/base/data_type.cc
 @@ -378,15 +378,18 @@ constexpr std::array<DataTypeInfo, syncer::GetNumDataTypes()>

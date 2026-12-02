@@ -1,7 +1,8 @@
 diff --git a/chrome/app/chrome_command_ids.h b/chrome/app/chrome_command_ids.h
+index 8a0ab4f..d782042 100644
 --- a/chrome/app/chrome_command_ids.h
 +++ b/chrome/app/chrome_command_ids.h
-@@ -309,6 +309,9 @@
+@@ -300,6 +300,9 @@
  #define IDC_ALERSE_PIN_TAB 40398
  #define IDC_ALERSE_NEW_FOLDER 40399
  #define IDC_ALERSE_CLEAR_TODAY 40400
@@ -11,12 +12,174 @@ diff --git a/chrome/app/chrome_command_ids.h b/chrome/app/chrome_command_ids.h
  
  // Spell-check
  #define IDC_SPELLCHECK_SUGGESTION_0     41000
+diff --git a/chrome/browser/ui/accelerator_table.cc b/chrome/browser/ui/accelerator_table.cc
+index 9277814..0a5fd02 100644
+--- a/chrome/browser/ui/accelerator_table.cc
++++ b/chrome/browser/ui/accelerator_table.cc
+@@ -53,7 +53,14 @@ constexpr AcceleratorMapping kAcceleratorMap[] = {
+     {ui::VKEY_ESCAPE, ui::EF_NONE, IDC_CLOSE_FIND_OR_STOP},
+ 
+ #if !BUILDFLAG(IS_MAC)
+-    {ui::VKEY_D, ui::EF_PLATFORM_ACCELERATOR, IDC_BOOKMARK_THIS_TAB},
++    // Alerse: Arc for Windows' Pin / Unpin Tab; bookmarks are the pinned
++    // tabs.
++    {ui::VKEY_D, ui::EF_PLATFORM_ACCELERATOR, IDC_ALERSE_PIN_TAB},
++    // Alerse: Arc for Windows' Copy URL and Copy URL as Markdown.
++    {ui::VKEY_C, ui::EF_SHIFT_DOWN | ui::EF_PLATFORM_ACCELERATOR, IDC_COPY_URL},
++    {ui::VKEY_C,
++     ui::EF_SHIFT_DOWN | ui::EF_ALT_DOWN | ui::EF_PLATFORM_ACCELERATOR,
++     IDC_ALERSE_COPY_URL_MARKDOWN},
+     {ui::VKEY_D, ui::EF_SHIFT_DOWN | ui::EF_PLATFORM_ACCELERATOR,
+      IDC_BOOKMARK_ALL_TABS},
+     {ui::VKEY_W, ui::EF_PLATFORM_ACCELERATOR, IDC_CLOSE_TAB},
+@@ -158,8 +165,8 @@ constexpr AcceleratorMapping kDevToolsAcceleratorMap[] = {
+     {ui::VKEY_I, ui::EF_SHIFT_DOWN | ui::EF_CONTROL_DOWN, IDC_DEV_TOOLS},
+     {ui::VKEY_J, ui::EF_SHIFT_DOWN | ui::EF_CONTROL_DOWN,
+      IDC_DEV_TOOLS_CONSOLE},
+-    {ui::VKEY_C, ui::EF_SHIFT_DOWN | ui::EF_CONTROL_DOWN,
+-     IDC_DEV_TOOLS_INSPECT},
++    // Alerse: Ctrl+Shift+C copies the address, as in Arc for Windows;
++    // DevTools' own window still inspects with it.
+     {ui::VKEY_U, ui::EF_CONTROL_DOWN, IDC_VIEW_SOURCE},
+ #endif  // !BUILDFLAG(IS_MAC)
+ };
+diff --git a/chrome/browser/ui/browser_command_controller.cc b/chrome/browser/ui/browser_command_controller.cc
+index 0212c6a..cf1e322 100644
+--- a/chrome/browser/ui/browser_command_controller.cc
++++ b/chrome/browser/ui/browser_command_controller.cc
+@@ -1542,7 +1542,17 @@ void BrowserCommandController::HandleCommandWithDisposition(
+       break;
+     // Hosted App commands
+     case IDC_COPY_URL:
+-      CopyURL(browser_, browser_->tab_strip_model()->GetActiveWebContents());
++      // Alerse: not an empty Space's or a blank page's address.
++      if (content::WebContents* contents =
++              GetAlerseCopyableContents(browser_)) {
++        CopyURL(browser_, contents);
++      }
++      break;
++    case IDC_ALERSE_COPY_URL_MARKDOWN:
++      if (content::WebContents* contents =
++              GetAlerseCopyableContents(browser_)) {
++        AlerseCopyUrlAsMarkdown(browser_, contents);
++      }
+       break;
+     case IDC_OPEN_IN_CHROME:
+       OpenInChrome(browser_);
+@@ -2080,6 +2090,8 @@ void BrowserCommandController::InitCommandState() {
+       is_web_app_or_custom_tab ||
+       !sharing_hub::SharingIsDisabledByPolicy(browser_->GetProfile());
+   command_updater_->UpdateCommandEnabled(IDC_COPY_URL, enable_copy_url);
++  command_updater_->UpdateCommandEnabled(IDC_ALERSE_COPY_URL_MARKDOWN,
++                                         enable_copy_url);
+   command_updater_->UpdateCommandEnabled(IDC_WEB_APP_SETTINGS,
+                                          is_web_app_or_custom_tab);
+   command_updater_->UpdateCommandEnabled(IDC_WEB_APP_MENU_APP_INFO,
+diff --git a/chrome/browser/ui/browser_commands.cc b/chrome/browser/ui/browser_commands.cc
+index 72db6aa..5424e65 100644
+--- a/chrome/browser/ui/browser_commands.cc
++++ b/chrome/browser/ui/browser_commands.cc
+@@ -25,6 +25,8 @@
+ #include "base/metrics/histogram_macros.h"
+ #include "base/metrics/user_metrics.h"
+ #include "base/strings/escape.h"
++#include "base/strings/strcat.h"
++#include "base/strings/string_util.h"
+ #include "base/strings/utf_string_conversions.h"
+ #include "base/time/time.h"
+ #include "base/trace_event/trace_event.h"
+@@ -2972,6 +2974,38 @@ void CopyURL(BrowserWindowInterface* browser,
+ #endif
+ }
+ 
++content::WebContents* GetAlerseCopyableContents(
++    BrowserWindowInterface* browser) {
++  content::WebContents* contents =
++      browser->GetTabStripModel()->GetActiveWebContents();
++  if (!contents || !contents->GetVisibleURL().is_valid() ||
++      contents->GetVisibleURL().IsAboutBlank() ||
++      TabStripModel::IsAlerseEmptySpace(contents)) {
++    return nullptr;
++  }
++  return contents;
++}
++
++void AlerseCopyUrlAsMarkdown(BrowserWindowInterface* browser,
++                               content::WebContents* web_contents) {
++  // The title's brackets are escaped, so the link stays one.
++  std::u16string title = web_contents->GetTitle();
++  base::ReplaceChars(title, u"[", u"\\[", &title);
++  base::ReplaceChars(title, u"]", u"\\]", &title);
++  ui::ScopedClipboardWriter scw(ui::ClipboardBuffer::kCopyPaste);
++  scw.WriteText(base::StrCat(
++      {u"[", title, u"](",
++       base::UTF8ToUTF16(web_contents->GetVisibleURL().spec()), u")"}));
++#if !BUILDFLAG(IS_ANDROID)
++  if (toast_features::IsEnabled(toast_features::kLinkCopiedToast)) {
++    if (ToastController* const toast_controller =
++            ToastController::From(browser)) {
++      toast_controller->MaybeShowToast(ToastParams(ToastId::kLinkCopied));
++    }
++  }
++#endif
++}
++
+ bool CanCopyUrl(BrowserWindowInterface* browser) {
+   return IsWebAppOrCustomTab(browser) ||
+          !sharing_hub::SharingIsDisabledByPolicy(browser->GetProfile());
+diff --git a/chrome/browser/ui/browser_commands.h b/chrome/browser/ui/browser_commands.h
+index cd56966..0cfd30a 100644
+--- a/chrome/browser/ui/browser_commands.h
++++ b/chrome/browser/ui/browser_commands.h
+@@ -369,6 +369,13 @@ bool IsDebuggerAttachedToCurrentTab(BrowserWindowInterface* browser);
+ void CopyURL(BrowserWindowInterface* browser,
+              content::WebContents* web_contents);
+ bool CanCopyUrl(BrowserWindowInterface* browser);
++// Alerse: the active page whose address Copy URL takes, null for an empty
++// Space's hidden tab or a blank page, whose address means nothing.
++content::WebContents* GetAlerseCopyableContents(
++    BrowserWindowInterface* browser);
++// Alerse: Arc's Copy URL as Markdown: "[Title](url)".
++void AlerseCopyUrlAsMarkdown(BrowserWindowInterface* browser,
++                               content::WebContents* web_contents);
+ // Returns true if the browser window is for a web app or custom tab.
+ bool IsWebAppOrCustomTab(const BrowserWindowInterface* browser);
+ // Moves the WebContents of a hosted app Browser to a tabbed Browser. Returns
+diff --git a/chrome/browser/ui/cocoa/accelerators_cocoa.mm b/chrome/browser/ui/cocoa/accelerators_cocoa.mm
+index 05406a9..3e0646e 100644
+--- a/chrome/browser/ui/cocoa/accelerators_cocoa.mm
++++ b/chrome/browser/ui/cocoa/accelerators_cocoa.mm
+@@ -119,6 +119,8 @@ const struct AcceleratorMapping {
+     {IDC_TOGGLE_VERTICAL_TABS_COLLAPSE, ui::EF_COMMAND_DOWN, ui::VKEY_S},
+     // Alerse: Arc's Copy URL.
+     {IDC_COPY_URL, ui::EF_COMMAND_DOWN | ui::EF_SHIFT_DOWN, ui::VKEY_C},
++    {IDC_ALERSE_COPY_URL_MARKDOWN,
++     ui::EF_COMMAND_DOWN | ui::EF_SHIFT_DOWN | ui::EF_ALT_DOWN, ui::VKEY_C},
+     // Alerse: Arc's Spaces and Tabs menus.
+     {IDC_ALERSE_NEXT_SPACE, ui::EF_COMMAND_DOWN | ui::EF_ALT_DOWN,
+      ui::VKEY_RIGHT},
+diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/cocoa/main_menu_builder.mm
+index 8855009..d22bc7e 100644
+--- a/chrome/browser/ui/cocoa/main_menu_builder.mm
++++ b/chrome/browser/ui/cocoa/main_menu_builder.mm
+@@ -217,6 +217,10 @@ NSMenuItem* BuildEditMenu(NSApplication* nsapp,
+               Item(IDS_ALERSE_MENU_COPY_URL)
+                   .command_id(IDC_COPY_URL)
+                   .remove_if(is_pwa),
++              // Alerse: Arc's Copy URL as Markdown (Option-Shift-Command-C).
++              Item(IDS_ALERSE_COPY_URL_MARKDOWN)
++                  .command_id(IDC_ALERSE_COPY_URL_MARKDOWN)
++                  .remove_if(is_pwa),
+               Item().is_separator(),
+               Item(IDS_EDIT_FIND_SUBMENU_MAC)
+                   .tag(IDC_FIND_MENU)
 diff --git a/chrome/browser/ui/views/location_bar/BUILD.gn b/chrome/browser/ui/views/location_bar/BUILD.gn
+index 58fd6d1..87b312c 100644
 --- a/chrome/browser/ui/views/location_bar/BUILD.gn
 +++ b/chrome/browser/ui/views/location_bar/BUILD.gn
-@@ -88,6 +88,8 @@ source_set("impl") {
-       "zoom_bubble_manager_views.h",
-     ]
+@@ -85,6 +85,8 @@ source_set("impl") {
+   if (toolkit_views) {
+     public += [ "zoom_bubble_manager_views.h" ]
      sources += [
 +      "alerse_command_provider.cc",
 +      "alerse_command_provider.h",
@@ -24,7 +187,7 @@ diff --git a/chrome/browser/ui/views/location_bar/BUILD.gn b/chrome/browser/ui/v
        "custom_tab_bar_view.cc",
        "lens_overlay_homework_page_action_controller.cc",
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-index 3f7b71a..f0338d1 100644
+index 57647e2..3e2be56 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
 @@ -6,6 +6,8 @@
@@ -36,7 +199,7 @@ index 3f7b71a..f0338d1 100644
  #include "cc/paint/paint_flags.h"
  
  #include "base/strings/utf_string_conversions.h"
-@@ -375,6 +377,11 @@ void LocationBarView::Init() {
+@@ -363,6 +365,11 @@ void LocationBarView::Init() {
    omnibox_controller_ =
        std::make_unique<OmniboxController>(std::make_unique<ChromeOmniboxClient>(
            /*location_bar=*/this, browser_, profile_));
@@ -48,7 +211,7 @@ index 3f7b71a..f0338d1 100644
    auto omnibox_view = std::make_unique<OmniboxViewViews>(
        is_popup_mode_, omnibox_controller_.get(),
        /*location_bar_view=*/this, font_list);
-@@ -865,6 +872,21 @@ void LocationBarView::SetAlerseCentered(bool centered) {
+@@ -858,6 +865,21 @@ void LocationBarView::SetAlerseCentered(bool centered) {
    InvalidateLayout();
  }
  
@@ -70,7 +233,7 @@ index 3f7b71a..f0338d1 100644
  void LocationBarView::SetAlerseCommandBar(bool command_bar) {
    if (alerse_command_bar_ == command_bar) {
      return;
-@@ -873,10 +895,41 @@ void LocationBarView::SetAlerseCommandBar(bool command_bar) {
+@@ -866,10 +888,41 @@ void LocationBarView::SetAlerseCommandBar(bool command_bar) {
    // Arc for Windows' command bar sets what you type 16 px high, larger than
    // its rows; Arc for macOS' 18 pt.
  #if BUILDFLAG(IS_MAC)
@@ -113,7 +276,7 @@ index 3f7b71a..f0338d1 100644
    if (command_bar) {
      alerse_command_bar_font_ = omnibox_view_->GetFontList();
      const gfx::FontList base =
-@@ -896,6 +949,27 @@ bool LocationBarView::AlerseOpensNewTab() const {
+@@ -889,6 +942,27 @@ bool LocationBarView::AlerseOpensNewTab() const {
  }
  
  void LocationBarView::ShowAlerseSiteControls() {
@@ -141,7 +304,7 @@ index 3f7b71a..f0338d1 100644
    // Arc's site controls, as the extensions button opens them; without that
    // button, Chrome's page info.
    BrowserView* browser_view =
-@@ -911,6 +985,87 @@ void LocationBarView::ShowAlerseSiteControls() {
+@@ -904,6 +978,87 @@ void LocationBarView::ShowAlerseSiteControls() {
    ShowPageInfoDialog();
  }
  
@@ -229,7 +392,7 @@ index 3f7b71a..f0338d1 100644
  bool LocationBarView::IsAlerseCenteredIdle() const {
    return alerse_centered_ && alerse_compact_ && !omnibox_view_->HasFocus();
  }
-@@ -998,17 +1153,26 @@ void LocationBarView::LayoutAlerseCentered() {
+@@ -991,17 +1146,26 @@ void LocationBarView::LayoutAlerseCentered() {
  void LocationBarView::OnPaintBackground(gfx::Canvas* canvas) {
    views::View::OnPaintBackground(canvas);
    if (alerse_command_bar_) {
@@ -264,7 +427,7 @@ index 3f7b71a..f0338d1 100644
    } else if (IsAlerseSidebarSearch()) {
      // Arc's sidebar: a dim magnifier 12 px in, before "Search...".
  #if BUILDFLAG(IS_MAC)
-@@ -1374,10 +1538,39 @@ void LocationBarView::Layout(PassKey) {
+@@ -1354,10 +1518,39 @@ void LocationBarView::Layout(PassKey) {
      omnibox_view_->set_placeholder_font_list(omnibox_view_->GetFontList());
  #endif
      location_icon_view_->SetVisible(false);
@@ -309,6 +472,7 @@ index 3f7b71a..f0338d1 100644
  
    LayoutSuperclass<View>(this);
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.h b/chrome/browser/ui/views/location_bar/location_bar_view.h
+index c0e2fa6..027e043 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.h
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.h
 @@ -39,6 +39,7 @@
@@ -319,7 +483,7 @@ diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.h b/chrome/b
  #include "ui/gfx/image/image.h"
  #include "ui/views/animation/animation_delegate_views.h"
  #include "ui/views/controls/focus_ring.h"
-@@ -340,6 +341,11 @@ class LocationBarView
+@@ -337,6 +338,11 @@ class LocationBarView
    void SetAlerseNewTab(bool new_tab) { alerse_new_tab_ = new_tab; }
    bool AlerseOpensNewTab() const override;
    bool IsAlerseCommandBar() const { return alerse_command_bar_; }
@@ -331,7 +495,7 @@ diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.h b/chrome/b
  
   private:
    FRIEND_TEST_ALL_PREFIXES(SecurityIndicatorTest, CheckIndicatorText);
-@@ -610,6 +616,19 @@ class LocationBarView
+@@ -598,6 +604,19 @@ class LocationBarView
    bool alerse_hovered_ = false;
    bool alerse_centered_ = false;
    bool alerse_command_bar_ = false;
@@ -352,9 +516,10 @@ diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.h b/chrome/b
    std::optional<gfx::FontList> alerse_command_bar_font_;
    bool alerse_new_tab_ = false;
 diff --git a/chrome/browser/ui/views/omnibox/omnibox_popup_presenter_base.h b/chrome/browser/ui/views/omnibox/omnibox_popup_presenter_base.h
+index 7c961cc..4463158 100644
 --- a/chrome/browser/ui/views/omnibox/omnibox_popup_presenter_base.h
 +++ b/chrome/browser/ui/views/omnibox/omnibox_popup_presenter_base.h
-@@ -185,8 +185,9 @@ class OmniboxPopupPresenterBase
+@@ -191,8 +191,9 @@ class OmniboxPopupPresenterBase
    }
  
    // Alerse: the location bar may sit in the narrow Arc sidebar; the
@@ -367,9 +532,10 @@ diff --git a/chrome/browser/ui/views/omnibox/omnibox_popup_presenter_base.h b/ch
      return gfx::Size(std::max(minimum_size_.width(), kAlerseMinimumPopupWidth),
                       minimum_size_.height());
 diff --git a/chrome/browser/ui/views/omnibox/omnibox_view_views.cc b/chrome/browser/ui/views/omnibox/omnibox_view_views.cc
+index 80508a1..c761acf 100644
 --- a/chrome/browser/ui/views/omnibox/omnibox_view_views.cc
 +++ b/chrome/browser/ui/views/omnibox/omnibox_view_views.cc
-@@ -1439,8 +1439,13 @@ int OmniboxViewViews::GetOmniboxTextLength() const {
+@@ -1401,8 +1401,13 @@ int OmniboxViewViews::GetOmniboxTextLength() const {
  }
  
  void OmniboxViewViews::SetEmphasis(bool emphasize, const gfx::Range& range) {
@@ -384,7 +550,7 @@ diff --git a/chrome/browser/ui/views/omnibox/omnibox_view_views.cc b/chrome/brow
    if (range.IsValid()) {
      ApplyColor(color, range);
    } else {
-@@ -2173,9 +2178,10 @@ bool OmniboxViewViews::ShouldShowPlaceholderText() const {
+@@ -2149,9 +2154,10 @@ bool OmniboxViewViews::ShouldShowPlaceholderText() const {
    if (!Textfield::ShouldShowPlaceholderText()) {
      return false;
    }
@@ -398,6 +564,7 @@ diff --git a/chrome/browser/ui/views/omnibox/omnibox_view_views.cc b/chrome/brow
  
    return omnibox::ShouldShowPlaceholderText(
 diff --git a/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.cc b/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.cc
+index 0d6dab2..248a691 100644
 --- a/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.cc
 +++ b/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.cc
 @@ -4,6 +4,8 @@
@@ -409,7 +576,7 @@ diff --git a/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.c
  #include <algorithm>
  #include <memory>
  #include <optional>
-@@ -1015,8 +1017,13 @@ SearchboxHandler::CreateAutocompleteMatch(
+@@ -1089,8 +1091,13 @@ SearchboxHandler::CreateAutocompleteMatch(
        match.associated_keyword.empty()
            ? nullptr
            : turl_service->GetTemplateURLForKeyword(match.associated_keyword);
@@ -426,6 +593,7 @@ diff --git a/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.c
    mojom_match->icon_url = match.icon_url;
    // For featured enterprise search suggestions, use template url to generate
 diff --git a/chrome/browser/ui/webui/searchbox/webui_omnibox_handler.cc b/chrome/browser/ui/webui/searchbox/webui_omnibox_handler.cc
+index abbe723..667f265 100644
 --- a/chrome/browser/ui/webui/searchbox/webui_omnibox_handler.cc
 +++ b/chrome/browser/ui/webui/searchbox/webui_omnibox_handler.cc
 @@ -4,6 +4,12 @@
@@ -441,7 +609,7 @@ diff --git a/chrome/browser/ui/webui/searchbox/webui_omnibox_handler.cc b/chrome
  #include <memory>
  #include <utility>
  
-@@ -485,6 +491,17 @@ void WebuiOmniboxHandler::OverrideIconPaths(
+@@ -498,6 +504,17 @@ void WebuiOmniboxHandler::OverrideIconPaths(
        star != std::string::npos) {
      mojom_match->icon_path.replace(star, kStar.size(), "/page_cr23");
    }
@@ -460,9 +628,10 @@ diff --git a/chrome/browser/ui/webui/searchbox/webui_omnibox_handler.cc b/chrome
  
  void WebuiOmniboxHandler::OnFocusChanged(bool focused) {
 diff --git a/components/omnibox/browser/autocomplete_controller.h b/components/omnibox/browser/autocomplete_controller.h
+index 271b165..ac94ed7 100644
 --- a/components/omnibox/browser/autocomplete_controller.h
 +++ b/components/omnibox/browser/autocomplete_controller.h
-@@ -299,6 +299,11 @@ class AutocompleteController : public AutocompleteProviderListener,
+@@ -311,6 +311,11 @@ class AutocompleteController : public AutocompleteProviderListener,
    }
    UpdateType last_update_type() const { return last_update_type_; }
    const Providers& providers() const { return providers_; }
@@ -475,6 +644,7 @@ diff --git a/components/omnibox/browser/autocomplete_controller.h b/components/o
    // Returns whether the given provider should be ran based on whether we're in
    // keyword mode and which keyword we're searching. Currently runs all enabled
 diff --git a/components/omnibox/browser/autocomplete_provider.cc b/components/omnibox/browser/autocomplete_provider.cc
+index 2765479..e1d853a 100644
 --- a/components/omnibox/browser/autocomplete_provider.cc
 +++ b/components/omnibox/browser/autocomplete_provider.cc
 @@ -95,6 +95,8 @@ const char* AutocompleteProvider::TypeToString(Type type) {
@@ -496,6 +666,7 @@ diff --git a/components/omnibox/browser/autocomplete_provider.cc b/components/om
        // TODO(crbug.com/40940012) This was a NOTREACHED that we converted to
        //   help debug crbug.com/1499235 since NOTREACHED's don't log their
 diff --git a/components/omnibox/browser/autocomplete_provider.h b/components/omnibox/browser/autocomplete_provider.h
+index 302f57c..b2fc999 100644
 --- a/components/omnibox/browser/autocomplete_provider.h
 +++ b/components/omnibox/browser/autocomplete_provider.h
 @@ -185,6 +185,8 @@ class AutocompleteProvider
@@ -508,6 +679,7 @@ diff --git a/components/omnibox/browser/autocomplete_provider.h b/components/omn
      // When adding a value here, also update:
      // - omnibox_event.proto
 diff --git a/ui/views/controls/textfield/textfield.cc b/ui/views/controls/textfield/textfield.cc
+index 98f9190..3a4687b 100644
 --- a/ui/views/controls/textfield/textfield.cc
 +++ b/ui/views/controls/textfield/textfield.cc
 @@ -634,7 +634,8 @@ size_t Textfield::GetCursorPosition() const {
@@ -538,6 +710,7 @@ diff --git a/ui/views/controls/textfield/textfield.cc b/ui/views/controls/textfi
  
  ////////////////////////////////////////////////////////////////////////////////
 diff --git a/ui/views/controls/textfield/textfield.h b/ui/views/controls/textfield/textfield.h
+index eff5449..de17e79 100644
 --- a/ui/views/controls/textfield/textfield.h
 +++ b/ui/views/controls/textfield/textfield.h
 @@ -335,6 +335,9 @@ class VIEWS_EXPORT Textfield : public View,
@@ -559,9 +732,11 @@ diff --git a/ui/views/controls/textfield/textfield.h b/ui/views/controls/textfie
  #if BUILDFLAG(IS_MAC)
    // Used to track active password input sessions.
 diff --git a/ui/webui/resources/cr_components/searchbox/searchbox_match.css b/ui/webui/resources/cr_components/searchbox/searchbox_match.css
+index 5657bcd..4583b61 100644
 --- a/ui/webui/resources/cr_components/searchbox/searchbox_match.css
 +++ b/ui/webui/resources/cr_components/searchbox/searchbox_match.css
-@@ -565,2 +565,69 @@
+@@ -620,3 +620,70 @@
+     padding: 0;
    }
  }
 +
@@ -632,6 +807,7 @@ diff --git a/ui/webui/resources/cr_components/searchbox/searchbox_match.css b/ui
 +  }
 +}
 diff --git a/ui/webui/resources/cr_components/searchbox/searchbox_match.html.ts b/ui/webui/resources/cr_components/searchbox/searchbox_match.html.ts
+index aa6a9bd..6141215 100644
 --- a/ui/webui/resources/cr_components/searchbox/searchbox_match.html.ts
 +++ b/ui/webui/resources/cr_components/searchbox/searchbox_match.html.ts
 @@ -10,7 +10,7 @@ import type {SearchboxMatchElement} from './searchbox_match.js';
@@ -643,7 +819,7 @@ diff --git a/ui/webui/resources/cr_components/searchbox/searchbox_match.html.ts 
    <div class="aria-hidden-container" aria-hidden="true">
      <div id="focusIndicator" class="${this.getFocusIndicatorCssClass_()}"></div>
      <cr-searchbox-icon id="icon" .match="${this.match}"></cr-searchbox-icon>
-@@ -33,6 +33,9 @@ export function getHtml(this: SearchboxMatchElement) {
+@@ -34,6 +34,9 @@ export function getHtml(this: SearchboxMatchElement) {
          </span>
        </span>
      </div>
@@ -654,9 +830,10 @@ diff --git a/ui/webui/resources/cr_components/searchbox/searchbox_match.html.ts 
  
    ${this.match.keywordModel?.type === KeywordType.kChip ? html`
 diff --git a/ui/webui/resources/cr_components/searchbox/searchbox_match.ts b/ui/webui/resources/cr_components/searchbox/searchbox_match.ts
+index 2752558..53be376 100644
 --- a/ui/webui/resources/cr_components/searchbox/searchbox_match.ts
 +++ b/ui/webui/resources/cr_components/searchbox/searchbox_match.ts
-@@ -553,10 +553,25 @@ export class SearchboxMatchElement extends CrLitElement {
+@@ -567,10 +567,25 @@ export class SearchboxMatchElement extends CrLitElement {
    // gets no empty span, which would still draw the dash before it.
    private hidesSecondaryText_(): boolean {
      return this.isTopChromeSearchbox_ &&
@@ -683,158 +860,3 @@ diff --git a/ui/webui/resources/cr_components/searchbox/searchbox_match.ts b/ui/
    protected getFocusIndicatorCssClass_(): string {
      return this.selection.line === this.matchIndex &&
              this.selection.state !== SelectionLineState.kNormal &&
-diff --git a/chrome/browser/ui/browser_command_controller.cc b/chrome/browser/ui/browser_command_controller.cc
---- a/chrome/browser/ui/browser_command_controller.cc
-+++ b/chrome/browser/ui/browser_command_controller.cc
-@@ -1518,7 +1518,17 @@ void BrowserCommandController::HandleCommandWithDisposition(
-       break;
-     // Hosted App commands
-     case IDC_COPY_URL:
--      CopyURL(browser_, browser_->tab_strip_model()->GetActiveWebContents());
-+      // Alerse: not an empty Space's or a blank page's address.
-+      if (content::WebContents* contents =
-+              GetAlerseCopyableContents(browser_)) {
-+        CopyURL(browser_, contents);
-+      }
-+      break;
-+    case IDC_ALERSE_COPY_URL_MARKDOWN:
-+      if (content::WebContents* contents =
-+              GetAlerseCopyableContents(browser_)) {
-+        AlerseCopyUrlAsMarkdown(browser_, contents);
-+      }
-       break;
-     case IDC_OPEN_IN_CHROME:
-       OpenInChrome(browser_);
-@@ -2060,6 +2070,8 @@ void BrowserCommandController::InitCommandState() {
-       is_web_app_or_custom_tab ||
-       !sharing_hub::SharingIsDisabledByPolicy(browser_->GetProfile());
-   command_updater_->UpdateCommandEnabled(IDC_COPY_URL, enable_copy_url);
-+  command_updater_->UpdateCommandEnabled(IDC_ALERSE_COPY_URL_MARKDOWN,
-+                                         enable_copy_url);
-   command_updater_->UpdateCommandEnabled(IDC_WEB_APP_SETTINGS,
-                                          is_web_app_or_custom_tab);
-   command_updater_->UpdateCommandEnabled(IDC_WEB_APP_MENU_APP_INFO,
-diff --git a/chrome/browser/ui/accelerator_table.cc b/chrome/browser/ui/accelerator_table.cc
---- a/chrome/browser/ui/accelerator_table.cc
-+++ b/chrome/browser/ui/accelerator_table.cc
-@@ -53,7 +53,14 @@ const AcceleratorMapping kAcceleratorMap[] = {
-     {ui::VKEY_ESCAPE, ui::EF_NONE, IDC_CLOSE_FIND_OR_STOP},
- 
- #if !BUILDFLAG(IS_MAC)
--    {ui::VKEY_D, ui::EF_PLATFORM_ACCELERATOR, IDC_BOOKMARK_THIS_TAB},
-+    // Alerse: Arc for Windows' Pin / Unpin Tab; bookmarks are the pinned
-+    // tabs.
-+    {ui::VKEY_D, ui::EF_PLATFORM_ACCELERATOR, IDC_ALERSE_PIN_TAB},
-+    // Alerse: Arc for Windows' Copy URL and Copy URL as Markdown.
-+    {ui::VKEY_C, ui::EF_SHIFT_DOWN | ui::EF_PLATFORM_ACCELERATOR, IDC_COPY_URL},
-+    {ui::VKEY_C,
-+     ui::EF_SHIFT_DOWN | ui::EF_ALT_DOWN | ui::EF_PLATFORM_ACCELERATOR,
-+     IDC_ALERSE_COPY_URL_MARKDOWN},
-     {ui::VKEY_D, ui::EF_SHIFT_DOWN | ui::EF_PLATFORM_ACCELERATOR,
-      IDC_BOOKMARK_ALL_TABS},
-     {ui::VKEY_W, ui::EF_PLATFORM_ACCELERATOR, IDC_CLOSE_TAB},
-@@ -274,8 +281,8 @@ const AcceleratorMapping kDevToolsAcceleratorMap[] = {
-     {ui::VKEY_I, ui::EF_SHIFT_DOWN | ui::EF_CONTROL_DOWN, IDC_DEV_TOOLS},
-     {ui::VKEY_J, ui::EF_SHIFT_DOWN | ui::EF_CONTROL_DOWN,
-      IDC_DEV_TOOLS_CONSOLE},
--    {ui::VKEY_C, ui::EF_SHIFT_DOWN | ui::EF_CONTROL_DOWN,
--     IDC_DEV_TOOLS_INSPECT},
-+    // Alerse: Ctrl+Shift+C copies the address, as in Arc for Windows;
-+    // DevTools' own window still inspects with it.
-     {ui::VKEY_U, ui::EF_CONTROL_DOWN, IDC_VIEW_SOURCE},
- #endif  // !BUILDFLAG(IS_MAC)
- };
-diff --git a/chrome/browser/ui/cocoa/accelerators_cocoa.mm b/chrome/browser/ui/cocoa/accelerators_cocoa.mm
---- a/chrome/browser/ui/cocoa/accelerators_cocoa.mm
-+++ b/chrome/browser/ui/cocoa/accelerators_cocoa.mm
-@@ -119,6 +119,8 @@ const struct AcceleratorMapping {
-     {IDC_TOGGLE_VERTICAL_TABS_COLLAPSE, ui::EF_COMMAND_DOWN, ui::VKEY_S},
-     // Alerse: Arc's Copy URL.
-     {IDC_COPY_URL, ui::EF_COMMAND_DOWN | ui::EF_SHIFT_DOWN, ui::VKEY_C},
-+    {IDC_ALERSE_COPY_URL_MARKDOWN,
-+     ui::EF_COMMAND_DOWN | ui::EF_SHIFT_DOWN | ui::EF_ALT_DOWN, ui::VKEY_C},
-     // Alerse: Arc's Spaces and Tabs menus.
-     {IDC_ALERSE_NEXT_SPACE, ui::EF_COMMAND_DOWN | ui::EF_ALT_DOWN,
-      ui::VKEY_RIGHT},
-diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/cocoa/main_menu_builder.mm
---- a/chrome/browser/ui/cocoa/main_menu_builder.mm
-+++ b/chrome/browser/ui/cocoa/main_menu_builder.mm
-@@ -217,6 +217,10 @@ NSMenuItem* BuildEditMenu(NSApplication* nsapp,
-               Item(IDS_ALERSE_MENU_COPY_URL)
-                   .command_id(IDC_COPY_URL)
-                   .remove_if(is_pwa),
-+              // Alerse: Arc's Copy URL as Markdown (Option-Shift-Command-C).
-+              Item(IDS_ALERSE_COPY_URL_MARKDOWN)
-+                  .command_id(IDC_ALERSE_COPY_URL_MARKDOWN)
-+                  .remove_if(is_pwa),
-               Item().is_separator(),
-               Item(IDS_EDIT_FIND_SUBMENU_MAC)
-                   .tag(IDC_FIND_MENU)
-diff --git a/chrome/browser/ui/browser_commands.cc b/chrome/browser/ui/browser_commands.cc
---- a/chrome/browser/ui/browser_commands.cc
-+++ b/chrome/browser/ui/browser_commands.cc
-@@ -25,6 +25,8 @@
- #include "base/metrics/histogram_macros.h"
- #include "base/metrics/user_metrics.h"
- #include "base/strings/escape.h"
-+#include "base/strings/strcat.h"
-+#include "base/strings/string_util.h"
- #include "base/strings/utf_string_conversions.h"
- #include "base/time/time.h"
- #include "base/trace_event/trace_event.h"
-@@ -2982,6 +2984,38 @@ void CopyURL(BrowserWindowInterface* browser,
- #endif
- }
- 
-+content::WebContents* GetAlerseCopyableContents(
-+    BrowserWindowInterface* browser) {
-+  content::WebContents* contents =
-+      browser->GetTabStripModel()->GetActiveWebContents();
-+  if (!contents || !contents->GetVisibleURL().is_valid() ||
-+      contents->GetVisibleURL().IsAboutBlank() ||
-+      TabStripModel::IsAlerseEmptySpace(contents)) {
-+    return nullptr;
-+  }
-+  return contents;
-+}
-+
-+void AlerseCopyUrlAsMarkdown(BrowserWindowInterface* browser,
-+                               content::WebContents* web_contents) {
-+  // The title's brackets are escaped, so the link stays one.
-+  std::u16string title = web_contents->GetTitle();
-+  base::ReplaceChars(title, u"[", u"\\[", &title);
-+  base::ReplaceChars(title, u"]", u"\\]", &title);
-+  ui::ScopedClipboardWriter scw(ui::ClipboardBuffer::kCopyPaste);
-+  scw.WriteText(base::StrCat(
-+      {u"[", title, u"](",
-+       base::UTF8ToUTF16(web_contents->GetVisibleURL().spec()), u")"}));
-+#if !BUILDFLAG(IS_ANDROID)
-+  if (toast_features::IsEnabled(toast_features::kLinkCopiedToast)) {
-+    if (ToastController* const toast_controller =
-+            ToastController::From(browser)) {
-+      toast_controller->MaybeShowToast(ToastParams(ToastId::kLinkCopied));
-+    }
-+  }
-+#endif
-+}
-+
- bool CanCopyUrl(BrowserWindowInterface* browser) {
-   return IsWebAppOrCustomTab(browser) ||
-          !sharing_hub::SharingIsDisabledByPolicy(browser->GetProfile());
-diff --git a/chrome/browser/ui/browser_commands.h b/chrome/browser/ui/browser_commands.h
---- a/chrome/browser/ui/browser_commands.h
-+++ b/chrome/browser/ui/browser_commands.h
-@@ -366,6 +366,13 @@ bool IsDebuggerAttachedToCurrentTab(BrowserWindowInterface* browser);
- void CopyURL(BrowserWindowInterface* browser,
-              content::WebContents* web_contents);
- bool CanCopyUrl(BrowserWindowInterface* browser);
-+// Alerse: the active page whose address Copy URL takes, null for an empty
-+// Space's hidden tab or a blank page, whose address means nothing.
-+content::WebContents* GetAlerseCopyableContents(
-+    BrowserWindowInterface* browser);
-+// Alerse: Arc's Copy URL as Markdown: "[Title](url)".
-+void AlerseCopyUrlAsMarkdown(BrowserWindowInterface* browser,
-+                               content::WebContents* web_contents);
- // Returns true if the browser window is for a web app or custom tab.
- bool IsWebAppOrCustomTab(const BrowserWindowInterface* browser);
- // Moves the WebContents of a hosted app Browser to a tabbed Browser. Returns

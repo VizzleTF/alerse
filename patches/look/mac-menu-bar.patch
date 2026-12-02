@@ -1,8 +1,8 @@
 diff --git a/chrome/app/chrome_command_ids.h b/chrome/app/chrome_command_ids.h
-index 9a30ee4..b30debd 100644
+index 4ca80ff..8a0ab4f 100644
 --- a/chrome/app/chrome_command_ids.h
 +++ b/chrome/app/chrome_command_ids.h
-@@ -299,6 +299,16 @@
+@@ -290,6 +290,16 @@
  #define IDC_ALERSE_IMPORT 40391
  // Alerse: opens the page of the newer release the update check found.
  #define IDC_ALERSE_UPDATE 40392
@@ -20,7 +20,7 @@ index 9a30ee4..b30debd 100644
  // Spell-check
  #define IDC_SPELLCHECK_SUGGESTION_0     41000
 diff --git a/chrome/browser/ui/browser_command_controller.cc b/chrome/browser/ui/browser_command_controller.cc
-index 5411484..5179f31 100644
+index 99fe2ac..0212c6a 100644
 --- a/chrome/browser/ui/browser_command_controller.cc
 +++ b/chrome/browser/ui/browser_command_controller.cc
 @@ -28,6 +28,7 @@
@@ -31,7 +31,7 @@ index 5411484..5179f31 100644
  #include "chrome/browser/bookmarks/bookmark_model_factory.h"
  #include "chrome/browser/browser_process.h"
  #include "chrome/browser/browsing_data/browsing_data_important_sites_util.h"
-@@ -1000,6 +1001,17 @@ void BrowserCommandController::HandleCommandWithDisposition(
+@@ -1018,6 +1019,17 @@ void BrowserCommandController::HandleCommandWithDisposition(
      case IDC_ALERSE_LINK_ROUTING:
        ShowSingletonTab(browser_, GURL("chrome://alerse-links/"));
        break;
@@ -49,7 +49,7 @@ index 5411484..5179f31 100644
      // Alerse: imports Arc's Spaces and other browsers' bookmarks.
      case IDC_ALERSE_IMPORT:
        ShowSingletonTab(browser_, GURL("chrome://alerse-import/"));
-@@ -1969,6 +1981,14 @@ void BrowserCommandController::InitCommandState() {
+@@ -1989,6 +2001,14 @@ void BrowserCommandController::InitCommandState() {
    command_updater_->UpdateCommandEnabled(
        IDC_ALERSE_IMPORT, !guest_session && !profile()->IsOffTheRecord());
    command_updater_->UpdateCommandEnabled(IDC_ALERSE_UPDATE, true);
@@ -65,7 +65,7 @@ index 5411484..5179f31 100644
    command_updater_->UpdateCommandEnabled(IDC_TURN_ON_SYNC, true);
    command_updater_->UpdateCommandEnabled(IDC_SHOW_SIGNIN_WHEN_PAUSED, true);
 diff --git a/chrome/browser/ui/cocoa/accelerators_cocoa.mm b/chrome/browser/ui/cocoa/accelerators_cocoa.mm
-index 12d6be6..00f686b 100644
+index 7182077..05406a9 100644
 --- a/chrome/browser/ui/cocoa/accelerators_cocoa.mm
 +++ b/chrome/browser/ui/cocoa/accelerators_cocoa.mm
 @@ -46,12 +46,14 @@ const struct AcceleratorMapping {
@@ -112,7 +112,7 @@ index 12d6be6..00f686b 100644
  
  ui::Accelerator AcceleratorForCloseWindow() {
 diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/cocoa/main_menu_builder.mm
-index 0476742..c1c1e7a 100644
+index 0476742..8855009 100644
 --- a/chrome/browser/ui/cocoa/main_menu_builder.mm
 +++ b/chrome/browser/ui/cocoa/main_menu_builder.mm
 @@ -137,7 +137,8 @@ NSMenuItem* BuildFileMenu(NSApplication* nsapp,

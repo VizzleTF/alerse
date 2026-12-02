@@ -1,6 +1,8 @@
+diff --git a/chrome/app/chrome_command_ids.h b/chrome/app/chrome_command_ids.h
+index 9c7835b..b0c9433 100644
 --- a/chrome/app/chrome_command_ids.h
 +++ b/chrome/app/chrome_command_ids.h
-@@ -324,6 +324,8 @@
+@@ -315,6 +315,8 @@
  #define IDC_ALERSE_REVEAL_TAB 40409
  // Alerse: a small window of its own (alerse_peek.h).
  #define IDC_ALERSE_NEW_LITTLE_WINDOW 40410
@@ -9,9 +11,11 @@
  
  // Spell-check
  #define IDC_SPELLCHECK_SUGGESTION_0     41000
+diff --git a/chrome/browser/chrome_content_browser_client_navigation_throttles.cc b/chrome/browser/chrome_content_browser_client_navigation_throttles.cc
+index b3d1e45..6326556 100644
 --- a/chrome/browser/chrome_content_browser_client_navigation_throttles.cc
 +++ b/chrome/browser/chrome_content_browser_client_navigation_throttles.cc
-@@ -46,6 +46,7 @@
+@@ -47,6 +47,7 @@
  #include "chrome/browser/ui/passwords/well_known_change_password_navigation_throttle.h"
  #include "chrome/browser/ui/web_applications/navigation_capturing_redirection_throttle.h"
  #include "chrome/browser/ui/tabs/alerse_peek.h"
@@ -19,7 +23,7 @@
  #include "chrome/browser/ui/webui/alerse_webkit/alerse_protected_video.h"
  #include "chrome/common/chrome_features.h"
  #include "chrome/common/chrome_switches.h"
-@@ -306,6 +307,8 @@
+@@ -307,6 +308,8 @@ void CreateAndAddChromeThrottlesForNavigation(
      alerse::MaybeAddProtectedVideoThrottle(registry);
      // Alerse: a pinned tab's link to another site opens in Peek.
      alerse::MaybeAddPeekThrottle(registry);
@@ -28,6 +32,8 @@
  
      // Appends the X-Geo header to the navigation request if needed.
      if (auto throttle =
+diff --git a/chrome/browser/ui/browser_command_controller.cc b/chrome/browser/ui/browser_command_controller.cc
+index 0e6ecac..f0ca54e 100644
 --- a/chrome/browser/ui/browser_command_controller.cc
 +++ b/chrome/browser/ui/browser_command_controller.cc
 @@ -28,6 +28,7 @@
@@ -38,7 +44,7 @@
  #include "chrome/browser/ui/tabs/alerse_peek.h"
  #include "chrome/browser/ui/tabs/alerse_space_command_hook.h"
  #include "chrome/browser/ui/tabs/alerse_split.h"
-@@ -1034,6 +1035,10 @@
+@@ -1052,6 +1053,10 @@ void BrowserCommandController::HandleCommandWithDisposition(
          alerse::ShowLittleWindow(profile(), GURL());
        }
        break;
@@ -49,7 +55,7 @@
      // Alerse: the page of the newer release the update check found.
      case IDC_ALERSE_UPDATE: {
        const std::string update =
-@@ -2030,6 +2035,7 @@
+@@ -2050,6 +2055,7 @@ void BrowserCommandController::InitCommandState() {
    command_updater_->UpdateCommandEnabled(IDC_ALERSE_UPDATE, true);
    command_updater_->UpdateCommandEnabled(IDC_ALERSE_NEW_LITTLE_WINDOW,
                                           !guest_session);
@@ -57,9 +63,11 @@
    for (int command :
         {IDC_ALERSE_NEW_SPACE, IDC_ALERSE_NEXT_SPACE,
          IDC_ALERSE_PREVIOUS_SPACE, IDC_ALERSE_RENAME_SPACE,
+diff --git a/chrome/browser/ui/views/tabs/vertical/BUILD.gn b/chrome/browser/ui/views/tabs/vertical/BUILD.gn
+index b3437b7..6328842 100644
 --- a/chrome/browser/ui/views/tabs/vertical/BUILD.gn
 +++ b/chrome/browser/ui/views/tabs/vertical/BUILD.gn
-@@ -47,6 +47,7 @@
+@@ -47,6 +47,7 @@ source_set("vertical") {
  source_set("impl") {
    sources = [
      "alerse_app_menu.cc",
@@ -67,7 +75,7 @@
      "alerse_mini_player.cc",
      "alerse_peek.cc",
      "alerse_address_bar.cc",
-@@ -70,6 +71,8 @@
+@@ -70,6 +71,8 @@ source_set("impl") {
      "//chrome/browser:browser_process",
      "//chrome/browser:primitives",
      "//chrome/browser/alerse_update",
@@ -76,9 +84,11 @@
      "//components/favicon/content",
      "//components/vector_icons",
      "//services/media_session/public/cpp",
+diff --git a/chrome/browser/ui/webui/BUILD.gn b/chrome/browser/ui/webui/BUILD.gn
+index 64f4a1d..fdd6525 100644
 --- a/chrome/browser/ui/webui/BUILD.gn
 +++ b/chrome/browser/ui/webui/BUILD.gn
-@@ -45,6 +45,7 @@
+@@ -45,6 +45,7 @@ source_set("configs") {
      "//chrome/browser/ui/webui/alerse_import",
      "//chrome/browser/ui/webui/alerse_links",
      "//chrome/browser/ui/webui/alerse_sync",
@@ -86,6 +96,8 @@
      "//chrome/browser/ui/webui/alerse_webkit",
      "//chrome/browser/ui/webui/alerse_welcome",
      ":net_export_ui",
+diff --git a/chrome/browser/ui/webui/chrome_web_ui_configs.cc b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
+index c4ef303..1da9f64 100644
 --- a/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 +++ b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 @@ -10,6 +10,7 @@
@@ -96,7 +108,7 @@
  #include "chrome/browser/ui/webui/alerse_webkit/alerse_webkit_ui.h"
  #include "chrome/browser/ui/webui/alerse_welcome/alerse_welcome_ui.h"
  #include "chrome/browser/ui/webui/alerse_links/alerse_links_ui.h"
-@@ -348,6 +349,8 @@
+@@ -349,6 +350,8 @@ void RegisterChromeWebUIConfigs() {
    map.AddWebUIConfig(std::make_unique<AlerseWelcomeUIConfig>());
    // Alerse: streaming sites with protected video (alerse_protected_video.h).
    map.AddWebUIConfig(std::make_unique<AlerseWebKitUIConfig>());

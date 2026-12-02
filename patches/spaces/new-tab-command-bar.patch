@@ -1,5 +1,29 @@
+diff --git a/chrome/browser/ui/browser_actions.cc b/chrome/browser/ui/browser_actions.cc
+index d716fe0..6cb4786 100644
+--- a/chrome/browser/ui/browser_actions.cc
++++ b/chrome/browser/ui/browser_actions.cc
+@@ -55,6 +55,7 @@
+ #include "chrome/browser/ui/page_info/about_this_site_icon.h"
+ #include "chrome/browser/ui/startup/default_browser_prompt/default_browser_prompt_manager.h"
+ #include "chrome/browser/ui/startup/default_browser_prompt/default_browser_prompt_prefs.h"
++#include "chrome/browser/ui/tabs/alerse_command_bar_hook.h"
+ #include "chrome/browser/ui/tabs/saved_tab_groups/tab_group_menu_utils.h"
+ #include "chrome/browser/ui/tabs/tab_strip_model.h"
+ #include "chrome/browser/ui/web_applications/web_app_launch_utils.h"
+@@ -1356,6 +1357,11 @@ void BrowserActions::InitializeChromeMenuActions() {
+           base::BindRepeating(
+               [](BrowserWindowInterface* bwi, actions::ActionItem* item,
+                  actions::ActionInvocationContext context) {
++                // Alerse: IDC_NEW_TAB runs this action, not
++                // BrowserCommandController's case: open the command bar too.
++                if (alerse::OpenNewTabCommandBar(bwi)) {
++                  return;
++                }
+                 chrome::NewTab(bwi, NewTabTypes::kNewTabCommand);
+               },
+               bwi))
 diff --git a/chrome/browser/ui/browser_command_controller.cc b/chrome/browser/ui/browser_command_controller.cc
-index 2d60c1d..5411484 100644
+index 2888490..99fe2ac 100644
 --- a/chrome/browser/ui/browser_command_controller.cc
 +++ b/chrome/browser/ui/browser_command_controller.cc
 @@ -27,6 +27,7 @@
@@ -10,7 +34,7 @@ index 2d60c1d..5411484 100644
  #include "chrome/browser/bookmarks/bookmark_model_factory.h"
  #include "chrome/browser/browser_process.h"
  #include "chrome/browser/browsing_data/browsing_data_important_sites_util.h"
-@@ -765,6 +766,11 @@ void BrowserCommandController::HandleCommandWithDisposition(
+@@ -783,6 +784,11 @@ void BrowserCommandController::HandleCommandWithDisposition(
        CloseWindow(browser_);
        break;
      case IDC_NEW_TAB: {
@@ -23,10 +47,10 @@ index 2d60c1d..5411484 100644
        break;
      }
 diff --git a/chrome/browser/ui/browser_commands.cc b/chrome/browser/ui/browser_commands.cc
-index ac2ba9e..9bdd9f2 100644
+index 8720f49..72db6aa 100644
 --- a/chrome/browser/ui/browser_commands.cc
 +++ b/chrome/browser/ui/browser_commands.cc
-@@ -110,6 +110,7 @@
+@@ -111,6 +111,7 @@
  #include "chrome/browser/ui/status_bubble.h"
  #include "chrome/browser/ui/tab_contents/core_tab_helper.h"
  #include "chrome/browser/ui/tab_dialogs.h"
@@ -34,7 +58,7 @@ index ac2ba9e..9bdd9f2 100644
  #include "chrome/browser/ui/tabs/back_to_opener/back_to_opener_controller.h"
  #include "chrome/browser/ui/tabs/features.h"
  #include "chrome/browser/ui/tabs/new_tab_grouping_user_data.h"
-@@ -996,6 +997,19 @@ BrowserWindowInterface* OpenEmptyWindow(Profile* profile,
+@@ -986,6 +987,19 @@ BrowserWindowInterface* OpenEmptyWindow(Profile* profile,
  
    // Startup tabs could be created during browser creation. Add an empty tab
    // only if no tabs are created.
@@ -54,27 +78,3 @@ index ac2ba9e..9bdd9f2 100644
    if (browser->GetTabStripModel()->empty()) {
      AddTabAt(browser, GURL(), -1, true);
    }
-diff --git a/chrome/browser/ui/browser_actions.cc b/chrome/browser/ui/browser_actions.cc
-index 3c891426113..361769fe5e5 100644
---- a/chrome/browser/ui/browser_actions.cc
-+++ b/chrome/browser/ui/browser_actions.cc
-@@ -51,6 +51,7 @@
- #include "chrome/browser/ui/page_action/page_action_icon_type.h"
- #include "chrome/browser/ui/startup/default_browser_prompt/default_browser_prompt_manager.h"
- #include "chrome/browser/ui/startup/default_browser_prompt/default_browser_prompt_prefs.h"
-+#include "chrome/browser/ui/tabs/alerse_command_bar_hook.h"
- #include "chrome/browser/ui/tabs/saved_tab_groups/tab_group_menu_utils.h"
- #include "chrome/browser/ui/tabs/tab_strip_model.h"
- #include "chrome/browser/ui/web_applications/web_app_launch_utils.h"
-@@ -1261,6 +1262,11 @@ void BrowserActions::InitializeChromeMenuActions() {
-           base::BindRepeating(
-               [](BrowserWindowInterface* bwi, actions::ActionItem* item,
-                  actions::ActionInvocationContext context) {
-+                // Alerse: IDC_NEW_TAB runs this action, not
-+                // BrowserCommandController's case: open the command bar too.
-+                if (alerse::OpenNewTabCommandBar(bwi)) {
-+                  return;
-+                }
-                 chrome::NewTab(bwi, NewTabTypes::kNewTabCommand);
-               },
-               bwi))

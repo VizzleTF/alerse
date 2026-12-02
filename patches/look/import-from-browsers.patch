@@ -1,8 +1,8 @@
 diff --git a/chrome/app/chrome_command_ids.h b/chrome/app/chrome_command_ids.h
-index 10f5fcfade5..74ed4d0d5d2 100644
+index cc0d86e..1e26a2b 100644
 --- a/chrome/app/chrome_command_ids.h
 +++ b/chrome/app/chrome_command_ids.h
-@@ -295,6 +295,8 @@
+@@ -286,6 +286,8 @@
  #define IDC_SHOW_TTC_MENU 40306
  // Alerse: opens chrome://alerse-links.
  #define IDC_ALERSE_LINK_ROUTING 40390
@@ -12,10 +12,10 @@ index 10f5fcfade5..74ed4d0d5d2 100644
  // Spell-check
  #define IDC_SPELLCHECK_SUGGESTION_0     41000
 diff --git a/chrome/browser/ui/browser_command_controller.cc b/chrome/browser/ui/browser_command_controller.cc
-index 8033830e65f..7653645de3a 100644
+index fed54cf..d8d8239 100644
 --- a/chrome/browser/ui/browser_command_controller.cc
 +++ b/chrome/browser/ui/browser_command_controller.cc
-@@ -993,6 +993,10 @@ void BrowserCommandController::HandleCommandWithDisposition(
+@@ -1011,6 +1011,10 @@ void BrowserCommandController::HandleCommandWithDisposition(
      case IDC_ALERSE_LINK_ROUTING:
        ShowSingletonTab(browser_, GURL("chrome://alerse-links/"));
        break;
@@ -26,7 +26,7 @@ index 8033830e65f..7653645de3a 100644
  #if !BUILDFLAG(IS_CHROMEOS)
      case IDC_SHOW_SYNC_PASSPHRASE_DIALOG:
        ShowSyncPassphraseDialogAndDecryptData(*browser_);
-@@ -1946,6 +1950,8 @@ void BrowserCommandController::InitCommandState() {
+@@ -1966,6 +1970,8 @@ void BrowserCommandController::InitCommandState() {
                                           !guest_session);
    command_updater_->UpdateCommandEnabled(IDC_SHOW_SYNC_SETTINGS, true);
    command_updater_->UpdateCommandEnabled(IDC_ALERSE_LINK_ROUTING, true);
@@ -36,10 +36,10 @@ index 8033830e65f..7653645de3a 100644
    command_updater_->UpdateCommandEnabled(IDC_TURN_ON_SYNC, true);
    command_updater_->UpdateCommandEnabled(IDC_SHOW_SIGNIN_WHEN_PAUSED, true);
 diff --git a/chrome/browser/ui/toolbar/app_menu_model.cc b/chrome/browser/ui/toolbar/app_menu_model.cc
-index 80bd8425eb7..519a2a99551 100644
+index 9771a6c..1823643 100644
 --- a/chrome/browser/ui/toolbar/app_menu_model.cc
 +++ b/chrome/browser/ui/toolbar/app_menu_model.cc
-@@ -2373,6 +2373,15 @@ void AppMenuModel::Build() {
+@@ -2402,6 +2402,15 @@ void AppMenuModel::Build() {
        this, IDC_ALERSE_LINK_ROUTING, IDS_ALERSE_LINK_ROUTING,
        features::IsRoundedIconsEnabled() ? vector_icons::kLinkIcon
                                          : vector_icons::kLinkOldIcon);
@@ -56,7 +56,7 @@ index 80bd8425eb7..519a2a99551 100644
    // (a self-hosted one, say) added.
    AddItemWithIcon(IDC_EDIT_SEARCH_ENGINES, l10n_util::GetStringUTF16(IDS_ALERSE_SEARCH_ENGINE),
 diff --git a/chrome/browser/ui/webui/BUILD.gn b/chrome/browser/ui/webui/BUILD.gn
-index af583dd4f80..13637b9c658 100644
+index 4ff126b..664da6d 100644
 --- a/chrome/browser/ui/webui/BUILD.gn
 +++ b/chrome/browser/ui/webui/BUILD.gn
 @@ -42,6 +42,7 @@ source_set("configs") {
@@ -68,7 +68,7 @@ index af583dd4f80..13637b9c658 100644
      "//chrome/browser/ui/webui/alerse_sync",
      ":net_export_ui",
 diff --git a/chrome/browser/ui/webui/chrome_web_ui_configs.cc b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
-index 0c90234fcff..6ba7f2c543c 100644
+index 87142c6..cee02b4 100644
 --- a/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 +++ b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 @@ -9,6 +9,7 @@
@@ -79,7 +79,7 @@ index 0c90234fcff..6ba7f2c543c 100644
  #include "chrome/browser/ui/webui/alerse_links/alerse_links_ui.h"
  #include "chrome/browser/ui/webui/alerse_sync/alerse_sync_ui.h"
  #include "chrome/browser/glic/experimental_opt_in/glic_experimental_opt_in_ui.h"
-@@ -339,6 +340,7 @@ void RegisterChromeWebUIConfigs() {
+@@ -340,6 +341,7 @@ void RegisterChromeWebUIConfigs() {
    map.AddWebUIConfig(std::make_unique<VersionUIConfig>());
    map.AddWebUIConfig(std::make_unique<AlerseSyncUIConfig>());
    map.AddWebUIConfig(std::make_unique<AlerseLinksUIConfig>());
@@ -88,10 +88,10 @@ index 0c90234fcff..6ba7f2c543c 100644
    map.AddWebUIConfig(std::make_unique<RegionalCapabilitiesInternalsUIConfig>());
  #if BUILDFLAG(ENABLE_WEBUI_NTP)
 diff --git a/chrome/test/BUILD.gn b/chrome/test/BUILD.gn
-index 56ac60dae16..0182091b1d2 100644
+index 2cd152a..e9fafee 100644
 --- a/chrome/test/BUILD.gn
 +++ b/chrome/test/BUILD.gn
-@@ -3338,6 +3338,7 @@ test("unit_tests") {
+@@ -3168,6 +3168,7 @@ test("unit_tests") {
        "//chrome/browser/ui/webui/access_code_cast:unit_tests",
        "//chrome/browser/ui/webui/ai_overlay_dialog:unit_tests",
        "//chrome/browser/ui/webui/app_management:unit_tests",

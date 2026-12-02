@@ -1,8 +1,27 @@
+diff --git a/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.cc b/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.cc
+index 628a001..0d6dab2 100644
+--- a/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.cc
++++ b/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.cc
+@@ -1130,8 +1130,13 @@ SearchboxHandler::CreateAutocompleteMatch(
+       }
+       const OmniboxAction::LabelStrings& label_strings =
+           action->GetLabelStrings();
++      // Alerse: Arc's open tab rows end in "Switch to Tab".
++      const std::u16string hint =
++          action->ActionId() == OmniboxActionId::TAB_SWITCH
++              ? l10n_util::GetStringUTF16(IDS_ALERSE_SWITCH_TO_TAB)
++              : label_strings.hint;
+       mojom_match->actions.emplace_back(searchbox::mojom::Action::New(
+-          base::UTF16ToUTF8(label_strings.hint),
++          base::UTF16ToUTF8(hint),
+           base::UTF16ToUTF8(label_strings.suggestion_contents), icon_path,
+           base::UTF16ToUTF8(label_strings.accessibility_hint)));
+     }
 diff --git a/chrome/browser/ui/webui/searchbox/webui_omnibox_handler.cc b/chrome/browser/ui/webui/searchbox/webui_omnibox_handler.cc
-index 15214db..a68f14d 100644
+index cff95d2..abbe723 100644
 --- a/chrome/browser/ui/webui/searchbox/webui_omnibox_handler.cc
 +++ b/chrome/browser/ui/webui/searchbox/webui_omnibox_handler.cc
-@@ -201,6 +201,15 @@ WebuiOmniboxHandler::WebuiOmniboxHandler(
+@@ -203,6 +203,15 @@ WebuiOmniboxHandler::WebuiOmniboxHandler(
    if (base::FeatureList::IsEnabled(
            omnibox::kOmniboxWebUIPopupStabilizeStartupShow)) {
      OnResultChanged(controller_->autocomplete_controller(), false);
@@ -18,7 +37,7 @@ index 15214db..a68f14d 100644
    }
  }
  
-@@ -469,6 +478,13 @@ void WebuiOmniboxHandler::OverrideIconPaths(
+@@ -482,6 +491,13 @@ void WebuiOmniboxHandler::OverrideIconPaths(
          searchbox_internal::kDockToRightIconResourceName;
    }
    SearchboxHandler::OverrideIconPaths(match, mojom_match);
@@ -33,7 +52,7 @@ index 15214db..a68f14d 100644
  
  void WebuiOmniboxHandler::OnFocusChanged(bool focused) {
 diff --git a/components/omnibox/browser/open_tab_provider.cc b/components/omnibox/browser/open_tab_provider.cc
-index d50d349..bde68ea 100644
+index 47d40ed..8090384 100644
 --- a/components/omnibox/browser/open_tab_provider.cc
 +++ b/components/omnibox/browser/open_tab_provider.cc
 @@ -5,12 +5,15 @@
@@ -192,11 +211,58 @@ index d50d349..bde68ea 100644
          AutocompleteMatch match(
              this, kAlerseFuzzyRelevance - 50 +
                        fuzzy * kAlerseFuzzyRelevanceRange,
+diff --git a/ui/webui/resources/cr_components/searchbox/searchbox_action.css b/ui/webui/resources/cr_components/searchbox/searchbox_action.css
+index b73cd28..0e6c59b 100644
+--- a/ui/webui/resources/cr_components/searchbox/searchbox_action.css
++++ b/ui/webui/resources/cr_components/searchbox/searchbox_action.css
+@@ -95,3 +95,42 @@
+     forced-color-adjust: none;
+   }
+ }
++
++/* Alerse: Arc for macOS' Switch to Tab in the command bar: the words, then
++ * an arrow on a 24 px square, dark, white on the selected row. */
++:host-context(cr-searchbox-match[is-top-chrome-searchbox_]) .contents {
++  flex-direction: row-reverse;
++}
++
++:host-context(cr-searchbox-match[is-top-chrome-searchbox_]) #text {
++  padding-inline-end: 8.5px;
++  padding-inline-start: 0;
++}
++
++:host-context(cr-searchbox-match[is-top-chrome-searchbox_]) #action-icon {
++  -webkit-mask-image: none !important;
++  background-color: rgb(37, 37, 37);
++  border-radius: 5px;
++  height: 24px;
++  position: relative;
++  width: 24px;
++}
++
++:host-context(cr-searchbox-match[is-top-chrome-searchbox_]) #action-icon::after {
++  -webkit-mask: url(//resources/images/icon_arrow_forward.svg) center / 22px
++      no-repeat;
++  background-color: rgb(181, 181, 181);
++  content: '';
++  inset: 0;
++  position: absolute;
++}
++
++:host-context(cr-searchbox-match[is-top-chrome-searchbox_][selected])
++    #action-icon {
++  background-color: rgb(255, 255, 255);
++}
++
++:host-context(cr-searchbox-match[is-top-chrome-searchbox_][selected])
++    #action-icon::after {
++  background-color: rgb(93, 93, 93);
++}
 diff --git a/ui/webui/resources/cr_components/searchbox/searchbox_match.css b/ui/webui/resources/cr_components/searchbox/searchbox_match.css
-index 4985bad..43e42e9 100644
+index 00db64d..5657bcd 100644
 --- a/ui/webui/resources/cr_components/searchbox/searchbox_match.css
 +++ b/ui/webui/resources/cr_components/searchbox/searchbox_match.css
-@@ -464,3 +464,102 @@
+@@ -521,3 +521,102 @@
  :host([is-top-chrome-searchbox_]) #secondaryText:not(:empty)::before {
    content: ' — ';
  }
@@ -300,26 +366,26 @@ index 4985bad..43e42e9 100644
 +  }
 +}
 diff --git a/ui/webui/resources/cr_components/searchbox/searchbox_match.ts b/ui/webui/resources/cr_components/searchbox/searchbox_match.ts
-index 27ac410c2a3..5008461d8d5 100644
+index 01cd8a1..2752558 100644
 --- a/ui/webui/resources/cr_components/searchbox/searchbox_match.ts
 +++ b/ui/webui/resources/cr_components/searchbox/searchbox_match.ts
-@@ -403,7 +403,7 @@ export class SearchboxMatchElement extends CrLitElement {
-   }
+@@ -414,7 +414,7 @@ export class SearchboxMatchElement extends CrLitElement {
  
    private computeSecondaryTextHtml_(): TrustedHTML {
--    if (!this.match) {
-+    if (!this.match || this.hidesSecondaryText_()) {
+     const secondaryText = this.match?.suggestTemplate.secondaryText;
+-    if (!secondaryText) {
++    if (!secondaryText || this.hidesSecondaryText_()) {
        return window.trustedTypes!.emptyHTML;
      }
      return this.sanitizeInnerHtml_(
-@@ -542,9 +542,21 @@ export class SearchboxMatchElement extends CrLitElement {
+@@ -556,9 +556,21 @@ export class SearchboxMatchElement extends CrLitElement {
    }
  
    private getMatchSecondaryText_(): string {
 +    if (this.hidesSecondaryText_()) {
 +      return '';
 +    }
-     return this.match ? this.match.suggestTemplate.secondaryText.text : '';
+     return this.match?.suggestTemplate.secondaryText?.text ?? '';
    }
  
 +  // Alerse: in the command bar a search reads as just its words, without
@@ -334,69 +400,3 @@ index 27ac410c2a3..5008461d8d5 100644
    protected getFocusIndicatorCssClass_(): string {
      return this.selection.line === this.matchIndex &&
              this.selection.state !== SelectionLineState.kNormal &&
-diff --git a/ui/webui/resources/cr_components/searchbox/searchbox_action.css b/ui/webui/resources/cr_components/searchbox/searchbox_action.css
-index 70ca871..66322ab 100644
---- a/ui/webui/resources/cr_components/searchbox/searchbox_action.css
-+++ b/ui/webui/resources/cr_components/searchbox/searchbox_action.css
-@@ -86,3 +86,42 @@
-   text-overflow: ellipsis;
-   white-space: nowrap;
- }
-+
-+/* Alerse: Arc for macOS' Switch to Tab in the command bar: the words, then
-+ * an arrow on a 24 px square, dark, white on the selected row. */
-+:host-context(cr-searchbox-match[is-top-chrome-searchbox_]) .contents {
-+  flex-direction: row-reverse;
-+}
-+
-+:host-context(cr-searchbox-match[is-top-chrome-searchbox_]) #text {
-+  padding-inline-end: 8.5px;
-+  padding-inline-start: 0;
-+}
-+
-+:host-context(cr-searchbox-match[is-top-chrome-searchbox_]) #action-icon {
-+  -webkit-mask-image: none !important;
-+  background-color: rgb(37, 37, 37);
-+  border-radius: 5px;
-+  height: 24px;
-+  position: relative;
-+  width: 24px;
-+}
-+
-+:host-context(cr-searchbox-match[is-top-chrome-searchbox_]) #action-icon::after {
-+  -webkit-mask: url(//resources/images/icon_arrow_forward.svg) center / 22px
-+      no-repeat;
-+  background-color: rgb(181, 181, 181);
-+  content: '';
-+  inset: 0;
-+  position: absolute;
-+}
-+
-+:host-context(cr-searchbox-match[is-top-chrome-searchbox_][selected])
-+    #action-icon {
-+  background-color: rgb(255, 255, 255);
-+}
-+
-+:host-context(cr-searchbox-match[is-top-chrome-searchbox_][selected])
-+    #action-icon::after {
-+  background-color: rgb(93, 93, 93);
-+}
-diff --git a/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.cc b/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.cc
-index d817230..1a6e040 100644
---- a/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.cc
-+++ b/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.cc
-@@ -1056,8 +1056,13 @@ SearchboxHandler::CreateAutocompleteMatch(
-       }
-       const OmniboxAction::LabelStrings& label_strings =
-           action->GetLabelStrings();
-+      // Alerse: Arc's open tab rows end in "Switch to Tab".
-+      const std::u16string hint =
-+          action->ActionId() == OmniboxActionId::TAB_SWITCH
-+              ? l10n_util::GetStringUTF16(IDS_ALERSE_SWITCH_TO_TAB)
-+              : label_strings.hint;
-       mojom_match->actions.emplace_back(searchbox::mojom::Action::New(
--          base::UTF16ToUTF8(label_strings.hint),
-+          base::UTF16ToUTF8(hint),
-           base::UTF16ToUTF8(label_strings.suggestion_contents), icon_path,
-           base::UTF16ToUTF8(label_strings.accessibility_hint)));
-     }

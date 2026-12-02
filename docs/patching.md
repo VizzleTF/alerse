@@ -129,6 +129,36 @@ alerse-linux at a core from before Space profiles, since the 157 series does not
 to 156. macOS builds from this core on Chromium 157 since 2026-11-21; earlier
 pre-releases came from a 156 tree kept by hand on the build Mac.
 
+The repository for the rebase does not need a full Chromium checkout: OLD and NEW
+can hold only the files the series reads (its `--- a/` paths), OLD taken from the
+previous working tree's `base` commit and NEW from the release tarball with the
+ungoogled-chromium and platform patches applied, as `check-patches.sh` unpacks it.
+
+### Chromium 158
+
+The series moved to 158.0.8127.88 on branch `chromium-158` (2026-12-02), for
+alerse-win's update to ungoogled-chromium-windows 158. 44 patches were rebased;
+the API changes behind them:
+
+- The vertical tab strip's top container lost the tab group unfocus button and
+  `UpdateControlsVisibility()`: the layout now decides which of its buttons show.
+  The Arc header patches drop `unfocus_button_`, and `spaces/collapsed-tab-strip.patch`
+  shows the collapse button only while its action is visible, as before.
+- `SyncServiceImpl::TryStartImpl()` gets one `Encryptor` instead of two;
+  `sync/alerse-sync-core.patch` loads the Alerse account with it.
+- `TabStripModel` close callbacks return `tabs::TabHandle`s;
+  `spaces/empty-space.patch` keeps the handles it was given.
+- The accelerator table is split into per-platform arrays: the split view keys
+  replace the zoom entries in `kNonChromeOSAcceleratorMap`, and Alt+Shift+N leaves
+  `kLinuxAndWinAcceleratorMap`.
+- `kModernWebGuidanceURL` and `password_change_page_stability_waiter_unittest.cc`
+  are gone from Chromium, and their hunks with them.
+
+ungoogled-chromium-macos was still on 157.0.8103.78 then, so macOS stays on the
+157 series: alerse-mac pins core 9a8953f, the head of branch `chromium-157`, until
+the macOS port releases 158. Changes for the Mac before then go to `chromium-157`
+too.
+
 ## iOS patches
 
 ungoogled-chromium has no iOS build, so iOS has its own series, `patches/series-ios`,

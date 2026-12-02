@@ -1,6 +1,8 @@
+diff --git a/chrome/browser/renderer_context_menu/render_view_context_menu.cc b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
+index 9768541..91c7fc6 100644
 --- a/chrome/browser/renderer_context_menu/render_view_context_menu.cc
 +++ b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
-@@ -2893,7 +2893,10 @@
+@@ -2928,7 +2928,10 @@ void RenderViewContextMenu::AppendMediaRouterItem() {
  }
  
  void RenderViewContextMenu::AppendReadAnythingItem() {
@@ -12,15 +14,17 @@
            .has_value()) {
      return;
    }
+diff --git a/chrome/browser/ui/accelerator_table.cc b/chrome/browser/ui/accelerator_table.cc
+index e0426c2..4331ea3 100644
 --- a/chrome/browser/ui/accelerator_table.cc
 +++ b/chrome/browser/ui/accelerator_table.cc
-@@ -262,8 +262,7 @@
-     {ui::VKEY_D, ui::EF_ALT_DOWN, IDC_FOCUS_LOCATION},
-     {ui::VKEY_E, ui::EF_CONTROL_DOWN, IDC_FOCUS_SEARCH},
-     {ui::VKEY_K, ui::EF_CONTROL_DOWN, IDC_FOCUS_SEARCH},
+@@ -201,8 +201,7 @@ constexpr AcceleratorMapping kDesktopOnlyAcceleratorMap[] = {
+ #endif  // BUILDFLAG(ENABLE_PRINTING)
+     {ui::VKEY_A, ui::EF_SHIFT_DOWN | ui::EF_ALT_DOWN,
+      IDC_FOCUS_INACTIVE_POPUP_FOR_ACCESSIBILITY},
 -    {ui::VKEY_R, ui::EF_SHIFT_DOWN | ui::EF_ALT_DOWN,
 -     IDC_SHOW_READING_MODE_KEYBOARD},
 +    // Alerse: no Reading Mode; ungoogled-chromium removes its renderer half.
-     {ui::VKEY_T, ui::EF_SHIFT_DOWN | ui::EF_ALT_DOWN, IDC_FOCUS_TOOLBAR},
-     {ui::VKEY_RIGHT, ui::EF_ALT_DOWN, IDC_FORWARD},
-     {ui::VKEY_RIGHT, ui::EF_ALTGR_DOWN, IDC_FORWARD},
+ #if !BUILDFLAG(IS_CHROMEOS)
+     {ui::VKEY_LMENU, ui::EF_NONE, IDC_FOCUS_MENU_BAR},
+     {ui::VKEY_MENU, ui::EF_NONE, IDC_FOCUS_MENU_BAR},

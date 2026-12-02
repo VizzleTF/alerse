@@ -1,8 +1,8 @@
 diff --git a/chrome/app/chrome_command_ids.h b/chrome/app/chrome_command_ids.h
-index 6aa87ce..9df5ce5 100644
+index 2d2f943..5584366 100644
 --- a/chrome/app/chrome_command_ids.h
 +++ b/chrome/app/chrome_command_ids.h
-@@ -328,6 +328,8 @@
+@@ -319,6 +319,8 @@
  #define IDC_ALERSE_BOOST_SITE 40411
  // Alerse: opens chrome://alerse-shortcuts (alerse_shortcuts.h).
  #define IDC_ALERSE_KEYBOARD_SHORTCUTS 40412
@@ -12,7 +12,7 @@ index 6aa87ce..9df5ce5 100644
  // Spell-check
  #define IDC_SPELLCHECK_SUGGESTION_0     41000
 diff --git a/chrome/browser/chrome_browser_main.cc b/chrome/browser/chrome_browser_main.cc
-index a0ef639..c643a5e 100644
+index 892bd8e..05eb8fa 100644
 --- a/chrome/browser/chrome_browser_main.cc
 +++ b/chrome/browser/chrome_browser_main.cc
 @@ -41,6 +41,8 @@
@@ -24,7 +24,7 @@ index a0ef639..c643a5e 100644
  #include "chrome/browser/gpu/chrome_browser_main_extra_parts_gpu.h"
  #include "chrome/browser/language/url_language_histogram_factory.h"
  #include "chrome/browser/lifetime/browser_shutdown.h"
-@@ -1340,6 +1342,19 @@ int ChromeBrowserMainParts::PreCreateThreadsImpl() {
+@@ -1349,6 +1351,19 @@ int ChromeBrowserMainParts::PreCreateThreadsImpl() {
        browser_creator_->AddFirstRunTabs(master_prefs_->new_tabs);
      }
    }
@@ -45,10 +45,10 @@ index a0ef639..c643a5e 100644
  
  #if BUILDFLAG(ENABLE_EXTENSIONS_CORE) &&                                   \
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index eb99725..fe29585 100644
+index 8c21f46..94a7c89 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -93,6 +93,7 @@
+@@ -95,6 +95,7 @@
  #include "chrome/browser/ui/prefs/prefs_tab_helper.h"
  #include "chrome/browser/ui/safety_hub/safety_hub_prefs.h"
  #include "chrome/browser/ui/tabs/alerse_link_routes.h"
@@ -56,7 +56,7 @@ index eb99725..fe29585 100644
  #include "chrome/browser/ui/tabs/organizer/organizer_prefs.h"
  #include "chrome/browser/ui/tabs/tab_strip_prefs.h"
  #include "chrome/browser/ui/toolbar/chrome_labs/chrome_labs_prefs.h"
-@@ -1684,6 +1685,8 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
+@@ -1743,6 +1744,8 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
    enterprise_util::RegisterLocalStatePrefs(registry);
    // Alerse: link routes are the browser's, shared by every Space.
    alerse::RegisterLinkRoutesLocalState(registry);
@@ -66,7 +66,7 @@ index eb99725..fe29585 100644
    domain_reliability::RegisterPrefs(registry);
    embedder_support::OriginTrialPrefs::RegisterPrefs(registry);
 diff --git a/chrome/browser/ui/browser_command_controller.cc b/chrome/browser/ui/browser_command_controller.cc
-index 902c068..f1797e6 100644
+index 0484c27..6444839 100644
 --- a/chrome/browser/ui/browser_command_controller.cc
 +++ b/chrome/browser/ui/browser_command_controller.cc
 @@ -32,6 +32,7 @@
@@ -77,7 +77,7 @@ index 902c068..f1797e6 100644
  #include "chrome/browser/bookmarks/bookmark_model_factory.h"
  #include "chrome/browser/browser_process.h"
  #include "chrome/browser/browsing_data/browsing_data_important_sites_util.h"
-@@ -1009,6 +1010,9 @@ void BrowserCommandController::HandleCommandWithDisposition(
+@@ -1027,6 +1028,9 @@ void BrowserCommandController::HandleCommandWithDisposition(
      case IDC_ALERSE_KEYBOARD_SHORTCUTS:
        ShowSingletonTab(browser_, GURL("chrome://alerse-shortcuts/"));
        break;
@@ -87,7 +87,7 @@ index 902c068..f1797e6 100644
      // Alerse: the Space bar's commands, from the macOS menu bar.
      case IDC_ALERSE_NEW_SPACE:
      case IDC_ALERSE_NEXT_SPACE:
-@@ -2034,6 +2038,7 @@ void BrowserCommandController::InitCommandState() {
+@@ -2054,6 +2058,7 @@ void BrowserCommandController::InitCommandState() {
    command_updater_->UpdateCommandEnabled(IDC_SHOW_SYNC_SETTINGS, true);
    command_updater_->UpdateCommandEnabled(IDC_ALERSE_LINK_ROUTING, true);
    command_updater_->UpdateCommandEnabled(IDC_ALERSE_KEYBOARD_SHORTCUTS, true);
@@ -111,10 +111,10 @@ index 38726a9..8fab774 100644
            .Build();
    // clang-format on
 diff --git a/chrome/browser/ui/views/frame/browser_native_widget_mac.mm b/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
-index 4bef17d..8a381bf 100644
+index 0b9a2b8..ba5984c 100644
 --- a/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
 +++ b/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
-@@ -22,6 +22,7 @@
+@@ -23,6 +23,7 @@
  #include "chrome/browser/alerse_update/alerse_update_checker.h"
  #include "chrome/browser/browser_process.h"
  #include "chrome/browser/ui/tabs/alerse_space_command_hook.h"
@@ -122,7 +122,7 @@ index 4bef17d..8a381bf 100644
  #include "content/public/browser/render_widget_host_view.h"
  #include "content/public/browser/web_contents.h"
  #include "ui/base/clipboard/scoped_clipboard_writer.h"
-@@ -613,6 +614,10 @@ void BrowserNativeWidgetMac::ValidateUserInterfaceItem(
+@@ -614,6 +615,10 @@ void BrowserNativeWidgetMac::ValidateUserInterfaceItem(
      default:
        result->set_toggle_state = false;
        break;
@@ -134,7 +134,7 @@ index 4bef17d..8a381bf 100644
        PrefService* prefs = browser->GetProfile()->GetPrefs();
        result->new_toggle_state =
 diff --git a/components/regional_capabilities/regional_capabilities_service.cc b/components/regional_capabilities/regional_capabilities_service.cc
-index b1d74e7..89229b1 100644
+index 5c6cd88..5572798 100644
 --- a/components/regional_capabilities/regional_capabilities_service.cc
 +++ b/components/regional_capabilities/regional_capabilities_service.cc
 @@ -422,6 +422,21 @@ RegionalCapabilitiesService::GetRegionalPrepopulatedEngines() {
@@ -160,10 +160,10 @@ index b1d74e7..89229b1 100644
  }
  
 diff --git a/components/search_engines/template_url_prepopulate_data.cc b/components/search_engines/template_url_prepopulate_data.cc
-index 85b0c96..de044a1 100644
+index a25ad76..269d4aa 100644
 --- a/components/search_engines/template_url_prepopulate_data.cc
 +++ b/components/search_engines/template_url_prepopulate_data.cc
-@@ -317,8 +317,10 @@ std::unique_ptr<TemplateURLData> GetPrepopulatedFallbackSearch(
+@@ -358,8 +358,10 @@ std::unique_ptr<TemplateURLData> GetPrepopulatedFallbackSearch(
      PrefService& prefs,
      const std::vector<raw_ptr<const PrepopulatedEngine>>&
          regional_prepopulated_engines) {
@@ -176,10 +176,10 @@ index 85b0c96..de044a1 100644
  }
  
 diff --git a/extensions/browser/updater/extension_downloader.cc b/extensions/browser/updater/extension_downloader.cc
-index 3eb8232..4640f9a 100644
+index 5acf0c7..d0cbda4 100644
 --- a/extensions/browser/updater/extension_downloader.cc
 +++ b/extensions/browser/updater/extension_downloader.cc
-@@ -354,10 +354,16 @@ void ExtensionDownloader::DoStartAllPending() {
+@@ -357,10 +357,16 @@ void ExtensionDownloader::DoStartAllPending() {
    pending_tasks_.clear();
  
    // Alerse: update checks run, so extensions synced from another device
@@ -213,7 +213,7 @@ index 7937194..0cc2616 100644
    failure_callback_ = base::NullCallback();
    extension_registry_observation_.Reset();
 diff --git a/extensions/common/extension_urls.cc b/extensions/common/extension_urls.cc
-index 57d1b97..2d5bf08 100644
+index 288b4bf..5df7e16 100644
 --- a/extensions/common/extension_urls.cc
 +++ b/extensions/common/extension_urls.cc
 @@ -7,6 +7,7 @@
@@ -224,7 +224,7 @@ index 57d1b97..2d5bf08 100644
  #include "base/strings/escape.h"
  #include "base/strings/string_util.h"
  #include "base/strings/stringprintf.h"
-@@ -36,8 +37,34 @@ namespace {
+@@ -58,8 +59,34 @@ namespace {
  
  const GURL* g_item_snippet_url_for_test_ = nullptr;
  
@@ -260,7 +260,7 @@ index 57d1b97..2d5bf08 100644
  // URLs stay real: the literals are split so that ungoogled-chromium's domain
  // substitution leaves them alone.
 diff --git a/extensions/common/extension_urls.h b/extensions/common/extension_urls.h
-index 4f62f5e..055112d 100644
+index cebc4ef..c669229 100644
 --- a/extensions/common/extension_urls.h
 +++ b/extensions/common/extension_urls.h
 @@ -9,6 +9,7 @@
@@ -271,7 +271,7 @@ index 4f62f5e..055112d 100644
  #include "build/branding_buildflags.h"
  #include "extensions/common/extension_id.h"
  #include "url/gurl.h"
-@@ -143,6 +144,14 @@ bool IsBlocklistUpdateUrl(const GURL& url);
+@@ -147,6 +148,14 @@ bool IsBlocklistUpdateUrl(const GURL& url);
  // Returns true if the origin points to an URL used for safebrowsing.
  bool IsSafeBrowsingUrl(const GURL& url);
  

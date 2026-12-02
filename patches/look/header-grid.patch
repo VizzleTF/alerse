@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
-index 7681bbc1ec8..bda23d2a059 100644
+index be4e436..9ca72b0 100644
 --- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
 +++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
-@@ -456,15 +456,18 @@ views::ProposedLayout VerticalTabStripRegionView::CalculateProposedLayout(
+@@ -471,15 +471,18 @@ views::ProposedLayout VerticalTabStripRegionView::CalculateProposedLayout(
    // There's a bit of padding at the bottom of the tabstrip.
    available.Inset(gfx::Insets::TLBR(0, 0, vertical_padding, 0));
  
@@ -25,10 +25,10 @@ index 7681bbc1ec8..bda23d2a059 100644
    available.Inset(gfx::Insets::TLBR(button_size.height(), 0, 0, 0));
  
 diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-index cbeee5c9105..9ea8c905b28 100644
+index b4889c3..c7b8642 100644
 --- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
 +++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-@@ -19,7 +19,10 @@
+@@ -18,7 +18,10 @@
  #include "chrome/browser/ui/tabs/vertical_tab_strip_state_controller.h"
  #include "chrome/browser/ui/ui_features.h"
  #include "chrome/browser/ui/user_education/browser_user_education_interface.h"
@@ -36,17 +36,17 @@ index cbeee5c9105..9ea8c905b28 100644
 +#include "chrome/browser/ui/views/frame/browser_frame_view.h"
  #include "chrome/browser/ui/views/frame/browser_view.h"
 +#include "chrome/browser/ui/views/frame/layout/browser_view_layout_params.h"
- #include "chrome/browser/ui/views/tabs/organizer/organizer_panel_host.h"
+ #include "chrome/browser/ui/views/tabs/organizer/layout_constants.h"
  #include "chrome/browser/ui/views/tabs/shared/tab_strip_combo_button.h"
  #include "chrome/browser/ui/views/tabs/shared/tab_strip_flat_edge_button.h"
-@@ -34,6 +37,7 @@
+@@ -33,6 +36,7 @@
  #include "ui/base/l10n/l10n_util.h"
  #include "ui/base/metadata/metadata_impl_macros.h"
  #include "ui/base/ui_base_features.h"
 +#include "ui/color/color_id.h"
+ #include "ui/compositor/layer.h"
  #include "ui/gfx/canvas.h"
  #include "ui/views/accessibility/view_accessibility.h"
- #include "ui/views/actions/action_view_controller.h"
 @@ -47,6 +51,8 @@
  #include "ui/views/layout/layout_types.h"
  #include "ui/views/layout/proposed_layout.h"
@@ -106,7 +106,7 @@ index cbeee5c9105..9ea8c905b28 100644
      canvas->DrawPath(arch.detach(), flags);
      canvas->DrawPath(swoosh.detach(), flags);
    }
-@@ -133,6 +155,7 @@ VerticalTabStripTopContainer::VerticalTabStripTopContainer(
+@@ -128,6 +150,7 @@ VerticalTabStripTopContainer::VerticalTabStripTopContainer(
            },
            base::Unretained(state_controller_)),
        kDockToLeftIcon, kArcHeaderIconSize);
@@ -114,7 +114,7 @@ index cbeee5c9105..9ea8c905b28 100644
    sidebar->SetTooltipText(l10n_util::GetStringUTF16(IDS_ALERSE_HIDE_SIDEBAR));
    sidebar->GetViewAccessibility().SetName(l10n_util::GetStringUTF16(IDS_ALERSE_HIDE_SIDEBAR));
    arc_sidebar_button_ = AddChildView(std::move(sidebar));
-@@ -143,6 +166,7 @@ VerticalTabStripTopContainer::VerticalTabStripTopContainer(
+@@ -138,6 +161,7 @@ VerticalTabStripTopContainer::VerticalTabStripTopContainer(
            },
            base::Unretained(browser_)),
        kDownloadIcon, kArcHeaderIconSize);
@@ -122,7 +122,7 @@ index cbeee5c9105..9ea8c905b28 100644
    downloads->SetTooltipText(l10n_util::GetStringUTF16(IDS_ALERSE_DOWNLOADS));
    downloads->GetViewAccessibility().SetName(l10n_util::GetStringUTF16(IDS_ALERSE_DOWNLOADS));
    arc_downloads_button_ = AddChildView(std::move(downloads));
-@@ -177,6 +201,7 @@ VerticalTabStripTopContainer::VerticalTabStripTopContainer(
+@@ -172,6 +196,7 @@ VerticalTabStripTopContainer::VerticalTabStripTopContainer(
              },
              base::Unretained(browser_), nav.command),
          nav.icon, kArcHeaderIconSize);
@@ -130,8 +130,8 @@ index cbeee5c9105..9ea8c905b28 100644
      button->SetTooltipText(l10n_util::GetStringUTF16(nav.name));
      button->GetViewAccessibility().SetName(l10n_util::GetStringUTF16(nav.name));
      button->SetEnabled(chrome::IsCommandEnabled(browser_, nav.command));
-@@ -244,6 +269,17 @@ void VerticalTabStripTopContainer::Layout(PassKey) {
-   combo_button_->SetOrientation(combo_button_orientation_);
+@@ -236,6 +261,17 @@ void VerticalTabStripTopContainer::Layout(PassKey) {
+       !GetLocalBounds().Contains(combo_button_->bounds()));
  }
  
 +void VerticalTabStripTopContainer::OnBoundsChanged(
@@ -148,7 +148,7 @@ index cbeee5c9105..9ea8c905b28 100644
  views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
      const views::SizeBounds& size_bounds) const {
    views::ProposedLayout layout;
-@@ -397,37 +433,29 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
+@@ -370,37 +406,29 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
    } else if (arc_logo_button_) {
      // Alerse: Arc's header row: logo (app menu), sidebar toggle, downloads.
      combo_button_orientation_ = views::LayoutOrientation::kHorizontal;
@@ -205,9 +205,9 @@ index cbeee5c9105..9ea8c905b28 100644
      }
 +    host_size.set_height(row_center[1] + kArcHeaderPitch / 2);
      for (views::View* chromium_button :
-          {static_cast<views::View*>(unfocus_button_.get()),
-           static_cast<views::View*>(collapse_button_.get()),
-@@ -545,6 +573,57 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
+          {static_cast<views::View*>(collapse_button_.get()),
+           static_cast<views::View*>(combo_button_.get()),
+@@ -525,6 +553,57 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
    return layout;
  }
  
@@ -266,7 +266,7 @@ index cbeee5c9105..9ea8c905b28 100644
      actions::ActionId action_id) const {
    actions::ActionItem* item =
 diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h
-index 30579df22b9..0f80e8ca76d 100644
+index c6f97a4..5fce439 100644
 --- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h
 +++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h
 @@ -54,6 +54,10 @@ class VerticalTabStripTopContainer : public views::View,

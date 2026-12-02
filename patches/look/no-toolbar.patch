@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/download/bubble/download_toolbar_ui_controller.cc b/chrome/browser/ui/views/download/bubble/download_toolbar_ui_controller.cc
-index 272d8c4ed00..50d339c288f 100644
+index 272d8c4..c8850b2 100644
 --- a/chrome/browser/ui/views/download/bubble/download_toolbar_ui_controller.cc
 +++ b/chrome/browser/ui/views/download/bubble/download_toolbar_ui_controller.cc
 @@ -643,8 +643,13 @@ void DownloadToolbarUIController::OnBubbleAnchorAssembled(
@@ -18,7 +18,7 @@ index 272d8c4ed00..50d339c288f 100644
        /*autosize=*/true);
    bubble_delegate->SetOwnedByWidget(
 diff --git a/chrome/browser/ui/views/frame/app_menu_button.cc b/chrome/browser/ui/views/frame/app_menu_button.cc
-index edf4150..249c10d 100644
+index 0b93b74..2e8a655 100644
 --- a/chrome/browser/ui/views/frame/app_menu_button.cc
 +++ b/chrome/browser/ui/views/frame/app_menu_button.cc
 @@ -20,6 +20,7 @@
@@ -61,7 +61,7 @@ index edf4150..249c10d 100644
    return views::BubbleAnchor(element);
  }
 diff --git a/chrome/browser/ui/views/frame/browser_frame_view_win.cc b/chrome/browser/ui/views/frame/browser_frame_view_win.cc
-index 5bafaddaaca..1c2b3c6ca3c 100644
+index a709a6e..6228f98 100644
 --- a/chrome/browser/ui/views/frame/browser_frame_view_win.cc
 +++ b/chrome/browser/ui/views/frame/browser_frame_view_win.cc
 @@ -47,6 +47,8 @@
@@ -219,7 +219,7 @@ index 5bafaddaaca..1c2b3c6ca3c 100644
    client_view_bounds_ = GetLocalBounds();
    int top_inset = GetTopInset(false);
 diff --git a/chrome/browser/ui/views/frame/browser_frame_view_win.h b/chrome/browser/ui/views/frame/browser_frame_view_win.h
-index e731b2c4c16..f6cf7f029a8 100644
+index e731b2c..4b97b84 100644
 --- a/chrome/browser/ui/views/frame/browser_frame_view_win.h
 +++ b/chrome/browser/ui/views/frame/browser_frame_view_win.h
 @@ -6,14 +6,18 @@
@@ -288,10 +288,10 @@ index e731b2c4c16..f6cf7f029a8 100644
    bool throbber_running_ = false;
  
 diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
-index 928a723e2e2..e8c70df7d3c 100644
+index aed96e9..9cb194c 100644
 --- a/chrome/browser/ui/views/frame/browser_view.cc
 +++ b/chrome/browser/ui/views/frame/browser_view.cc
-@@ -168,6 +168,8 @@
+@@ -169,6 +169,8 @@
  #include "chrome/browser/ui/views/frame/contents_web_view.h"
  #include "chrome/browser/ui/views/frame/custom_floating_corner.h"
  #include "chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.h"
@@ -300,7 +300,7 @@ index 928a723e2e2..e8c70df7d3c 100644
  #include "chrome/browser/ui/views/frame/layout/browser_view_layout.h"
  #include "chrome/browser/ui/views/frame/layout/browser_view_layout_delegate_impl.h"
  #include "chrome/browser/ui/views/frame/main_background_region_view.h"
-@@ -1471,6 +1473,33 @@ bool BrowserView::ShouldDrawWebAppFrameToolbar() const {
+@@ -1483,6 +1485,33 @@ bool BrowserView::ShouldDrawWebAppFrameToolbar() const {
           GetFrameView()->ShouldShowWebAppFrameToolbar();
  }
  
@@ -334,7 +334,7 @@ index 928a723e2e2..e8c70df7d3c 100644
  bool BrowserView::IsVerticalTabStripCollapsed() const {
    if (auto* const controller =
            tabs::VerticalTabStripStateController::From(browser_)) {
-@@ -3076,6 +3105,10 @@ bool BrowserView::IsToolbarVisible() const {
+@@ -3107,6 +3136,10 @@ bool BrowserView::IsToolbarVisible() const {
    }
  #endif
  
@@ -345,7 +345,7 @@ index 928a723e2e2..e8c70df7d3c 100644
    // It's possible to reach here before we've been notified of being added to a
    // widget, so |toolbar_| is still null.  Return false in this case so callers
    // don't assume they can access the toolbar yet.
-@@ -4888,7 +4921,9 @@ void BrowserView::Layout(PassKey) {
+@@ -4927,7 +4960,9 @@ void BrowserView::Layout(PassKey) {
    LayoutSuperclass<views::View>(this);
  
    // TODO(jamescook): Why was this in the middle of layout code?
@@ -357,7 +357,7 @@ index 928a723e2e2..e8c70df7d3c 100644
  
    if (omnibox::IsWebUIOmniboxInBrowserViewEnabled()) {
 diff --git a/chrome/browser/ui/views/frame/browser_view.h b/chrome/browser/ui/views/frame/browser_view.h
-index e7bfac16bd3..c95a5452e9e 100644
+index 750e46c..62cfbe6 100644
 --- a/chrome/browser/ui/views/frame/browser_view.h
 +++ b/chrome/browser/ui/views/frame/browser_view.h
 @@ -348,6 +348,13 @@ class BrowserView : public BrowserWindow,
@@ -375,10 +375,10 @@ index e7bfac16bd3..c95a5452e9e 100644
    // Returns true if the profile associated with this Browser window is
    // incognito.
 diff --git a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
-index 7764d4a4728..c9b00641a5b 100644
+index b1ea4a6..0081fba 100644
 --- a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
 +++ b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
-@@ -1335,7 +1335,13 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
+@@ -1348,7 +1348,13 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
      int caption_button_width = 0;
  
      // If the toolbar is not in the browser, then the exclusion isn't either.
@@ -394,7 +394,7 @@ index 7764d4a4728..c9b00641a5b 100644
        // zero if the toolbar is in e.g. an immersive mode overlay, or is not
        // aligned with the tabstrip (which can happen in collapsed mode with
 diff --git a/chrome/browser/ui/views/frame/multi_contents_view.cc b/chrome/browser/ui/views/frame/multi_contents_view.cc
-index a2d28ee3ae7..5e8ccde047f 100644
+index a8b48bc..cf90124 100644
 --- a/chrome/browser/ui/views/frame/multi_contents_view.cc
 +++ b/chrome/browser/ui/views/frame/multi_contents_view.cc
 @@ -230,7 +230,7 @@ void MultiContentsView::SetBackgroundRadii(const gfx::RoundedCornersF& radii) {
@@ -433,7 +433,7 @@ index a2d28ee3ae7..5e8ccde047f 100644
          is_in_split, is_active, is_active && active_contents_view_highlighted_);
    }
 diff --git a/chrome/browser/ui/views/frame/multi_contents_view.h b/chrome/browser/ui/views/frame/multi_contents_view.h
-index 13dd5008268..431ee6f1f18 100644
+index c282ee4..b3449dd 100644
 --- a/chrome/browser/ui/views/frame/multi_contents_view.h
 +++ b/chrome/browser/ui/views/frame/multi_contents_view.h
 @@ -69,6 +69,10 @@ class MultiContentsView
@@ -448,7 +448,7 @@ index 13dd5008268..431ee6f1f18 100644
    MultiContentsView(BrowserView* browser_view,
                      std::unique_ptr<MultiContentsViewDelegate> delegate);
 diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-index c655d9c8396..cbeee5c9105 100644
+index 9947acc..b4889c3 100644
 --- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
 +++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
 @@ -5,6 +5,7 @@
@@ -459,7 +459,7 @@ index c655d9c8396..cbeee5c9105 100644
  #include "chrome/app/vector_icons/vector_icons.h"
  #include "chrome/browser/profiles/profile.h"
  #include "chrome/browser/ui/actions/chrome_action_id.h"
-@@ -28,9 +29,11 @@
+@@ -27,9 +28,11 @@
  #include "chrome/grit/generated_resources.h"
  #include "components/feature_engagement/public/feature_constants.h"
  #include "components/prefs/pref_service.h"
@@ -468,10 +468,10 @@ index c655d9c8396..cbeee5c9105 100644
  #include "ui/base/l10n/l10n_util.h"
  #include "ui/base/metadata/metadata_impl_macros.h"
 +#include "ui/base/ui_base_features.h"
+ #include "ui/compositor/layer.h"
  #include "ui/gfx/canvas.h"
  #include "ui/views/accessibility/view_accessibility.h"
- #include "ui/views/actions/action_view_controller.h"
-@@ -144,6 +147,43 @@ VerticalTabStripTopContainer::VerticalTabStripTopContainer(
+@@ -139,6 +142,43 @@ VerticalTabStripTopContainer::VerticalTabStripTopContainer(
    downloads->GetViewAccessibility().SetName(l10n_util::GetStringUTF16(IDS_ALERSE_DOWNLOADS));
    arc_downloads_button_ = AddChildView(std::move(downloads));
  
@@ -514,8 +514,8 @@ index c655d9c8396..cbeee5c9105 100644
 +
    combo_button_ = AddChildView(std::make_unique<TabStripComboButton>(
        browser_, TabStripComboButton::Context::kVerticalTabStrip));
-   combo_button_->SetOrientation(
-@@ -185,7 +225,19 @@ VerticalTabStripTopContainer::VerticalTabStripTopContainer(
+   combo_button_->SetPaintToLayer();
+@@ -175,7 +215,19 @@ VerticalTabStripTopContainer::VerticalTabStripTopContainer(
    }
  }
  
@@ -536,7 +536,7 @@ index c655d9c8396..cbeee5c9105 100644
  
  void VerticalTabStripTopContainer::Layout(PassKey) {
    LayoutSuperclass<views::View>(this);
-@@ -244,7 +296,8 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
+@@ -231,7 +283,8 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
      // Alerse: the Arc header row only exists while expanded.
      for (views::View* arc_button :
           {arc_logo_button_.get(), arc_sidebar_button_.get(),
@@ -546,7 +546,7 @@ index c655d9c8396..cbeee5c9105 100644
        if (arc_button) {
          layout.child_layouts.emplace_back(arc_button, false, gfx::Rect());
        }
-@@ -344,7 +397,7 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
+@@ -317,7 +370,7 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
    } else if (arc_logo_button_) {
      // Alerse: Arc's header row: logo (app menu), sidebar toggle, downloads.
      combo_button_orientation_ = views::LayoutOrientation::kHorizontal;
@@ -555,7 +555,7 @@ index c655d9c8396..cbeee5c9105 100644
      // The container starts 12 px into the strip; Arc's icons sit at x = 23,
      // 58 and 93 of the window.
      // On macOS the window controls lead the row, as in Arc, and the buttons
-@@ -363,6 +416,18 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
+@@ -336,6 +389,18 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
                      (kArcHeaderHeight - kArcHeaderButtonSize) / 2 + 1,
                      kArcHeaderButtonSize, kArcHeaderButtonSize));
      }
@@ -572,9 +572,9 @@ index c655d9c8396..cbeee5c9105 100644
 +                    kArcHeaderButtonSize, kArcHeaderButtonSize));
 +    }
      for (views::View* chromium_button :
-          {static_cast<views::View*>(unfocus_button_.get()),
-           static_cast<views::View*>(collapse_button_.get()),
-@@ -539,7 +604,8 @@ bool VerticalTabStripTopContainer::IsPositionInWindowCaption(
+          {static_cast<views::View*>(collapse_button_.get()),
+           static_cast<views::View*>(combo_button_.get()),
+@@ -514,7 +579,8 @@ bool VerticalTabStripTopContainer::IsPositionInWindowCaption(
    // window caption would otherwise start a window drag instead.
    for (views::View* arc_button :
         {arc_logo_button_.get(), arc_sidebar_button_.get(),
@@ -585,7 +585,7 @@ index c655d9c8396..cbeee5c9105 100644
        return false;
      }
 diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h
-index 9b039c0bd72..30579df22b9 100644
+index d7c494e..c6f97a4 100644
 --- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h
 +++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h
 @@ -6,6 +6,7 @@
@@ -621,7 +621,7 @@ index 9b039c0bd72..30579df22b9 100644
    // LayoutDelegate:
    views::ProposedLayout CalculateProposedLayout(
        const views::SizeBounds& size_bounds) const override;
-@@ -114,6 +124,11 @@ class VerticalTabStripTopContainer : public views::View,
+@@ -118,6 +128,11 @@ class VerticalTabStripTopContainer : public views::View,
    raw_ptr<views::View> arc_logo_button_ = nullptr;
    raw_ptr<views::View> arc_sidebar_button_ = nullptr;
    raw_ptr<views::View> arc_downloads_button_ = nullptr;
@@ -632,12 +632,12 @@ index 9b039c0bd72..30579df22b9 100644
 +  raw_ptr<views::View> arc_reload_button_ = nullptr;
  
    PrefChangeRegistrar pref_registrar_;
-   base::CallbackListSubscription collapse_subscription_;
+   base::CallbackListSubscription expand_on_hover_subscription_;
 diff --git a/chrome/browser/ui/views/toolbar/toolbar_view.cc b/chrome/browser/ui/views/toolbar/toolbar_view.cc
-index 86228a66ba0..ca1824fdc02 100644
+index 764cade..41ed288 100644
 --- a/chrome/browser/ui/views/toolbar/toolbar_view.cc
 +++ b/chrome/browser/ui/views/toolbar/toolbar_view.cc
-@@ -2020,7 +2020,8 @@ views::AccessiblePaneView* ToolbarView::GetAsAccessiblePaneView() {
+@@ -2023,7 +2023,8 @@ views::AccessiblePaneView* ToolbarView::GetAsAccessiblePaneView() {
  views::BubbleAnchor ToolbarView::GetBubbleAnchor(
      std::optional<actions::ActionId> action_id) {
    // If a pinned toolbar actions button exists for the action_id, return that.

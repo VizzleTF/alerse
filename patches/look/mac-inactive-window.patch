@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/color/chrome_color_mixers.cc b/chrome/browser/ui/color/chrome_color_mixers.cc
-index 34c5fe9..8a063e0 100644
+index 0f572e0..3ce9109 100644
 --- a/chrome/browser/ui/color/chrome_color_mixers.cc
 +++ b/chrome/browser/ui/color/chrome_color_mixers.cc
 @@ -25,6 +25,7 @@
@@ -10,7 +10,7 @@ index 34c5fe9..8a063e0 100644
  #include "ui/color/color_provider.h"
  #include "ui/color/color_provider_key.h"
  #include "chrome/browser/ui/color/new_tab_page_color_mixer.h"
-@@ -165,6 +166,21 @@ void AddChromeColorMixers(ui::ColorProvider* provider,
+@@ -163,6 +164,21 @@ void AddChromeColorMixers(ui::ColorProvider* provider,
      mixer[ui::kColorFrameInactive] = {*key.app_background_color};
    }
  
@@ -32,8 +32,128 @@ index 34c5fe9..8a063e0 100644
    if (key.custom_theme) {
      key.custom_theme->AddColorMixers(provider, key);
    }
+diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
+index 14fe3aa..a5864b5 100644
+--- a/chrome/browser/ui/views/frame/browser_view.cc
++++ b/chrome/browser/ui/views/frame/browser_view.cc
+@@ -431,6 +431,19 @@ using web_modal::WebContentsModalDialogHost;
+ 
+ namespace {
+ 
++#if BUILDFLAG(IS_MAC)
++// Alerse: repaints `view` and every view under it that paints to a layer of
++// its own (the others paint into one of these).
++void AlerseSchedulePaintLayers(views::View* view) {
++  if (!view->parent() || view->layer()) {
++    view->SchedulePaint();
++  }
++  for (views::View* child : view->children()) {
++    AlerseSchedulePaintLayers(child);
++  }
++}
++#endif
++
+ // The visible height of the shadow above the tabs. Clicks in this area are
+ // treated as clicks to the frame, rather than clicks to the tab.
+ const int kTabShadowSize = 2;
+@@ -6174,6 +6187,14 @@ void BrowserView::PaintAsActiveChanged() {
+   if (web_app_frame_toolbar()) {
+     web_app_frame_toolbar()->SetPaintAsActive(is_active);
+   }
++#if BUILDFLAG(IS_MAC)
++  // Alerse: Arc for macOS lightens an inactive window's frame, and the
++  // shades the sidebar and the page's surround paint off it follow
++  // (alerse_frame_color.h).
++  if (GetWidget()) {
++    AlerseSchedulePaintLayers(GetWidget()->GetRootView());
++  }
++#endif
+   FrameColorsChanged();
+ }
+ 
+diff --git a/chrome/browser/ui/views/frame/contents_web_view.cc b/chrome/browser/ui/views/frame/contents_web_view.cc
+index 184614e..52e4099 100644
+--- a/chrome/browser/ui/views/frame/contents_web_view.cc
++++ b/chrome/browser/ui/views/frame/contents_web_view.cc
+@@ -4,7 +4,10 @@
+ 
+ #include "chrome/browser/ui/views/frame/contents_web_view.h"
+ 
++#include "chrome/browser/ui/views/frame/alerse_frame_color.h"
++
+ #include "base/debug/dump_without_crashing.h"
++#include "base/functional/bind.h"
+ #include "build/build_config.h"
+ #include "chrome/browser/ui/color/chrome_color_id.h"
+ #include "chrome/browser/ui/views/animations/common_animation_values.h"
+@@ -207,10 +210,27 @@ void ContentsWebView::DidGetUserInteraction(const blink::WebInputEvent& event) {
+ }
+ #endif
+ 
++#if BUILDFLAG(IS_MAC)
++void ContentsWebView::AddedToWidget() {
++  views::WebView::AddedToWidget();
++  alerse_paint_as_active_subscription_ =
++      GetWidget()->RegisterPaintAsActiveChangedCallback(base::BindRepeating(
++          &ContentsWebView::UpdateBackgroundColor, base::Unretained(this)));
++}
++
++void ContentsWebView::RemovedFromWidget() {
++  alerse_paint_as_active_subscription_ = {};
++  views::WebView::RemovedFromWidget();
++}
++#endif
++
+ void ContentsWebView::UpdateBackgroundColor() {
+-  const SkColor color = GetColorProvider()->GetColor(
+-      is_letterboxing() ? kColorWebContentsBackgroundLetterboxing
+-                        : kColorWebContentsBackground);
++  // Alerse: Arc for macOS lightens an inactive window's blank page with its
++  // frame, #2B2B2B to #4B4B4B.
++  const SkColor color = alerse::InkOverFrame(
++      this, GetColorProvider()->GetColor(
++                is_letterboxing() ? kColorWebContentsBackgroundLetterboxing
++                                  : kColorWebContentsBackground));
+   // `color` must be opaque, see RenderWidgetHostView::SetBackgroundColor() for
+   // details.
+   // TODO(crbug.com/456309057): Update this to be a CHECK.
+diff --git a/chrome/browser/ui/views/frame/contents_web_view.h b/chrome/browser/ui/views/frame/contents_web_view.h
+index af18353..5066ce7 100644
+--- a/chrome/browser/ui/views/frame/contents_web_view.h
++++ b/chrome/browser/ui/views/frame/contents_web_view.h
+@@ -7,6 +7,7 @@
+ 
+ #include <memory>
+ 
++#include "base/callback_list.h"
+ #include "base/memory/raw_ptr.h"
+ #include "build/build_config.h"
+ #include "chrome/browser/ui/views/frame/web_contents_close_handler_delegate.h"
+@@ -69,6 +70,10 @@ class ContentsWebView : public views::WebView,
+ 
+   // ui::View overrides:
+   std::unique_ptr<ui::Layer> RecreateLayer() override;
++#if BUILDFLAG(IS_MAC)
++  void AddedToWidget() override;
++  void RemovedFromWidget() override;
++#endif
+ 
+   // WebContentsCloseHandlerDelegate overrides:
+   void CloneWebContentsLayer() override;
+@@ -84,6 +89,11 @@ class ContentsWebView : public views::WebView,
+   const bool use_default_deadline_when_animating_;
+ 
+   std::unique_ptr<ui::LayerTreeOwner> cloned_layer_tree_;
++#if BUILDFLAG(IS_MAC)
++  // Alerse: the page's background follows an inactive window's lighter
++  // frame (alerse_frame_color.h).
++  base::CallbackListSubscription alerse_paint_as_active_subscription_;
++#endif
+ };
+ 
+ #endif  // CHROME_BROWSER_UI_VIEWS_FRAME_CONTENTS_WEB_VIEW_H_
 diff --git a/chrome/browser/ui/views/frame/multi_contents_background_view.cc b/chrome/browser/ui/views/frame/multi_contents_background_view.cc
-index 67f15dc..d43677d 100644
+index 91d39ce..516ace3 100644
 --- a/chrome/browser/ui/views/frame/multi_contents_background_view.cc
 +++ b/chrome/browser/ui/views/frame/multi_contents_background_view.cc
 @@ -11,6 +11,7 @@
@@ -65,47 +185,8 @@ index 67f15dc..d43677d 100644
    cc::PaintFlags flags;
    flags.setAntiAlias(true);
    flags.setColor(card_color);
-diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
---- a/chrome/browser/ui/views/frame/browser_view.cc
-+++ b/chrome/browser/ui/views/frame/browser_view.cc
-@@ -427,6 +427,19 @@
- 
- namespace {
- 
-+#if BUILDFLAG(IS_MAC)
-+// Alerse: repaints `view` and every view under it that paints to a layer of
-+// its own (the others paint into one of these).
-+void AlerseSchedulePaintLayers(views::View* view) {
-+  if (!view->parent() || view->layer()) {
-+    view->SchedulePaint();
-+  }
-+  for (views::View* child : view->children()) {
-+    AlerseSchedulePaintLayers(child);
-+  }
-+}
-+#endif
-+
- // The visible height of the shadow above the tabs. Clicks in this area are
- // treated as clicks to the frame, rather than clicks to the tab.
- const int kTabShadowSize = 2;
-@@ -6144,7 +6157,15 @@
- 
-   if (web_app_frame_toolbar()) {
-     web_app_frame_toolbar()->SetPaintAsActive(is_active);
-+  }
-+#if BUILDFLAG(IS_MAC)
-+  // Alerse: Arc for macOS lightens an inactive window's frame, and the
-+  // shades the sidebar and the page's surround paint off it follow
-+  // (alerse_frame_color.h).
-+  if (GetWidget()) {
-+    AlerseSchedulePaintLayers(GetWidget()->GetRootView());
-   }
-+#endif
-   FrameColorsChanged();
- }
- 
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-index 67d18d6..37aee0a 100644
+index 3e2be56..bdd8393 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
 @@ -78,6 +78,7 @@
@@ -115,8 +196,8 @@ index 67d18d6..37aee0a 100644
 +#include "chrome/browser/ui/views/frame/alerse_frame_color.h"
  #include "chrome/browser/ui/views/frame/browser_view.h"
  #include "chrome/browser/ui/views/location_bar/content_setting_image_view.h"
- #include "chrome/browser/ui/views/location_bar/location_bar_actions.h"
-@@ -703,9 +704,24 @@ void LocationBarView::AddedToWidget() {
+ #include "chrome/browser/ui/views/location_bar/location_bar_layout.h"
+@@ -696,9 +697,24 @@ void LocationBarView::AddedToWidget() {
      focus_manager_ = GetFocusManager();
      focus_manager_->AddFocusChangeListener(this);
    }
@@ -141,7 +222,7 @@ index 67d18d6..37aee0a 100644
    // No-op unless registered (see above).
    if (focus_manager_) {
      focus_manager_->RemoveFocusChangeListener(this);
-@@ -908,10 +924,24 @@ void LocationBarView::SetAlerseCommandBar(bool command_bar) {
+@@ -901,10 +917,24 @@ void LocationBarView::SetAlerseCommandBar(bool command_bar) {
    if (command_bar && !alerse_info_button_) {
      // Arc's (i): a dark disc with the info glyph, opening the site's
      // controls.
@@ -166,7 +247,7 @@ index 67d18d6..37aee0a 100644
      info->SetBackground(views::CreateRoundedRectBackground(
          SkColorSetRGB(0x02, 0x02, 0x02), 12));
      info->SetTooltipText(
-@@ -1146,8 +1176,10 @@ void LocationBarView::OnPaintBackground(gfx::Canvas* canvas) {
+@@ -1160,8 +1190,10 @@ void LocationBarView::OnPaintBackground(gfx::Canvas* canvas) {
      if (!selected_keyword_view_->GetVisible()) {
  #if BUILDFLAG(IS_MAC)
        // Alerse: Arc for macOS' sits 24 pt into the panel, a point below
@@ -179,7 +260,7 @@ index 67d18d6..37aee0a 100644
  #else
        canvas->DrawImageInt(magnifier, 20 - 6, (height() - 16) / 2 + 1);
  #endif
-@@ -1156,9 +1188,11 @@ void LocationBarView::OnPaintBackground(gfx::Canvas* canvas) {
+@@ -1170,9 +1202,11 @@ void LocationBarView::OnPaintBackground(gfx::Canvas* canvas) {
      // Arc's sidebar: a dim magnifier 12 px in, before "Search...".
  #if BUILDFLAG(IS_MAC)
      // Alerse: on macOS 10 pt in and a shade brighter than the text.
@@ -192,7 +273,7 @@ index 67d18d6..37aee0a 100644
      canvas->DrawImageInt(magnifier, 10, (height() - 16) / 2);
  #else
      const gfx::ImageSkia magnifier = gfx::CreateVectorIcon(
-@@ -1495,7 +1529,13 @@ void LocationBarView::Layout(PassKey) {
+@@ -1496,7 +1530,13 @@ void LocationBarView::Layout(PassKey) {
      // Alerse: Arc for macOS' "Search..." starts 34 pt into the field, a
      // point smaller than the address and grey.
      constexpr int kTextInset = 34;
@@ -207,7 +288,7 @@ index 67d18d6..37aee0a 100644
      // Arc's is medium weight.
      omnibox_view_->set_placeholder_font_list(
          omnibox_view_->GetFontList().DeriveWithSizeDelta(-1).DeriveWithWeight(
-@@ -1514,18 +1554,35 @@ void LocationBarView::Layout(PassKey) {
+@@ -1515,18 +1555,35 @@ void LocationBarView::Layout(PassKey) {
      constexpr int kTextInset = 51 - 6;
  #if BUILDFLAG(IS_MAC)
      omnibox_view_->SetPlaceholderTextColorId(kColorOmniboxForegroundDisabled);
@@ -247,7 +328,7 @@ index 67d18d6..37aee0a 100644
      }
      const int text_end =
          hint_width ? width() - kAlerseHintEndInset - hint_width - 8
-@@ -1546,7 +1603,7 @@ void LocationBarView::Layout(PassKey) {
+@@ -1547,7 +1604,7 @@ void LocationBarView::Layout(PassKey) {
        text_x = selected_keyword_view_->bounds().right() + 4;
      }
      omnibox_view_->SetBounds(
@@ -256,7 +337,7 @@ index 67d18d6..37aee0a 100644
          std::max(0, std::min(omnibox_view_->bounds().right(), text_end) -
                          text_x),
          omnibox_view_->height());
-@@ -1981,8 +2038,7 @@ void LocationBarView::RefreshBackground() {
+@@ -1977,8 +2034,7 @@ void LocationBarView::RefreshBackground() {
      // Alerse: Arc for macOS' sidebar field, a shade off the frame with
      // 12 pt corners (#2F2F2F on #161616), #39393A under the pointer.
      background_color_ = color_utils::BlendTowardMaxContrast(
@@ -267,9 +348,10 @@ index 67d18d6..37aee0a 100644
          views::CreateRoundedRectBackground(background_color_, 12));
  #endif
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.h b/chrome/browser/ui/views/location_bar/location_bar_view.h
+index 027e043..5d62f63 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.h
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.h
-@@ -590,6 +590,9 @@
+@@ -602,6 +602,9 @@ class LocationBarView
    raw_ptr<LocationIconView> location_icon_view_ = nullptr;
    bool alerse_compact_ = false;
    bool alerse_hovered_ = false;
@@ -280,9 +362,10 @@ diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.h b/chrome/b
    bool alerse_command_bar_ = false;
    bool alerse_command_bar_compact_ = false;
 diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
+index 6a5ef6a..a8ace0c 100644
 --- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
 +++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-@@ -25,6 +25,7 @@
+@@ -26,6 +26,7 @@
  #include "base/memory/weak_ptr.h"
  #include "base/task/sequenced_task_runner.h"
  #include "chrome/browser/ui/views/extensions/extensions_toolbar_desktop.h"
@@ -290,7 +373,7 @@ diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_contai
  #include "chrome/browser/ui/views/frame/browser_view.h"
  #include "chrome/browser/ui/views/toolbar/toolbar_view.h"
  #include "chrome/browser/ui/views/frame/layout/browser_view_layout_params.h"
-@@ -155,6 +156,11 @@
+@@ -160,6 +161,11 @@ class ArcMoreButton : public views::Button,
                             : SkColorSetRGB(0x26, 0x26, 0x26));
        canvas->DrawRoundRect(
            gfx::RectF(0.5f, open_ ? -0.5f : 0, 27, open_ ? 28 : 27), 6, flags);
@@ -302,7 +385,7 @@ diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_contai
      }
      const gfx::PointF center =
          gfx::RectF(GetLocalBounds()).CenterPoint() + gfx::Vector2dF(0, -0.5f);
-@@ -169,7 +175,10 @@
+@@ -174,7 +180,10 @@ class ArcMoreButton : public views::Button,
        }
        return;
      }
@@ -315,7 +398,7 @@ diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_contai
        canvas->DrawCircle(center + gfx::Vector2dF(i * 5.0f, 0), 1.5f, flags);
      }
 diff --git a/components/remote_cocoa/app_shim/browser_native_widget_window_mac.mm b/components/remote_cocoa/app_shim/browser_native_widget_window_mac.mm
-index 721e030..4cb6240 100644
+index a4090fc..d0a0b01 100644
 --- a/components/remote_cocoa/app_shim/browser_native_widget_window_mac.mm
 +++ b/components/remote_cocoa/app_shim/browser_native_widget_window_mac.mm
 @@ -83,11 +83,56 @@ const double kThinControllerHeight = 0.5;
@@ -403,84 +486,3 @@ index 721e030..4cb6240 100644
                           alpha:1] setFill];
      [[NSBezierPath bezierPathWithOvalInRect:face] fill];
    }
-diff --git a/chrome/browser/ui/views/frame/contents_web_view.cc b/chrome/browser/ui/views/frame/contents_web_view.cc
-index 1d0ea60..0e49888 100644
---- a/chrome/browser/ui/views/frame/contents_web_view.cc
-+++ b/chrome/browser/ui/views/frame/contents_web_view.cc
-@@ -4,7 +4,10 @@
- 
- #include "chrome/browser/ui/views/frame/contents_web_view.h"
- 
-+#include "chrome/browser/ui/views/frame/alerse_frame_color.h"
-+
- #include "base/debug/dump_without_crashing.h"
-+#include "base/functional/bind.h"
- #include "build/build_config.h"
- #include "chrome/browser/ui/color/chrome_color_id.h"
- #include "chrome/browser/ui/views/frame/safe_invoke/safe_invoke.h"
-@@ -200,10 +203,27 @@ void ContentsWebView::DidGetUserInteraction(const blink::WebInputEvent& event) {
- }
- #endif
- 
-+#if BUILDFLAG(IS_MAC)
-+void ContentsWebView::AddedToWidget() {
-+  views::WebView::AddedToWidget();
-+  alerse_paint_as_active_subscription_ =
-+      GetWidget()->RegisterPaintAsActiveChangedCallback(base::BindRepeating(
-+          &ContentsWebView::UpdateBackgroundColor, base::Unretained(this)));
-+}
-+
-+void ContentsWebView::RemovedFromWidget() {
-+  alerse_paint_as_active_subscription_ = {};
-+  views::WebView::RemovedFromWidget();
-+}
-+#endif
-+
- void ContentsWebView::UpdateBackgroundColor() {
--  const SkColor color = GetColorProvider()->GetColor(
--      is_letterboxing() ? kColorWebContentsBackgroundLetterboxing
--                        : kColorWebContentsBackground);
-+  // Alerse: Arc for macOS lightens an inactive window's blank page with its
-+  // frame, #2B2B2B to #4B4B4B.
-+  const SkColor color = alerse::InkOverFrame(
-+      this, GetColorProvider()->GetColor(
-+                is_letterboxing() ? kColorWebContentsBackgroundLetterboxing
-+                                  : kColorWebContentsBackground));
-   // `color` must be opaque, see RenderWidgetHostView::SetBackgroundColor() for
-   // details.
-   // TODO(crbug.com/456309057): Update this to be a CHECK.
-diff --git a/chrome/browser/ui/views/frame/contents_web_view.h b/chrome/browser/ui/views/frame/contents_web_view.h
-index 0dc0d4b..ec07594 100644
---- a/chrome/browser/ui/views/frame/contents_web_view.h
-+++ b/chrome/browser/ui/views/frame/contents_web_view.h
-@@ -7,6 +7,7 @@
- 
- #include <memory>
- 
-+#include "base/callback_list.h"
- #include "base/memory/raw_ptr.h"
- #include "build/build_config.h"
- #include "chrome/browser/ui/views/frame/web_contents_close_handler_delegate.h"
-@@ -74,6 +75,10 @@ class ContentsWebView : public views::WebView,
- 
-   // ui::View overrides:
-   std::unique_ptr<ui::Layer> RecreateLayer() override;
-+#if BUILDFLAG(IS_MAC)
-+  void AddedToWidget() override;
-+  void RemovedFromWidget() override;
-+#endif
- 
-   // WebContentsCloseHandlerDelegate overrides:
-   void CloneWebContentsLayer() override;
-@@ -89,6 +94,11 @@ class ContentsWebView : public views::WebView,
-   bool use_default_deadline_when_animating_ = false;
- 
-   std::unique_ptr<ui::LayerTreeOwner> cloned_layer_tree_;
-+#if BUILDFLAG(IS_MAC)
-+  // Alerse: the page's background follows an inactive window's lighter
-+  // frame (alerse_frame_color.h).
-+  base::CallbackListSubscription alerse_paint_as_active_subscription_;
-+#endif
- };
- 
- #endif  // CHROME_BROWSER_UI_VIEWS_FRAME_CONTENTS_WEB_VIEW_H_
