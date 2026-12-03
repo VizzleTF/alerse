@@ -29,7 +29,12 @@
 #include "services/network/public/mojom/url_response_head.mojom.h"
 
 #if BUILDFLAG(IS_WIN)
+#include "base/base_paths.h"
+#include "base/path_service.h"
+#include "base/rand_util.h"
+#include "chrome/browser/alerse_update/alerse_auto_update_win.h"
 #include "chrome/browser/alerse_update/alerse_legacy_install_win.h"
+#include "components/version_info/version_info.h"
 #endif
 
 namespace alerse {
@@ -122,6 +127,9 @@ void RegisterUpdateCheckPrefs(PrefRegistrySimple* registry) {
   registry->RegisterTimePref(kUpdateCheckLastTime, base::Time());
   registry->RegisterStringPref(kUpdateCheckLatest, std::string());
   registry->RegisterBooleanPref(kUpdateCheckBeta, false);
+  registry->RegisterBooleanPref(kAutoInstall, true);
+  registry->RegisterIntegerPref(kUpdateBucket, -1);
+  registry->RegisterStringPref(kUpdateInstalled, std::string());
 }
 
 std::string_view ReleasesPath(bool beta) {
@@ -145,6 +153,11 @@ GURL GetLatestReleaseUrl(bool beta) {
 GURL GetReleaseUrl(std::string_view version) {
   return GURL(base::StrCat(
       {"https://github.com/", kRepository, "/releases/tag/v", version}));
+}
+
+std::string GetReleaseDownloadBase() {
+  return base::StrCat(
+      {"https://github.com/", kRepository, "/releases/download/"});
 }
 
 std::optional<base::Version> ParseReleaseTag(std::string_view tag) {
@@ -205,6 +218,12 @@ std::string GetAvailableUpdate(const PrefService* local_state) {
   return IsNewerRelease(latest, ALERSE_VERSION) ? latest : std::string();
 }
 
+bool IsUpdateInstalled(const PrefService* local_state) {
+  const std::string update = GetAvailableUpdate(local_state);
+  return !update.empty() &&
+         local_state->GetString(kUpdateInstalled) == update;
+}
+
 UpdateChecker::UpdateChecker() = default;
 
 UpdateChecker::~UpdateChecker() = default;
@@ -248,6 +267,9 @@ void UpdateChecker::PostBrowserStart() {
 void UpdateChecker::PostMainMessageLoopRun() {
   timer_.Stop();
   loader_.reset();
+#if BUILDFLAG(IS_WIN)
+  auto_update_.reset();
+#endif
   settings_.RemoveAll();
   local_state_ = nullptr;
 }
@@ -255,6 +277,9 @@ void UpdateChecker::PostMainMessageLoopRun() {
 void UpdateChecker::OnSettingChanged() {
   timer_.Stop();
   loader_.reset();
+#if BUILDFLAG(IS_WIN)
+  auto_update_.reset();
+#endif
   // A beta found on the beta channel is no update on the stable one.
   local_state_->ClearPref(kUpdateCheckLatest);
   local_state_->ClearPref(kUpdateCheckLastTime);
@@ -315,6 +340,39 @@ void UpdateChecker::OnResponse(std::optional<std::string> body) {
   }
   local_state_->SetTime(kUpdateCheckLastTime, base::Time::Now());
   ScheduleCheck(kCheckInterval);
+#if BUILDFLAG(IS_WIN)
+  MaybeInstall();
+#endif
 }
+
+#if BUILDFLAG(IS_WIN)
+void UpdateChecker::MaybeInstall() {
+  const std::string update = GetAvailableUpdate(local_state_);
+  base::FilePath exe;
+  if (update.empty() || auto_update_ || IsUpdateInstalled(local_state_) ||
+      !local_state_->GetBoolean(kAutoInstall) ||
+      !base::PathService::Get(base::FILE_EXE, &exe) ||
+      !IsInstalledBuild(exe, version_info::GetVersionNumber())) {
+    return;
+  }
+  int bucket = local_state_->GetInteger(kUpdateBucket);
+  if (bucket < 0 || bucket > 99) {
+    bucket = base::RandInt(0, 99);
+    local_state_->SetInteger(kUpdateBucket, bucket);
+  }
+  auto_update_ = std::make_unique<AutoUpdate>(
+      update, bucket,
+      base::BindOnce(&UpdateChecker::OnInstalled, base::Unretained(this),
+                     update));
+  auto_update_->Start();
+}
+
+void UpdateChecker::OnInstalled(std::string version, bool installed) {
+  auto_update_.reset();
+  if (installed) {
+    local_state_->SetString(kUpdateInstalled, version);
+  }
+}
+#endif
 
 }  // namespace alerse
