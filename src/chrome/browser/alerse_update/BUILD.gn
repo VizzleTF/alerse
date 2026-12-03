@@ -20,6 +20,9 @@ source_set("alerse_update") {
   sources = [
     "alerse_update_checker.cc",
     "alerse_update_checker.h",
+    "alerse_update_keys.h",
+    "alerse_update_manifest.cc",
+    "alerse_update_manifest.h",
   ]
   public_deps = [
     "//base",
@@ -35,29 +38,45 @@ source_set("alerse_update") {
     "//net",
     "//services/network/public/cpp",
     "//services/network/public/mojom",
+    "//third_party/boringssl",
   ]
   if (is_win) {
-    # Removes Alerse once Alerse took over its profile.
     sources += [
+      # Installs newer releases in the background.
+      "alerse_auto_update_win.cc",
+      "alerse_auto_update_win.h",
+
+      # Removes Arcomium once Alerse took over its profile.
       "alerse_legacy_install_win.cc",
       "alerse_legacy_install_win.h",
     ]
-    deps += [ "//chrome/common:constants" ]
+    deps += [
+      "//chrome/common:constants",
+      "//components/version_info",
+      "//crypto",
+    ]
   }
 }
 
 source_set("unit_tests") {
   testonly = true
-  sources = [ "alerse_update_checker_unittest.cc" ]
+  sources = [
+    "alerse_update_checker_unittest.cc",
+    "alerse_update_manifest_unittest.cc",
+  ]
   deps = [
     ":alerse_update",
     ":version_header",
     "//base",
     "//components/prefs:test_support",
     "//testing/gtest",
+    "//third_party/boringssl",
     "//url",
   ]
   if (is_win) {
-    sources += [ "alerse_legacy_install_win_unittest.cc" ]
+    sources += [
+      "alerse_auto_update_win_unittest.cc",
+      "alerse_legacy_install_win_unittest.cc",
+    ]
   }
 }
