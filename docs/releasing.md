@@ -11,23 +11,18 @@ carry its packages and a `SHA256SUMS`: never publish an empty one.
 
 1. Raise `VERSION` to X.Y.Z and add the release's row to the table in
    [versioning.md](versioning.md).
-2. Commit it as `chore(release): X.Y.Z`, push `main`, and tag that commit:
-
-   ```sh
-   git tag vX.Y.Z && git push origin vX.Y.Z
-   ```
+2. Commit it as `chore(release): X.Y.Z` and push `main`. `ci.yml` tags that commit
+   `vX.Y.Z` once its checks pass.
 
 ## 2. Windows (alerse-win)
 
-1. Point the `alerse` submodule at the release commit, commit, push `main`.
-   Wait for `check-patches.yml` on that push: it applies the whole series to the
-   Chromium release source in minutes; tag only when it is green.
-2. Tag and push the tag: `release.yml` builds x64 and arm64 and adds each
-   architecture's installer and zip to the release as soon as it is built.
-
-   ```sh
-   git tag vX.Y.Z && git push origin vX.Y.Z
-   ```
+1. Point the `alerse` submodule at the release commit and commit it as
+   `chore(release): X.Y.Z`, then push `main`. `check-patches.yml` applies the whole
+   series to the Chromium release source in minutes; when it is green, it tags the
+   commit `vX.Y.Z` and starts `release.yml` on the tag (a tag pushed with
+   `GITHUB_TOKEN` starts no workflow by itself).
+2. `release.yml` builds x64 and arm64 and adds each architecture's installer and zip
+   to the release as soon as it is built. A tag pushed by hand starts it too.
 
 3. Optional, to have a package out before CI finishes (a full build takes GitHub's
    runners up to two days, in chained six-hour jobs): package a local x64 build

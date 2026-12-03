@@ -32,3 +32,22 @@ jobs:
           python3 tools/check_patches.py "${new[@]}"
       - name: tools compile
         run: python3 -m compileall -q tools
+
+  # A `chore(release): X.Y.Z` commit on main gets its tag vX.Y.Z once the
+  # checks above pass, so a release needs no tag pushed by hand.
+  tag:
+    needs: patches
+    if: "github.event_name == 'push' && startsWith(github.event.head_commit.message, 'chore(release): ')"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: tag the release
+        run: |
+          tag="v$(tr -d '[:space:]' < VERSION)"
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
+            echo "$tag already exists"; exit 0
+          fi
+          git tag "$tag" "$GITHUB_SHA"
+          git push origin "refs/tags/$tag"
