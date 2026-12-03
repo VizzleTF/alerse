@@ -59,6 +59,7 @@ stamped Chromium version: `alerse_<tag>_...`.
 | 0.1.27 | Windows | 157.0.8103.7827 | Page translation on the device (Windows x64): the translate bubble and context menu translate with Bergamot and Firefox's models, language packs download on first use; no page text leaves the computer |
 | 0.1.28 | Windows, macOS (pre-release) | 157.0.8103.7828 | Page translation on macOS (arm64) too; the context menu has Translate with every language, whatever the page's language, and Show original |
 | 0.1.29 | macOS (pre-release) | 157.0.8103.7829 | No crash when the mouse moves over the top of the command bar's suggestions on macOS (opening, editing or copying the address); Windows did not have the crash and stays on 0.1.28 |
+| 0.1.30 | Windows | 158.0.8127.8830 | Chromium 158.0.8127.88 (ungoogled-chromium-windows 158.0.8127.88-1.1): Chrome 158's security fixes, 21 of them critical; the patch series rebased onto 158. macOS stays on 157 (0.1.29) until ungoogled-chromium-macos releases 158 |
 
 Linux gets the changes from 0.1.2 on with its first release on Chromium 157.
 
