@@ -394,7 +394,7 @@ index 01cd8a1..2752558 100644
 +  private hidesSecondaryText_(): boolean {
 +    return this.isTopChromeSearchbox_ &&
 +        (this.match?.isSearchType === true ||
-+         !this.match?.suggestTemplate.secondaryText.text);
++         !this.match?.suggestTemplate.secondaryText?.text);
 +  }
 +
    protected getFocusIndicatorCssClass_(): string {
