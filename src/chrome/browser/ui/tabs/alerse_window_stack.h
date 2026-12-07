@@ -696,7 +696,7 @@ inline void OpenUrlInSpace(BrowserWindowInterface* from,
                          NavigateParams params(
                              member, url, ui::PAGE_TRANSITION_AUTO_BOOKMARK);
                          params.disposition =
-                             WindowOpenDisposition::NEW_FOREGROUND_TAB;
+                             WindowOpenDisposition::kNewForegroundTab;
                          Navigate(&params);
                        },
                        url));

@@ -101,7 +101,7 @@ class SpacePagesHandler : public content::WebUIMessageHandler {
                            NavigateParams params(
                                member, page, ui::PAGE_TRANSITION_AUTO_BOOKMARK);
                            params.disposition =
-                               WindowOpenDisposition::SINGLETON_TAB;
+                               WindowOpenDisposition::kSingletonTab;
                            Navigate(&params);
                          },
                          page_));

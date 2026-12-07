@@ -60,7 +60,7 @@ inline void ShowSettingsWindow(Profile* profile) {
   }
   NavigateParams params(profile, GURL("chrome://alerse-settings/"),
                         ui::PAGE_TRANSITION_AUTO_TOPLEVEL);
-  params.disposition = WindowOpenDisposition::NEW_POPUP;
+  params.disposition = WindowOpenDisposition::kNewPopup;
   params.window_features.bounds.set_width(kSettingsWindowWidth);
   params.window_features.bounds.set_height(kSettingsWindowHeight);
   params.window_features.has_width = true;

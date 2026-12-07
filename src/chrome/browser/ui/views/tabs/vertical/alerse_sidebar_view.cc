@@ -4670,13 +4670,13 @@ void AlerseSidebarView::OpenBookmark(const bookmarks::BookmarkNode* node) {
   if (node->url().SchemeIs(url::kJavaScriptScheme)) {
     NavigateParams script(browser_, node->url(),
                           ui::PAGE_TRANSITION_AUTO_BOOKMARK);
-    script.disposition = WindowOpenDisposition::CURRENT_TAB;
+    script.disposition = WindowOpenDisposition::kCurrentTab;
     Navigate(&script);
     return;
   }
   NavigateParams params(browser_, node->url(),
                         ui::PAGE_TRANSITION_AUTO_BOOKMARK);
-  params.disposition = WindowOpenDisposition::NEW_FOREGROUND_TAB;
+  params.disposition = WindowOpenDisposition::kNewForegroundTab;
   Navigate(&params);
   if (params.navigated_or_inserted_contents) {
     if (tabs::TabInterface* tab = tabs::TabInterface::MaybeGetFromContents(
@@ -5577,7 +5577,7 @@ void AlerseSidebarView::DuplicateItem() {
   if (node && node->is_url()) {
     NavigateParams params(browser_, node->url(),
                           ui::PAGE_TRANSITION_AUTO_BOOKMARK);
-    params.disposition = WindowOpenDisposition::NEW_FOREGROUND_TAB;
+    params.disposition = WindowOpenDisposition::kNewForegroundTab;
     Navigate(&params);
   }
 }
@@ -6335,7 +6335,7 @@ void AlerseSidebarView::PerformDrop(
     } else {
       NavigateParams params(browser_, node->url(),
                             ui::PAGE_TRANSITION_AUTO_BOOKMARK);
-      params.disposition = WindowOpenDisposition::NEW_FOREGROUND_TAB;
+      params.disposition = WindowOpenDisposition::kNewForegroundTab;
       Navigate(&params);
     }
     model_->Remove(node, bookmarks::metrics::BookmarkEditSource::kUser,

@@ -210,7 +210,7 @@ void AlerseBoostHandler::HandleOpenList(const base::ListValue& args) {
   }
   tab->OpenURL(content::OpenURLParams(GURL(kChromeUIAlerseBoostURL),
                                      content::Referrer(),
-                                     WindowOpenDisposition::SINGLETON_TAB,
+                                     WindowOpenDisposition::kSingletonTab,
                                      ui::PAGE_TRANSITION_AUTO_TOPLEVEL,
                                      /*is_renderer_initiated=*/false),
                /*navigation_handle_callback=*/{});
