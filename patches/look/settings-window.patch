@@ -1,0 +1,56 @@
+diff --git a/chrome/browser/ui/browser_command_controller.cc b/chrome/browser/ui/browser_command_controller.cc
+index 6444839..09453bc 100644
+--- a/chrome/browser/ui/browser_command_controller.cc
++++ b/chrome/browser/ui/browser_command_controller.cc
+@@ -30,6 +30,7 @@
+ #include "chrome/browser/ui/tabs/alerse_command_bar_hook.h"
+ #include "chrome/browser/ui/tabs/alerse_boost.h"
+ #include "chrome/browser/ui/tabs/alerse_peek.h"
++#include "chrome/browser/ui/tabs/alerse_settings_window.h"
+ #include "chrome/browser/ui/tabs/alerse_space_command_hook.h"
+ #include "chrome/browser/ui/tabs/alerse_split.h"
+ #include "chrome/browser/ui/tabs/alerse_web_store.h"
+@@ -1417,7 +1418,9 @@ void BrowserCommandController::HandleCommandWithDisposition(
+                           chrome::kPerformanceSubPage);
+       break;
+     case IDC_OPTIONS:
+-      ShowSettings(webui::GetBrowserForOpeningWebUi(browser_));
++      // Alerse: settings open in a window of their own, with Chromium's
++      // settings one link away (alerse_settings_window.h).
++      alerse::ShowSettingsWindow(profile());
+       break;
+     case IDC_EDIT_SEARCH_ENGINES:
+       ShowSearchEngineSettings(webui::GetBrowserForOpeningWebUi(browser_));
+diff --git a/chrome/browser/ui/webui/BUILD.gn b/chrome/browser/ui/webui/BUILD.gn
+index 0e9559b..ded33f2 100644
+--- a/chrome/browser/ui/webui/BUILD.gn
++++ b/chrome/browser/ui/webui/BUILD.gn
+@@ -47,6 +47,7 @@ source_set("configs") {
+     "//chrome/browser/ui/webui/alerse_shortcuts",
+     "//chrome/browser/ui/webui/alerse_sync",
+     "//chrome/browser/ui/webui/alerse_boost",
++    "//chrome/browser/ui/webui/alerse_settings",
+     "//chrome/browser/ui/webui/alerse_webkit",
+     "//chrome/browser/ui/webui/alerse_welcome",
+     ":net_export_ui",
+diff --git a/chrome/browser/ui/webui/chrome_web_ui_configs.cc b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
+index 259c6f9..e32da3a 100644
+--- a/chrome/browser/ui/webui/chrome_web_ui_configs.cc
++++ b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
+@@ -11,6 +11,7 @@
+ #include "chrome/browser/contextual_tasks/contextual_tasks_ui.h"
+ #include "chrome/browser/ui/webui/alerse_import/alerse_import_ui.h"
+ #include "chrome/browser/ui/webui/alerse_boost/alerse_boost_ui.h"
++#include "chrome/browser/ui/webui/alerse_settings/alerse_settings_ui.h"
+ #include "chrome/browser/ui/webui/alerse_webkit/alerse_webkit_ui.h"
+ #include "chrome/browser/ui/webui/alerse_welcome/alerse_welcome_ui.h"
+ #include "chrome/browser/ui/webui/alerse_links/alerse_links_ui.h"
+@@ -354,6 +355,8 @@ void RegisterChromeWebUIConfigs() {
+   map.AddWebUIConfig(std::make_unique<AlerseWebKitUIConfig>());
+   // Alerse: Boosts, a site's look of the user's own (alerse_boosts.h).
+   map.AddWebUIConfig(std::make_unique<AlerseBoostUIConfig>());
++  // Alerse: the settings window's General page (alerse_settings_window.h).
++  map.AddWebUIConfig(std::make_unique<AlerseSettingsUIConfig>());
+   map.AddWebUIConfig(std::make_unique<WebRtcLogsUIConfig>());
+   map.AddWebUIConfig(std::make_unique<RegionalCapabilitiesInternalsUIConfig>());
+ #if BUILDFLAG(ENABLE_WEBUI_NTP)
