@@ -2,7 +2,7 @@ diff --git a/chrome/browser/ui/views/extensions/BUILD.gn b/chrome/browser/ui/vie
 index e26e7dc..65baa7f 100644
 --- a/chrome/browser/ui/views/extensions/BUILD.gn
 +++ b/chrome/browser/ui/views/extensions/BUILD.gn
-@@ -817,9 +817,24 @@ source_set("extensions_toolbar_button") {
+@@ -817,9 +817,25 @@ source_set("extensions_toolbar_button") {
  }
  
  source_set("extensions_toolbar_button_impl") {
@@ -16,7 +16,8 @@ index e26e7dc..65baa7f 100644
 +  public_deps = [
 +    ":extensions_toolbar_button",
 +    # Alerse: alerse_site_controls.cc reaches into //chrome/browser.
-+    "//chrome/browser:browser_public_dependencies",
++    "//chrome/browser/extensions",
++    "//chrome/browser/translate",
 +  ]
    deps = [
 +    ":extensions_views_utils",
