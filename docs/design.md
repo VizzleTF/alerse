@@ -2384,6 +2384,25 @@ synced: a route names its Space by the profile's directory (`Profile 1`; empty f
 Home), which differs between devices. The profile pref `arcomium.link_routes` of 0.1
 is not read.
 
+## Agents
+
+Alerse runs an MCP server so that Claude and other agents can open tabs and read
+pages in it ([ADR-0004](adr/0004-agent-mcp.md)). An MCP client starts
+`alerse-mcp` (`tools/alerse-mcp`), which connects to the socket `AgentSocket` in
+the user data directory and starts Alerse in the background when it is not running.
+Windows has no socket yet.
+
+The first time a client calls a tool, a dialog asks whether to allow it. An allowed
+client sees Spaces, tabs, history and pinned items in every Space, and reads and
+opens pages in the Space named Claude, which Alerse creates when an agent first
+opens a page. Opening a page in another Space, or reading one, asks again; a yes
+holds for that client and Space. Pages open in the background, in the Space their
+site is routed to, else in Claude. An agent navigates and closes only the tabs it
+opened.
+
+Allowed clients and their levels are the `Local State` pref `alerse.agent.clients`;
+`alerse.agent.enabled` turns the server off. Neither has a settings page yet.
+
 ## Protected video
 
 Streaming services that play only DRM video in a browser (`alerse_protected_video.cc`:
@@ -2568,6 +2587,8 @@ these changes:
 - No crash dumps or debug symbols in releases, so crashes are known only by symptoms.
 - Few automated tests, and CI runs none of the browser's: the import and update-check
   unit tests run only locally.
+- Agents, the later phases of ADR-0004: a settings page for clients and an audit
+  log, clicking and typing in pages, Windows, `alerse-mcp` in the builds.
 - Sync, the later steps of ADR-0002: email accounts with verified addresses and a
   recovery code, pairing a device with a short code, changing the password or the
   keys, OPAQUE (RFC 9807) for email sign-in. iOS on accounts.

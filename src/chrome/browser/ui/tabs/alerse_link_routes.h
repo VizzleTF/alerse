@@ -20,6 +20,7 @@
 #include "base/strings/string_util.h"
 #include "base/files/file_path.h"
 #include "chrome/browser/browser_process.h"
+#include "chrome/browser/ui/tabs/alerse_agent_prefs.h"
 #include "chrome/browser/ui/tabs/alerse_boost.h"
 #include "chrome/browser/ui/tabs/alerse_shared_favorites.h"
 #include "chrome/browser/ui/tabs/alerse_shortcuts.h"
@@ -94,6 +95,7 @@ inline void RegisterLinkRoutesLocalState(PrefRegistrySimple* registry) {
   registry->RegisterBooleanPref(kLittleWindowPref, true);
   RegisterShortcutsLocalState(registry);
   RegisterSharedFavoritesLocalState(registry);
+  RegisterAgentLocalState(registry);
 }
 
 inline void RegisterLinkRoutesPrefs(user_prefs::PrefRegistrySyncable* registry) {
