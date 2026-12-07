@@ -9,7 +9,7 @@
 #define CHROME_BROWSER_UI_WEBUI_ALERSE_COMMON_ALERSE_PAGE_STYLE_INC_
 
 inline constexpr char kAlersePageBaseCss[] = R"CSS(
-/* The look Alerse shares with the author's other apps (vi-design 0.1.0,
+/* The look Alerse shares with the author's other apps (vi-design 0.2.0,
    tokens.css and components.css, desktop density): iOS grouped
    cards on a grey ground, monochrome, pill buttons and switches. Color
    carries meaning only: ok, warn, bad. */
@@ -153,7 +153,10 @@ input[type=radio] { accent-color: var(--accent); }
 }
 summary:focus-visible, a:focus-visible { border-radius: 6px; }
 input:disabled, textarea:disabled, select:disabled { opacity: .4; }
-a { color: var(--accent); }
+a { color: var(--accent); text-underline-offset: .2em; }
+/* browser surfaces in the palette */
+::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+:root { caret-color: var(--accent); }
 button {
   font: var(--t-headline);
   color: var(--accent);
@@ -178,13 +181,13 @@ button.quiet { color: var(--muted); background: none; }
 button.quiet:hover:not(:disabled) { background: var(--hover); }
 button:disabled { opacity: .4; cursor: default; }
 /* Motion: vi-design's tokens (github.com/VizzleTF/vi-design, motion.css
-   0.1.0), shared with the author's other apps. Hover and press answer in
+   0.2.0), shared with the author's other apps. Hover and press answer in
    120 ms, state changes take 200 ms, the page's cards rise in over 260 ms. */
 :root {
   --m-fast: 120ms;
   --m-base: 200ms;
   --m-enter: 260ms;
-  --ease-out: cubic-bezier(0, 0, .2, 1);
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
   --ease-emphasized: cubic-bezier(.32, .72, 0, 1);
 }
 button, input, select, textarea, a, .choice {
@@ -208,20 +211,16 @@ section, .sub, .confirm, .banner, .error, .result, .note {
 }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
-  /* The page rises in, one card after the other. */
-  main > * { animation: rise var(--m-enter) var(--ease-emphasized) backwards; }
-  main > :nth-child(2) { animation-delay: 20ms; }
-  main > :nth-child(3) { animation-delay: 40ms; }
-  main > :nth-child(4) { animation-delay: 60ms; }
-  main > :nth-child(5) { animation-delay: 80ms; }
-  main > :nth-child(n+6) { animation-delay: 100ms; }
+  /* The page rises in as one piece: no cascade, since settings pages are
+     opened one after another to work in. */
+  main { animation: rise var(--m-enter) var(--ease-emphasized) backwards; }
   /* What is pressed sinks a little. */
   button:active:not(:disabled) { transform: scale(.97); }
   .choice:active:not(:disabled) { transform: scale(.99); }
   input[type=checkbox]:active::after { width: 24px; }
   input[type=checkbox]:checked:active::after { transform: translateX(12px); }
 }
-@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 /* Reduced motion: nothing moves; fades stay, at the quick token. */
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; }
@@ -259,13 +258,34 @@ section, .sub, .confirm, .banner, .error, .result, .note {
   padding: 0 16px;
   font-weight: 500;
 }
-.segmented [aria-checked=true] {
+/* The picked segment's pill slides to it: the track's ::before, moved by
+   --i of --n segments. */
+.segmented { position: relative; isolation: isolate; --i: 0; --n: 1; }
+.segmented::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / var(--n));
+  border-radius: var(--r-btn);
   background: var(--surface);
   box-shadow: 0 1px 3px rgba(0, 0, 0, .14);
+  transform: translateX(calc(100% * var(--i)));
+  transition: transform var(--m-base) var(--ease-out);
 }
 @media (prefers-color-scheme: dark) {
-  .segmented [aria-checked=true] { background: #636366; }
+  .segmented::before { background: #636366; }
 }
+.segmented:not(:has([aria-checked=true]))::before { opacity: 0; }
+.segmented:has(> :nth-child(2):last-child) { --n: 2; }
+.segmented:has(> :nth-child(3):last-child) { --n: 3; }
+.segmented:has(> :nth-child(4):last-child) { --n: 4; }
+.segmented:has(> :nth-child(2)[aria-checked=true]) { --i: 1; }
+.segmented:has(> :nth-child(3)[aria-checked=true]) { --i: 2; }
+.segmented:has(> :nth-child(4)[aria-checked=true]) { --i: 3; }
+.segmented [aria-checked=true] { font-weight: 600; }
 .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .error { color: var(--bad); }
 .note { color: var(--muted); }

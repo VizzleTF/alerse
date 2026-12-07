@@ -59,7 +59,15 @@ body.with-nav > main { margin: 0; max-width: 40rem; padding: 40px 32px; }
   background: var(--surface);
   font-weight: 600;
 }
-.settings-nav .outside::after { content: "\2197"; color: var(--muted); }
+.settings-nav .outside::after {
+  content: "";
+  flex: none;
+  align-self: center;
+  width: 9px;
+  height: 9px;
+  background: var(--muted);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 7l5-5M3 2h4v4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
 .settings-nav .group { color: var(--muted); font: var(--t-caption);
   text-transform: uppercase; letter-spacing: .07em; padding: 10px 12px 2px; }
 .settings-nav .hit small { color: var(--muted); display: block; font-size: 12px; }

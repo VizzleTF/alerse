@@ -32,9 +32,9 @@ index 1c2b3c6ca3c..60c102eea67 100644
 +    ui::Layer* layer = caption_button_container_->layer();
 +    if (layer->GetTargetOpacity() != opacity) {
 +      // The motion system's quick fade (alerse_motion.h, which this file
-+      // cannot include): 90 ms, decelerating, from where the layer is now.
++      // cannot include): 120 ms, decelerating, from where the layer is now.
 +      ui::ScopedLayerAnimationSettings fade(layer->GetAnimator());
-+      fade.SetTransitionDuration(base::Milliseconds(90));
++      fade.SetTransitionDuration(base::Milliseconds(120));
 +      fade.SetTweenType(gfx::Tween::LINEAR_OUT_SLOW_IN);
 +      fade.SetPreemptionStrategy(
 +          ui::LayerAnimator::IMMEDIATELY_ANIMATE_TO_NEW_TARGET);
