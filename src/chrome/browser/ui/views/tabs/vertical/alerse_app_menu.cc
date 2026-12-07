@@ -339,7 +339,7 @@ class AppMenu : public ui::SimpleMenuModel::Delegate {
     switch (command_id) {
       case kCheckForUpdates:
         browser->OpenGURL(GetLatestReleaseUrl(),
-                          WindowOpenDisposition::NEW_FOREGROUND_TAB);
+                          WindowOpenDisposition::kNewForegroundTab);
         return;
       case kNewSpace:
         AlerseSpaceSwitcher::CreateSpace(browser.get());

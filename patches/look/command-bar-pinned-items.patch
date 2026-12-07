@@ -13,14 +13,14 @@ index a8e0c6e..d7600bd 100644
  #include "chrome/browser/ui/extensions/settings_api_bubble_helpers.h"
  
 @@ -974,6 +977,16 @@ void ChromeOmniboxClient::OnAutocompleteAccept(
-     disposition = WindowOpenDisposition::NEW_FOREGROUND_TAB;
+     disposition = WindowOpenDisposition::kNewForegroundTab;
    }
  
 +  // Alerse: a sidebar item picked in the command bar shows its pinned tab,
 +  // as a click on it does, instead of a second, unbound tab.
 +  if (browser_ && match_type == omnibox::AutocompleteMatchType::kBookmarkTitle &&
-+      (disposition == WindowOpenDisposition::CURRENT_TAB ||
-+       disposition == WindowOpenDisposition::NEW_FOREGROUND_TAB) &&
++      (disposition == WindowOpenDisposition::kCurrentTab ||
++       disposition == WindowOpenDisposition::kNewForegroundTab) &&
 +      alerse::OpenPinnedItem(browser_, destination_url)) {
 +    location_bar_->Revert();
 +    return;

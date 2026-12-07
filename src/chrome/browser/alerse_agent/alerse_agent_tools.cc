@@ -648,8 +648,8 @@ void AgentTools::OpenTabIn(Call call,
   }
   // Not a link from another app: no route applies to it.
   NavigateParams params(window, url, ui::PAGE_TRANSITION_AUTO_BOOKMARK);
-  params.disposition = background ? WindowOpenDisposition::NEW_BACKGROUND_TAB
-                                  : WindowOpenDisposition::NEW_FOREGROUND_TAB;
+  params.disposition = background ? WindowOpenDisposition::kNewBackgroundTab
+                                  : WindowOpenDisposition::kNewForegroundTab;
   ::Navigate(&params);
   tabs::TabInterface* tab = params.navigated_or_inserted_contents
                                 ? tabs::TabInterface::MaybeGetFromContents(

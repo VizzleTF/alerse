@@ -111,9 +111,9 @@ index 196b469..a8e0c6e 100644
    }
  
 +  // Alerse: Arc's command bar opened to start a new tab opens it there.
-+  if (disposition == WindowOpenDisposition::CURRENT_TAB &&
++  if (disposition == WindowOpenDisposition::kCurrentTab &&
 +      location_bar_->AlerseOpensNewTab()) {
-+    disposition = WindowOpenDisposition::NEW_FOREGROUND_TAB;
++    disposition = WindowOpenDisposition::kNewForegroundTab;
 +  }
 +
    // Tells Search when the query matches text the user recently copied, so it
