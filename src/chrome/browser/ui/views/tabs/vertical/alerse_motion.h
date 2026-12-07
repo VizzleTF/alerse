@@ -34,13 +34,13 @@
 namespace alerse::motion {
 
 // Something appearing in place: opacity only.
-inline constexpr base::TimeDelta kQuick = base::Milliseconds(90);
+inline constexpr base::TimeDelta kQuick = base::Milliseconds(120);
 // Movement inside the sidebar.
-inline constexpr base::TimeDelta kStandard = base::Milliseconds(160);
+inline constexpr base::TimeDelta kStandard = base::Milliseconds(200);
 // A surface that moves over or beside the page. Chromium's files cannot
 // include this header's users, so tab_strip_animations.cc repeats the
 // numbers (patches/look/sidebar-motion.patch).
-inline constexpr base::TimeDelta kEmphasized = base::Milliseconds(240);
+inline constexpr base::TimeDelta kEmphasized = base::Milliseconds(260);
 
 // Arriving or answering a click (fastest in its first frame), leaving, and
 // a large surface (the sidebar itself, sidebar-motion.patch).
@@ -70,8 +70,8 @@ inline base::TimeDelta Exit(base::TimeDelta duration) {
 
 // A move takes longer the further it goes.
 inline base::TimeDelta ForDistance(int px) {
-  return Move(std::clamp(base::Milliseconds(110 + 0.18 * std::abs(px)),
-                         base::Milliseconds(140), base::Milliseconds(260)));
+  return Move(std::clamp(base::Milliseconds(140 + 0.18 * std::abs(px)),
+                         base::Milliseconds(170), base::Milliseconds(300)));
 }
 
 // Shows `widget` fading in. Opacity only: macOS clips a root layer's

@@ -126,8 +126,9 @@ button.small { padding: 4px 10px; font-size: 12px; }
   position: relative; background: var(--line); border: none; }
 .toggle::after { content: ''; position: absolute; top: 3px; left: 3px;
   width: 16px; height: 16px; border-radius: 50%; background: #fff;
-  box-shadow: 0 1px 2px rgb(0 0 0 / .3); transition: transform 90ms ease-out; }
-.toggle[aria-checked="true"] { background: var(--accent); }
+  box-shadow: 0 1px 2px rgb(0 0 0 / .3);
+  transition: transform var(--m-base) var(--ease-spring); }
+.toggle[aria-checked="true"] { background: var(--switch); }
 .toggle[aria-checked="true"]::after { transform: translateX(16px); }
 .toggle:hover:not(:disabled) { filter: brightness(1.05); }
 .group { border-top: 1px solid var(--line); padding: 10px 0 6px;
