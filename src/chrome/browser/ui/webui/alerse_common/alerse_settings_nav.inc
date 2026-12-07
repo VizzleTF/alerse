@@ -43,6 +43,18 @@ body.with-nav > main { margin: 0; max-width: 40rem; padding: 40px 32px; }
   text-decoration: none;
 }
 .settings-nav a:hover { background: var(--hover); }
+.settings-nav a {
+  transition: background-color var(--m-quick) var(--ease-out),
+    transform var(--m-quick) var(--ease-out);
+}
+.settings-nav .hit {
+  transition: opacity var(--m-quick) var(--ease-out),
+    translate var(--m-quick) var(--ease-out);
+  @starting-style { opacity: 0; translate: 0 -2px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .settings-nav a:active { transform: scale(.98); }
+}
 .settings-nav a[aria-current=page] {
   background: var(--surface);
   font-weight: 600;

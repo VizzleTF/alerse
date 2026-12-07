@@ -24,7 +24,6 @@ inline constexpr char kAlersePageBaseCss[] = R"CSS(
   --t-body: 400 14px/1.45 var(--font);
   --t-footnote: 400 12px/1.35 var(--font);
   --t-caption: 600 11px/1.3 var(--font);
-  --ease-standard: cubic-bezier(.4, 0, .2, 1);
   --ease-spring: cubic-bezier(.34, 1.36, .64, 1);
   --r-card: 20px;
   --r-in: 14px;
@@ -132,7 +131,6 @@ input[type=checkbox] {
   border-radius: var(--r-btn);
   background: var(--track);
   cursor: pointer;
-  transition: background-color .26s var(--ease-standard);
 }
 input[type=checkbox]::after {
   content: "";
@@ -144,7 +142,6 @@ input[type=checkbox]::after {
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 2px 4px rgba(0, 0, 0, .2);
-  transition: transform .26s var(--ease-spring);
 }
 input[type=checkbox]:checked { background: var(--switch); }
 input[type=checkbox]:checked::after { transform: translateX(16px); }
@@ -180,17 +177,59 @@ button.danger { color: var(--bad); background: var(--bad-soft); }
 button.quiet { color: var(--muted); background: none; }
 button.quiet:hover:not(:disabled) { background: var(--hover); }
 button:disabled { opacity: .4; cursor: default; }
-/* The motion system's quick token (docs/design.md, "Motion"): states fade,
-   and a part of the page that appears fades in; leaving is instant. */
-button, input, select, textarea {
-  transition: background-color .09s, opacity .09s;
+/* Motion: the sidebar's tokens (docs/design.md, "Motion"), fast and
+   decelerating from the first frame. Hover and press answer in 90 ms,
+   state changes take 160 ms, the page itself rises in over 240 ms. */
+:root {
+  --m-quick: 90ms;
+  --m-standard: 160ms;
+  --m-emphasized: 240ms;
+  --ease-out: cubic-bezier(0, 0, .2, 1);
+  --ease-emphasized: cubic-bezier(.32, .72, 0, 1);
+}
+button, input, select, textarea, a, .choice {
+  transition: background-color var(--m-quick) var(--ease-out),
+    color var(--m-quick) var(--ease-out),
+    box-shadow var(--m-standard) var(--ease-out),
+    opacity var(--m-quick) var(--ease-out),
+    transform var(--m-quick) var(--ease-out);
+}
+input[type=checkbox] {
+  transition: background-color var(--m-standard) var(--ease-out);
+}
+input[type=checkbox]::after {
+  transition: transform var(--m-standard) var(--ease-spring),
+    width var(--m-quick) var(--ease-out);
 }
 section, .sub, .confirm, .banner, .error, .result, .note {
-  transition: opacity .16s cubic-bezier(0, 0, .2, 1);
-  @starting-style { opacity: 0; }
+  transition: opacity var(--m-standard) var(--ease-out),
+    translate var(--m-standard) var(--ease-out);
+  @starting-style { opacity: 0; translate: 0 4px; }
 }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  /* The page rises in, one card after the other. */
+  main > * { animation: rise var(--m-emphasized) var(--ease-emphasized) backwards; }
+  main > :nth-child(2) { animation-delay: 20ms; }
+  main > :nth-child(3) { animation-delay: 40ms; }
+  main > :nth-child(4) { animation-delay: 60ms; }
+  main > :nth-child(5) { animation-delay: 80ms; }
+  main > :nth-child(n+6) { animation-delay: 100ms; }
+  /* What is pressed sinks a little. */
+  button:active:not(:disabled) { transform: scale(.97); }
+  .choice:active:not(:disabled) { transform: scale(.99); }
+  input[type=checkbox]:active::after { width: 24px; }
+  input[type=checkbox]:checked:active::after { transform: translateX(12px); }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+/* Reduced motion: nothing moves; fades stay, at the quick token. */
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; }
+  * { animation: none !important; }
+  *, *::after { transition-property: background-color, color, opacity !important;
+    transition-duration: var(--m-quick) !important; }
+  section, .sub, .confirm, .banner, .error, .result, .note {
+    @starting-style { translate: none; }
+  }
 }
 .choice {
   color: var(--text);
