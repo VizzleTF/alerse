@@ -23,6 +23,7 @@
 #include "chrome/browser/ui/tabs/alerse_boost.h"
 #include "chrome/browser/ui/tabs/alerse_shared_favorites.h"
 #include "chrome/browser/ui/tabs/alerse_shortcuts.h"
+#include "chrome/browser/ui/tabs/alerse_space_registry.h"
 #include "chrome/browser/ui/webui/alerse_import/alerse_import_data.h"
 #include "base/values.h"
 #include "components/pref_registry/pref_registry_syncable.h"
@@ -92,6 +93,7 @@ inline void RegisterLinkRoutesLocalState(PrefRegistrySimple* registry) {
   registry->RegisterListPref(kLinkRoutesPref);
   registry->RegisterBooleanPref(kPeekPref, true);
   registry->RegisterBooleanPref(kLittleWindowPref, true);
+  registry->RegisterBooleanPref(kSpaceOwnDisplayPref, false);
   RegisterShortcutsLocalState(registry);
   RegisterSharedFavoritesLocalState(registry);
 }
