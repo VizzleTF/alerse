@@ -149,14 +149,14 @@ inline constexpr char kAlerseWelcomeCss[] = R"CSS(
 main { max-width: 640px; min-height: 100vh; display: grid;
   align-content: start; gap: 28px; padding-top: max(48px, 22vh);
   box-sizing: border-box; }
-h1 { font-size: 30px; letter-spacing: -0.01em; }
+h1 { font-size: 30px; }
 .dots { display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; }
 .dots li { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
 .dots li.on { background: var(--accent); }
 .step { display: grid; gap: 16px; }
 @media (prefers-reduced-motion: no-preference) {
   .step:not([hidden]) { animation: step-in 240ms ease-out; }
-  .choice { transition: border-color 150ms, box-shadow 150ms, background 150ms; }
+  .choice { transition: box-shadow 150ms, background 150ms; }
   .dots li { transition: background 200ms; }
 }
 @keyframes step-in { from { opacity: 0; transform: translateY(6px); } }
@@ -167,15 +167,14 @@ h1 { font-size: 30px; letter-spacing: -0.01em; }
 .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .choices.three { grid-template-columns: repeat(3, 1fr); }
 .choice { display: grid; gap: 2px; width: 100%; text-align: left;
-  align-content: start; padding: 12px 14px; border-radius: var(--radius-lg); }
+  align-content: start; padding: 12px 14px; background: var(--surface);
+  border-radius: var(--radius-lg); }
 .choice .name { font-weight: 500; }
 .choice .note { font-size: 13px; }
-.choice[aria-checked="true"] { border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent); }
 .sources { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
 .source { display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
   padding: 12px 14px;
-  border: 1px solid var(--line); border-radius: var(--radius-lg);
+  border-radius: var(--radius-lg);
   background: var(--panel); }
 .source .what { flex: 1; display: grid; gap: 2px; }
 .source .note.result { color: var(--ok); }

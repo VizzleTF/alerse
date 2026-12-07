@@ -247,6 +247,9 @@
     <message name="IDS_ALERSE_MENU_TASK_MANAGER" desc="Menu of the sidebar logo: open the task manager.">
       Task Manager
     </message>
+    <message name="IDS_ALERSE_MENU_SPACE_OWN_DISPLAY" desc="Menu of the sidebar logo, Spaces submenu: a check item; when checked, a Space switched to opens on the display its window was last on, not the display the window is on now. Off by default.">
+      Keep Spaces on Their Own Displays
+    </message>
     <message name="IDS_ALERSE_MENU_BETA_UPDATES" desc="Menu of the sidebar logo, Developer submenu: a check item; when checked, beta releases count as updates.">
       Beta Updates
     </message>
