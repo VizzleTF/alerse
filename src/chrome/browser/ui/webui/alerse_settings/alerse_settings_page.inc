@@ -61,6 +61,17 @@ inline constexpr char kAlerseSettingsHtml[] = R"HTML(<!doctype html>
     <p><a href="chrome://alerse-links/">Route sites to Spaces…</a></p>
   </section>
 
+  <section class="card" id="agents">
+    <h2>Agents</h2>
+    <label class="switch">
+      <input id="agent" type="checkbox">
+      <span><strong>Let AI agents use Alerse</strong>
+        <span class="note">Claude and other agents on this computer can list
+          and open tabs through alerse-mcp, and ask before they read a page.
+          Takes effect when Alerse restarts. macOS and Linux only.</span></span>
+    </label>
+  </section>
+
   <section class="card" id="extensions">
     <h2>Extensions</h2>
     <label class="switch">
@@ -166,6 +177,7 @@ async function loadGeneral() {
   check($('appearance'), document.querySelector(`[data-theme=${state.theme}]`));
   $('peek').checked = state.options.peek;
   $('little-window').checked = state.options.littleWindow;
+  $('agent').checked = state.options.agent;
   $('web-store').checked = state.webStore;
 }
 
@@ -176,7 +188,8 @@ for (const b of document.querySelectorAll('[data-theme]')) {
   });
 }
 
-for (const [id, name] of [['peek', 'peek'], ['little-window', 'littleWindow']]) {
+for (const [id, name] of [['peek', 'peek'], ['little-window', 'littleWindow'],
+                         ['agent', 'agent']]) {
   $(id).addEventListener('change', () => {
     sendWithPromise('setLinkOption', name, $(id).checked);
   });

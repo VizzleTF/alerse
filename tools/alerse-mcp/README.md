@@ -23,6 +23,7 @@ For Claude Desktop, add it to `claude_desktop_config.json`:
 { "mcpServers": { "alerse": { "command": "/path/to/alerse-mcp" } } }
 ```
 
+Turn on Agents in Alerse's settings (General) and restart Alerse first.
 The first tool call shows a dialog in Alerse asking to allow the client.
 
 ## Options

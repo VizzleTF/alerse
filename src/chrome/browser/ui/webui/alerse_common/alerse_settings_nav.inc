@@ -110,6 +110,7 @@ const SETTINGS = [
   ['Search engine', 'default search duckduckgo google bing brave startpage ecosia qwant', 'chrome://alerse-settings/#search'],
   ['Light or dark', 'theme appearance dark mode light mode color scheme', 'chrome://alerse-settings/#appearance'],
   ['Peek', 'preview link shift click open over page', 'chrome://alerse-settings/#links'],
+  ['Agents', 'ai claude mcp agent socket', 'chrome://alerse-settings/#agents'],
   ['Little window', 'little arc mini window links from other apps', 'chrome://alerse-settings/#links'],
   ['Chrome Web Store', 'extensions store install updates', 'chrome://alerse-settings/#extensions'],
   ['Default browser', 'make default open links', 'chrome://alerse-settings/#default'],

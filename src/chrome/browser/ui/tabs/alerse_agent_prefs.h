@@ -15,8 +15,8 @@
 
 namespace alerse {
 
-// Whether the browser listens on its agent socket. On by default: nothing
-// answers until the user approves a client.
+// Whether the browser listens on its agent socket, read at startup. Off by
+// default; the General settings page turns it on.
 inline constexpr char kAgentEnabledPref[] = "alerse.agent.enabled";
 // The clients the user answered, by the name they give in `initialize`:
 // {"claude-code": {"approved": true, "spaces": {"Profile 1": "read"}}}.
@@ -26,7 +26,7 @@ inline constexpr char kAgentClientsPref[] = "alerse.agent.clients";
 inline constexpr char kAgentSpacePref[] = "alerse.agent.space";
 
 inline void RegisterAgentLocalState(PrefRegistrySimple* registry) {
-  registry->RegisterBooleanPref(kAgentEnabledPref, true);
+  registry->RegisterBooleanPref(kAgentEnabledPref, false);
   registry->RegisterDictionaryPref(kAgentClientsPref);
   registry->RegisterStringPref(kAgentSpacePref, std::string());
 }

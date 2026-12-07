@@ -50,8 +50,9 @@ of a new client asks the user to allow it; a yes is kept in the `Local State` pr
 client: none, meta (Spaces, tabs, history, pinned), open (open and show pages)
 and read (read pages). An approved client has read in the Claude Space and meta
 elsewhere. An action above the level asks the user, naming the client, the Space
-and the page; a yes raises the level for that Space. `alerse.agent.enabled`
-turns the server off.
+and the page; a yes raises the level for that Space. The server is off by
+default; `alerse.agent.enabled`, a switch on the General settings page, turns
+it on from the next start.
 
 ## Consequences
 

@@ -2442,8 +2442,9 @@ holds for that client and Space. Pages open in the background, in the Space thei
 site is routed to, else in Claude. An agent navigates and closes only the tabs it
 opened.
 
-Allowed clients and their levels are the `Local State` pref `alerse.agent.clients`;
-`alerse.agent.enabled` turns the server off. Neither has a settings page yet.
+Allowed clients and their levels are the `Local State` pref `alerse.agent.clients`,
+with no settings page yet. The server is off by default: Agents on the General
+settings page (`alerse.agent.enabled`) turns it on from the next start.
 
 ## Protected video
 
