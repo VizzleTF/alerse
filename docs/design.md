@@ -1192,11 +1192,13 @@ Rules:
   holds the keyboard hides at once, and its pick runs at once.
 - **Reduced motion** (`gfx::Animation::PrefersReducedMotion()`): movement takes 0 ms, fades
   stay and are capped at 90 ms. `Move()` and `Fade()` decide it, nowhere else.
-- **Alerse's pages** (`alerse_common/alerse_page_style.inc`) use the same tokens as CSS
-  variables: hover, color and press answer in `--m-quick` (90 ms), a switch, a picked
-  choice or segment and a part that appears take `--m-standard` (160 ms, the switch's
-  knob on a spring), and a page's cards rise in over `--m-emphasized` (240 ms), 20 ms
-  apart. A pressed button shrinks to 97 %. `prefers-reduced-motion` keeps only the fades.
+- **Alerse's pages** (`alerse_common/alerse_page_style.inc`) take their look and motion
+  from vi-design (VizzleTF/vi-design), shared with the author's other apps: hover, color
+  and press answer in `--m-fast` (120 ms), a switch, a picked choice or segment and a part
+  that appears take `--m-base` (200 ms; the switch's knob `--m-enter` on a spring), and a
+  page's cards rise in over `--m-enter` (260 ms), 20 ms apart. A pressed button shrinks
+  to 97 %. `prefers-reduced-motion` keeps only the fades. The sidebar's durations above
+  are shorter; whether they move to vi-design's is open.
 - A rebuild of the rows waits for a running folder curtain instead of cutting it short.
 - Layers made for an animation go when it ends (the curtain's rows, the mini player's).
 

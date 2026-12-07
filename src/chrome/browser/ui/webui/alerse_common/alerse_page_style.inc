@@ -9,8 +9,8 @@
 #define CHROME_BROWSER_UI_WEBUI_ALERSE_COMMON_ALERSE_PAGE_STYLE_INC_
 
 inline constexpr char kAlersePageBaseCss[] = R"CSS(
-/* The look Alerse shares with the author's other apps (the Ellinika bot's
-   design system, as Tremithia sizes it for a desktop window): iOS grouped
+/* The look Alerse shares with the author's other apps (vi-design 0.1.0,
+   tokens.css and components.css, desktop density): iOS grouped
    cards on a grey ground, monochrome, pill buttons and switches. Color
    carries meaning only: ok, warn, bad. */
 :root {
@@ -177,39 +177,39 @@ button.danger { color: var(--bad); background: var(--bad-soft); }
 button.quiet { color: var(--muted); background: none; }
 button.quiet:hover:not(:disabled) { background: var(--hover); }
 button:disabled { opacity: .4; cursor: default; }
-/* Motion: the sidebar's tokens (docs/design.md, "Motion"), fast and
-   decelerating from the first frame. Hover and press answer in 90 ms,
-   state changes take 160 ms, the page itself rises in over 240 ms. */
+/* Motion: vi-design's tokens (github.com/VizzleTF/vi-design, motion.css
+   0.1.0), shared with the author's other apps. Hover and press answer in
+   120 ms, state changes take 200 ms, the page's cards rise in over 260 ms. */
 :root {
-  --m-quick: 90ms;
-  --m-standard: 160ms;
-  --m-emphasized: 240ms;
+  --m-fast: 120ms;
+  --m-base: 200ms;
+  --m-enter: 260ms;
   --ease-out: cubic-bezier(0, 0, .2, 1);
   --ease-emphasized: cubic-bezier(.32, .72, 0, 1);
 }
 button, input, select, textarea, a, .choice {
-  transition: background-color var(--m-quick) var(--ease-out),
-    color var(--m-quick) var(--ease-out),
-    box-shadow var(--m-standard) var(--ease-out),
-    opacity var(--m-quick) var(--ease-out),
-    transform var(--m-quick) var(--ease-out);
+  transition: background-color var(--m-fast) var(--ease-out),
+    color var(--m-fast) var(--ease-out),
+    box-shadow var(--m-base) var(--ease-out),
+    opacity var(--m-fast) var(--ease-out),
+    transform var(--m-fast) var(--ease-out);
 }
 input[type=checkbox] {
-  transition: background-color var(--m-standard) var(--ease-out);
+  transition: background-color var(--m-base) var(--ease-out);
 }
 input[type=checkbox]::after {
-  transition: transform var(--m-standard) var(--ease-spring),
-    width var(--m-quick) var(--ease-out);
+  transition: transform var(--m-enter) var(--ease-spring),
+    width var(--m-fast) var(--ease-out);
 }
 section, .sub, .confirm, .banner, .error, .result, .note {
-  transition: opacity var(--m-standard) var(--ease-out),
-    translate var(--m-standard) var(--ease-out);
+  transition: opacity var(--m-base) var(--ease-out),
+    translate var(--m-base) var(--ease-out);
   @starting-style { opacity: 0; translate: 0 4px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
   /* The page rises in, one card after the other. */
-  main > * { animation: rise var(--m-emphasized) var(--ease-emphasized) backwards; }
+  main > * { animation: rise var(--m-enter) var(--ease-emphasized) backwards; }
   main > :nth-child(2) { animation-delay: 20ms; }
   main > :nth-child(3) { animation-delay: 40ms; }
   main > :nth-child(4) { animation-delay: 60ms; }
@@ -226,7 +226,7 @@ section, .sub, .confirm, .banner, .error, .result, .note {
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; }
   *, *::after { transition-property: background-color, color, opacity !important;
-    transition-duration: var(--m-quick) !important; }
+    transition-duration: var(--m-fast) !important; }
   section, .sub, .confirm, .banner, .error, .result, .note {
     @starting-style { translate: none; }
   }

@@ -44,12 +44,12 @@ body.with-nav > main { margin: 0; max-width: 40rem; padding: 40px 32px; }
 }
 .settings-nav a:hover { background: var(--hover); }
 .settings-nav a {
-  transition: background-color var(--m-quick) var(--ease-out),
-    transform var(--m-quick) var(--ease-out);
+  transition: background-color var(--m-fast) var(--ease-out),
+    transform var(--m-fast) var(--ease-out);
 }
 .settings-nav .hit {
-  transition: opacity var(--m-quick) var(--ease-out),
-    translate var(--m-quick) var(--ease-out);
+  transition: opacity var(--m-fast) var(--ease-out),
+    translate var(--m-fast) var(--ease-out);
   @starting-style { opacity: 0; translate: 0 -2px; }
 }
 @media (prefers-reduced-motion: no-preference) {
