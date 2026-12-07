@@ -28,6 +28,7 @@
 #include "chrome/browser/profiles/profile_attributes_storage.h"
 #include "chrome/browser/profiles/profile_manager.h"
 #include "chrome/common/chrome_constants.h"
+#include "components/prefs/pref_service.h"
 
 namespace alerse {
 
@@ -52,6 +53,18 @@ struct SpaceInfo {
   std::string icon;
   std::string color;
 };
+
+// Local state: whether a Space keeps the display its window was last on when
+// a switch shows it (alerse_window_stack.h). Off by default: it comes to the
+// display the window is on now.
+inline constexpr char kSpaceOwnDisplayPref[] = "alerse.space_own_display";
+
+inline bool SpaceKeepsOwnDisplay() {
+  PrefService* local_state =
+      g_browser_process ? g_browser_process->local_state() : nullptr;
+  return local_state && local_state->FindPreference(kSpaceOwnDisplayPref) &&
+         local_state->GetBoolean(kSpaceOwnDisplayPref);
+}
 
 inline bool IsHomeSpacePath(const base::FilePath& path) {
   return path.BaseName().AsUTF8Unsafe() == chrome::kInitialProfile;

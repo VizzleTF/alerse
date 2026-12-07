@@ -138,6 +138,15 @@ feature does on it. In short:
   Closing the shown window closes its hidden members; one whose page asks to stay
   (Leave site?) shows, and only the shown window asks about running downloads
   (`spaces/stack-close-downloads.patch`).
+- The next window of a stack comes to the display the shown one is on: a window
+  maximized or in full screen stays on its display, so a member on another display
+  leaves that state, takes the shown window's restored place there and then its
+  state. A window never shown yet takes its first show's own maximized place, so it
+  is moved once more right after it shows. Spaces, Keep Spaces on Their Own Displays
+  in the logo menu (Local State `alerse.space_own_display`, off) keeps each member
+  on the display it was last on instead; a member in neither state then takes the
+  shown window's place moved to its own display. macOS leaves a member in full
+  screen where it is: it is a desktop of its own.
 - The list of Spaces is Chromium's profile registry in `Local State`. Home is the
   first profile, `Default` (`alerse_space_registry.h`).
 - A Space's pinned items are the folder of its profile's Other Bookmarks marked with

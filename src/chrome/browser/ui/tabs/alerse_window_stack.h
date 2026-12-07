@@ -58,6 +58,8 @@
 #include "ui/base/page_transition_types.h"
 #include "ui/base/window_open_disposition.h"
 #include "ui/compositor/compositor.h"
+#include "ui/display/display.h"
+#include "ui/display/screen.h"
 #include "ui/gfx/geometry/rect.h"
 #include "ui/views/widget/widget.h"
 #include "url/gurl.h"
@@ -240,6 +242,12 @@ class WindowStacks : public BrowserCollectionObserver {
     }
     ui::BaseWindow* shown_window = shown->GetWindow();
     ui::BaseWindow* window = target->GetWindow();
+    // The next member comes to the display the stack is on, unless the user
+    // keeps each Space on its own (kSpaceOwnDisplayPref).
+    const bool own_display = SpaceKeepsOwnDisplay();
+    if (!own_display) {
+      MoveToDisplayOf(target, shown_window);
+    }
     // A member keeps its own full screen state, so the next one takes the
     // shown one's. Before it shows: macOS would put a window shown beside a
     // full screen one into full screen itself, having first sized it to the
@@ -250,7 +258,10 @@ class WindowStacks : public BrowserCollectionObserver {
     if (shown_window->IsMaximized()) {
       window->Maximize();
     } else if (!shown_window->IsFullscreen()) {
-      window->SetBounds(shown_window->GetBounds());
+      window->SetBounds(
+          own_display ? OnDisplay(shown_window->GetBounds(),
+                                  DisplayOf(window->GetBounds()))
+                      : shown_window->GetBounds());
     }
     if (SpaceShownHook()) {
       SpaceShownHook()(shown, target);
@@ -274,6 +285,17 @@ class WindowStacks : public BrowserCollectionObserver {
     }
 #endif
     window->Show();
+    // A window shown for the first time shows as it was opened: maximized on
+    // the display it opened on (views::Widget::Show()), whatever was done to
+    // it while hidden.
+    if (!own_display && !shown_window->IsFullscreen() &&
+        DisplayOf(window->GetBounds()).id() !=
+            DisplayOf(shown_window->GetBounds()).id()) {
+      MoveToDisplayOf(target, shown_window);
+      if (shown_window->IsMaximized()) {
+        window->Maximize();
+      }
+    }
     window->Activate();
     // A dialog of the tab shows again with its window, without the keys:
     // the window has just taken them.
@@ -386,6 +408,46 @@ class WindowStacks : public BrowserCollectionObserver {
 
  private:
   friend class base::NoDestructor<WindowStacks>;
+
+  static display::Display DisplayOf(const gfx::Rect& bounds) {
+    return display::Screen::Get()->GetDisplayMatching(bounds);
+  }
+
+  // `bounds` on `display`, where they sit on their own display's work area,
+  // shrunk to fit.
+  static gfx::Rect OnDisplay(gfx::Rect bounds, const display::Display& display) {
+    const display::Display from = DisplayOf(bounds);
+    if (from.id() == display.id()) {
+      return bounds;
+    }
+    bounds.Offset(display.work_area().origin() - from.work_area().origin());
+    bounds.AdjustToFit(display.work_area());
+    return bounds;
+  }
+
+  // Puts the window of `member` on the display of `shown`, in the restored
+  // place `shown` has there. Maximize() and full screen keep a window on its
+  // display, so a window in either leaves it first. Not one in full screen on
+  // macOS, where it is a desktop of its own.
+  static void MoveToDisplayOf(BrowserWindowInterface* member,
+                              ui::BaseWindow* shown) {
+    ui::BaseWindow* window = member->GetWindow();
+    const display::Display display = DisplayOf(shown->GetBounds());
+    if (DisplayOf(window->GetBounds()).id() == display.id()) {
+      return;
+    }
+    if (window->IsFullscreen()) {
+#if BUILDFLAG(IS_MAC)
+      return;
+#else
+      chrome::ToggleFullscreenMode(member, /*user_initiated=*/false);
+#endif
+    }
+    if (window->IsMaximized()) {
+      window->Restore();
+    }
+    window->SetBounds(OnDisplay(shown->GetRestoredBounds(), display));
+  }
 
   // Every tab of `member` learns it, so that a tab made active while its
   // Space was hidden does not keep the state when it is left.
