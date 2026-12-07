@@ -618,4 +618,19 @@
   <message name="IDS_ALERSE_RESET_IN_OTHER_SPACES" desc="Checkbox in Reset settings, checked by default: also reset the settings of every other Space (each Space keeps its own settings).">
     Also reset the other Spaces
   </message>
+  <message name="IDS_ALERSE_AGENT_APPROVE_TITLE" desc="Title of the question when an AI agent such as Claude Code connects to the browser for the first time. CLIENT is the name the agent gives, such as claude-code.">
+    Allow <ph name="CLIENT">$1<ex>claude-code</ex></ph> to use Alerse?
+  </message>
+  <message name="IDS_ALERSE_AGENT_APPROVE_TEXT" desc="Body of the question when an AI agent connects to the browser for the first time. A Space is a set of tabs with its own logins. Claude is the name of the Space agents work in.">
+    <ph name="CLIENT">$1<ex>claude-code</ex></ph> connected from a program on this computer. If you allow it, it can list your Spaces and tabs, search their history and pinned tabs, and open and read pages in the Space named Claude. It asks you before it opens or reads a page in any other Space.
+  </message>
+  <message name="IDS_ALERSE_AGENT_ASK_TITLE" desc="Title of the question when an AI agent asks to open or read a page in one of the user's Spaces.">
+    <ph name="CLIENT">$1<ex>claude-code</ex></ph> asks to use the Space <ph name="SPACE">$2<ex>Work</ex></ph>
+  </message>
+  <message name="IDS_ALERSE_AGENT_ASK_OPEN" desc="Question when an AI agent asks to open a web address in one of the user's Spaces. URL is the address.">
+    Open <ph name="URL">$1<ex>https://grafana.example.com/</ex></ph> in this Space? The page gets this Space's logins.
+  </message>
+  <message name="IDS_ALERSE_AGENT_ASK_READ" desc="Question when an AI agent asks to read the text of a page open in one of the user's Spaces. TITLE is the page's title.">
+    Let it read the page "<ph name="TITLE">$1<ex>Dashboards - Grafana</ex></ph>"?
+  </message>
 </grit-part>

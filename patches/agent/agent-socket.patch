@@ -1,0 +1,54 @@
+diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
+index 166e591..c70af49 100644
+--- a/chrome/browser/BUILD.gn
++++ b/chrome/browser/BUILD.gn
+@@ -1096,6 +1096,7 @@ source_set("core") {
+     "//chrome/browser/actor:impl",
+     "//chrome/browser/ai",
+     "//chrome/browser/app_mode",
++    "//chrome/browser/alerse_agent",
+     "//chrome/browser/alerse_update",
+     "//chrome/browser/autocomplete:aim_eligibility_service",
+     "//chrome/browser/back_forward_cache",
+@@ -4563,6 +4564,8 @@ source_set("browser") {
+       "//chrome/browser/ui/views/tabs/tab:impl",
+       "//chrome/browser/ui/views/tabs/vertical",
+       "//chrome/browser/ui/views/tabs/vertical:impl",
++      # Alerse: the agent socket needs the browser's UI (alerse_agent.h).
++      "//chrome/browser/alerse_agent:impl",
+       "//chrome/browser/ui/views/translate",
+       "//chrome/browser/ui/views/translate:impl",
+       "//chrome/browser/ui/views/user_education",
+diff --git a/chrome/browser/chrome_browser_main.cc b/chrome/browser/chrome_browser_main.cc
+index 1d62212..5d39939 100644
+--- a/chrome/browser/chrome_browser_main.cc
++++ b/chrome/browser/chrome_browser_main.cc
+@@ -31,6 +31,7 @@
+ #include "build/build_config.h"
+ #include "chrome/browser/active_use_util.h"
+ #include "chrome/browser/after_startup_task_utils.h"
++#include "chrome/browser/alerse_agent/alerse_agent.h"
+ #include "chrome/browser/alerse_update/alerse_update_checker.h"
+ #include "chrome/browser/browser_features.h"
+ #include "chrome/browser/browser_process.h"
+@@ -857,6 +858,8 @@ std::unique_ptr<content::BrowserMainParts> ChromeBrowserMainParts::Create(
+       std::make_unique<headless::ChromeBrowserMainExtraPartsHeadless>());
+   // Alerse: tells about newer releases in the menus.
+   main_parts->AddParts(std::make_unique<alerse::UpdateChecker>());
++  // Alerse: the MCP server for Claude (alerse_agent.h).
++  main_parts->AddParts(alerse::agent::CreateAgentService());
+ #endif
+ 
+ #if BUILDFLAG(CHROME_FOR_TESTING)
+diff --git a/chrome/test/BUILD.gn b/chrome/test/BUILD.gn
+index 052b477..1650c47 100644
+--- a/chrome/test/BUILD.gn
++++ b/chrome/test/BUILD.gn
+@@ -2567,6 +2567,7 @@ test("unit_tests") {
+     "//chrome/browser/actor:unit_tests",
+     "//chrome/browser/actor/ui:unit_tests",
+     "//chrome/browser/apps:unit_tests",
++    "//chrome/browser/alerse_agent:unit_tests",
+     "//chrome/browser/alerse_update:unit_tests",
+     "//chrome/browser/autocomplete:unit_tests",
+     "//chrome/browser/autofill:unit_tests",

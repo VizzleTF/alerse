@@ -1,0 +1,72 @@
+# Copyright 2026 The Alerse Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# The MCP server built into Alerse (docs/adr/0004-agent-mcp.md).
+
+# What chrome_browser_main.cc includes. The implementation needs the
+# browser's UI, so it is linked from //chrome/browser:browser (:impl), as
+# Chromium's own *:impl targets are.
+source_set("alerse_agent") {
+  sources = [ "alerse_agent.h" ]
+  public_deps = [ "//chrome/browser:main_extra_parts" ]
+}
+
+# The protocol and the access rules: no browser, so unit tests need none.
+source_set("mcp") {
+  sources = [
+    "alerse_agent_access.cc",
+    "alerse_agent_access.h",
+    "alerse_mcp.cc",
+    "alerse_mcp.h",
+  ]
+  public_deps = [ "//base" ]
+}
+
+source_set("impl") {
+  sources = [
+    "alerse_agent_service.cc",
+    "alerse_agent_tools.cc",
+    "alerse_agent_tools.h",
+  ]
+  deps = [
+    ":alerse_agent",
+    ":mcp",
+    "//base",
+    "//base:i18n",
+    "//chrome/app:generated_resources",
+    "//chrome/browser:browser_process",
+    "//chrome/browser/headless",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui",
+    "//chrome/common",
+    "//components/bookmarks/browser",
+    "//components/history/core/browser",
+    "//components/keyed_service/core",
+    "//components/prefs",
+    "//components/tabs:public",
+    "//content/public/browser",
+    "//net",
+    "//ui/base",
+    "//url",
+  ]
+  if (is_posix) {
+    sources += [
+      "alerse_agent_server.cc",
+      "alerse_agent_server.h",
+    ]
+  }
+}
+
+source_set("unit_tests") {
+  testonly = true
+  sources = [
+    "alerse_agent_access_unittest.cc",
+    "alerse_mcp_unittest.cc",
+  ]
+  deps = [
+    ":mcp",
+    "//base",
+    "//testing/gtest",
+  ]
+}
