@@ -121,17 +121,11 @@ inline constexpr char kAlerseSettingsCss[] = R"CSS(
   padding: 10px 12px;
 }
 .choice .note { font-weight: 400; }
-.choice[aria-checked=true], .segmented [aria-checked=true] {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-}
-.segmented { display: flex; gap: 6px; flex-wrap: wrap; }
-.switch { display: grid; grid-template-columns: auto 1fr; gap: 10px;
-  align-items: start; padding: 4px 0; cursor: pointer; margin: 0; }
-.switch input { margin-top: 3px; }
+.switch { display: grid; grid-template-columns: 1fr auto; gap: 16px;
+  align-items: center; padding: 4px 0; cursor: pointer; margin: 0; }
+.switch input { order: 2; }
 .switch .note { display: block; font-weight: 400; }
 .links { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
-a { color: var(--accent); }
 )CSS";
 
 inline constexpr char kAlerseSettingsJs[] = R"JS(
