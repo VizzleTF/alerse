@@ -30,6 +30,7 @@
 namespace {
 
 #include "chrome/browser/ui/webui/alerse_common/alerse_page_style.inc"
+#include "chrome/browser/ui/webui/alerse_common/alerse_settings_nav.inc"
 #include "chrome/browser/ui/webui/alerse_boost/alerse_boost_page.inc"
 
 std::string_view FindFile(const std::string& path) {
@@ -38,6 +39,12 @@ std::string_view FindFile(const std::string& path) {
   }
   if (path == "base.css") {
     return kAlersePageBaseCss;
+  }
+  if (path == "settings_nav.css") {
+    return kAlerseSettingsNavCss;
+  }
+  if (path == "settings_nav.js") {
+    return kAlerseSettingsNavJs;
   }
   if (path == "alerse_boost.css") {
     return kAlerseBoostCss;

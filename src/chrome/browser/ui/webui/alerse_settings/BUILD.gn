@@ -1,0 +1,24 @@
+# Copyright 2026 The Alerse Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+source_set("alerse_settings") {
+  sources = [
+    "../alerse_common/alerse_page_style.inc",
+    "../alerse_common/alerse_settings_nav.inc",
+    "alerse_settings_page.inc",
+    "alerse_settings_ui.cc",
+    "alerse_settings_ui.h",
+  ]
+  public_deps = [ "//content/public/browser" ]
+  deps = [
+    "//base",
+    "//chrome/browser:browser_process",
+    "//chrome/browser/alerse_update",
+    "//chrome/browser/alerse_update:version_header",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/webui/alerse_welcome",
+    "//components/prefs",
+    "//url",
+  ]
+}

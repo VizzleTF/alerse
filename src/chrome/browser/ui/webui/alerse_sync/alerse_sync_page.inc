@@ -13,8 +13,10 @@ inline constexpr char kAlerseSyncHtml[] = R"HTML(<!doctype html>
 <meta charset="utf-8">
 <title>Sync</title>
 <link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="settings_nav.css">
 <link rel="stylesheet" href="alerse_sync.css">
 <script type="module" src="alerse_sync.js"></script>
+<script type="module" src="settings_nav.js"></script>
 </head>
 <body>
 <main>

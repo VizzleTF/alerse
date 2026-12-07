@@ -13,8 +13,10 @@ inline constexpr char kAlerseBoostHtml[] = R"HTML(<!doctype html>
 <meta charset="utf-8">
 <title>Boosts</title>
 <link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="settings_nav.css">
 <link rel="stylesheet" href="alerse_boost.css">
 <script type="module" src="alerse_boost.js"></script>
+<script type="module" src="settings_nav.js"></script>
 </head>
 <body>
 <div id="panel" hidden>

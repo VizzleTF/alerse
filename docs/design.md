@@ -1596,6 +1596,33 @@ Arc's Change Icon... and Change Space Icon... open its picker, built after Arc f
   than an `.icon` file, so it keeps the color logic the arch had (`kColorIcon` on
   macOS, `GetArcHeaderIconColor` elsewhere).
 
+### Settings window
+
+Arc's successors keep their settings in a window of their own with a sidebar of
+sections and a search field over every setting; Chromium's settings sit in a tab.
+Alerse does as they do (`look/settings-window.patch`, `alerse_settings_window.h`):
+
+- **Window.** Settings in the logo menu, the macOS menu bar and the command bar, and
+  Ctrl/Cmd+, (all `IDC_OPTIONS`) open `chrome://alerse-settings` in a popup window of
+  920 x 680, or bring forward the one the Space's profile has open. A popup has no tab
+  strip and stays out of the Space window stacks, which take normal windows only.
+- **General page** (`alerse_settings_page.inc`): search engine, light or dark, Peek
+  and the Little window, the Web Store, the default browser, updates (the version, a
+  newer release, the update check and Beta Updates, the latter not on macOS) and links
+  to Chromium's privacy pages. The first five are the welcome page's
+  (`AlerseWelcomeHandler`) and so apply to every Space.
+- **Sidebar and search** (`alerse_common/alerse_settings_nav.inc`): every Alerse
+  settings page (General, Link routing, Keyboard shortcuts, Sync, Boosts, Import)
+  serves the same `settings_nav.js`, which draws the sidebar and the search field.
+  Search looks through an index of the settings by name and keywords; a hit on the
+  same page scrolls to it and marks it, and the last hit always searches Chromium's
+  settings. Ctrl/Cmd+F focuses the field, Enter opens the first hit, Esc clears it.
+  Extensions, Passwords and All Chromium settings open in a tab. The Boost panel
+  (`?tab=`) shows no sidebar.
+
+Each page stays a page of its own rather than a frame of one, so their handlers'
+message names never meet and no WebUI runs in a subframe.
+
 ### Extensions and site controls
 
 - **Extensions** sit at the end of the address row, sized like its buttons. The sliders
