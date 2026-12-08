@@ -3321,8 +3321,12 @@ std::unique_ptr<views::View> AlerseSidebarView::SnapshotRowsOf(
     {
       ui::CanvasPainter painter(&bitmap, view_size, scale, SK_ColorTRANSPARENT,
                                 compositor->is_pixel_canvas());
-      view->Paint(
-          views::PaintInfo::CreateRootPaintInfo(painter.context(), view_size));
+      // the view still sits in the other window's tree, where views::View's
+      // paint-root DCHECKs fail for a root paint; without an invalidation
+      // rect they are skipped and the whole view paints
+      const ui::PaintContext context(
+          painter.context(), ui::PaintContext::CLONE_WITHOUT_INVALIDATION);
+      view->Paint(views::PaintInfo::CreateRootPaintInfo(context, view_size));
     }
     auto image =
         std::make_unique<views::ImageView>(ui::ImageModel::FromImageSkia(
