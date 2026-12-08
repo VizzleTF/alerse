@@ -556,6 +556,7 @@ class AlerseSidebarView : public views::View,
                  bool stacked);
   void EndRowDrag();
   void OnRowDragDone();
+  void SetRowHeld(bool held);
 
   gfx::SlideAnimation folder_animation_{this};
   // The folder's rows: `count` children of `rows_` from `first`, shown from
@@ -578,6 +579,10 @@ class AlerseSidebarView : public views::View,
   // The row being dragged; rows are not rebuilt meanwhile.
   std::optional<RowTarget> drag_source_;
   bool rebuild_after_drag_ = false;
+  // A row is held down: a rebuild would delete it before the release that
+  // opens its item.
+  bool row_held_ = false;
+  bool rebuild_after_release_ = false;
   // A rebuild is posted and has not run yet.
   bool rebuild_pending_ = false;
   // The next rebuild scrolls the rows to the active tab's: it has changed,

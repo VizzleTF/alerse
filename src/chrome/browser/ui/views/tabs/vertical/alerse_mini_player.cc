@@ -100,12 +100,15 @@ AlerseMiniPlayer::AlerseMiniPlayer(BrowserWindowInterface* browser)
   title_->SetHorizontalAlignment(gfx::ALIGN_LEFT);
   title_->SetElideBehavior(gfx::ELIDE_TAIL);
   title_->SetAutoColorReadabilityEnabled(false);
+  // the card paints its own background, under the sidebar's clear layer
+  title_->SetSubpixelRenderingEnabled(false);
   subtitle_ = labels->AddChildView(std::make_unique<views::Label>());
   subtitle_->SetFontList(PlayerFont(12, gfx::Font::Weight::NORMAL));
   subtitle_->SetEnabledColor(kSubtitleColor);
   subtitle_->SetHorizontalAlignment(gfx::ALIGN_LEFT);
   subtitle_->SetElideBehavior(gfx::ELIDE_TAIL);
   subtitle_->SetAutoColorReadabilityEnabled(false);
+  subtitle_->SetSubpixelRenderingEnabled(false);
 
   play_pause_ = AddChildView(views::CreateVectorImageButton(base::BindRepeating(
       &AlerseMiniPlayer::TogglePlayPause, base::Unretained(this))));

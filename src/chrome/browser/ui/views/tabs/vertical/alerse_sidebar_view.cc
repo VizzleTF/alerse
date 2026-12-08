@@ -1959,18 +1959,42 @@ class AlerseSidebarView::Row : public views::Button {
       static int64_t last_key = 0;
       static base::TimeTicks last_time;
       const base::TimeTicks now = base::TimeTicks::Now();
+      // Only an item already open in the active tab renames: a double click
+      // on any other opens it, as its first click does alone.
       const bool second =
-          event.GetClickCount() == 2 ||
-          (last_key == double_click_key_ &&
-           now - last_time <= views::GetDoubleClickInterval());
-      last_key = second ? 0 : double_click_key_;
+          active_ && last_key == double_click_key_ &&
+          now - last_time <= views::GetDoubleClickInterval();
+      last_key = active_ && !second ? double_click_key_ : 0;
       last_time = now;
       if (second) {
         double_click_callback_.Run();
         return true;
       }
     }
-    return views::Button::OnMousePressed(event);
+    const bool handled = views::Button::OnMousePressed(event);
+    if (handled) {
+      if (AlerseSidebarView* sidebar = GetSidebar()) {
+        sidebar->SetRowHeld(true);
+      }
+    }
+    return handled;
+  }
+
+  void OnMouseReleased(const ui::MouseEvent& event) override {
+    // The press callback may delete this row.
+    AlerseSidebarView* const sidebar = GetSidebar();
+    views::Button::OnMouseReleased(event);
+    if (sidebar) {
+      sidebar->SetRowHeld(false);
+    }
+  }
+
+  void OnMouseCaptureLost() override {
+    AlerseSidebarView* const sidebar = GetSidebar();
+    views::Button::OnMouseCaptureLost();
+    if (sidebar) {
+      sidebar->SetRowHeld(false);
+    }
   }
 
   void set_height(int height) { height_ = height; }
@@ -2297,6 +2321,16 @@ class AlerseSidebarView::Row : public views::Button {
 
  private:
   // Whether `event` is a left click or a tap on the icon or its "/".
+  // Null for a row of a folder's popup, which has a widget of its own.
+  AlerseSidebarView* GetSidebar() {
+    for (views::View* view = parent(); view; view = view->parent()) {
+      if (auto* sidebar = views::AsViewClass<AlerseSidebarView>(view)) {
+        return sidebar;
+      }
+    }
+    return nullptr;
+  }
+
   bool IsIconClick(const ui::Event& event) const {
     if (!icon_callback_ || !slash_ || !event.IsLocatedEvent() ||
         (event.IsMouseEvent() && !event.AsMouseEvent()->IsLeftMouseButton())) {
@@ -3270,6 +3304,10 @@ void AlerseSidebarView::ScheduleRebuild() {
     HideSplitDropZones();
     rebuild_after_drag_ = false;
   }
+  if (row_held_) {
+    rebuild_after_release_ = true;
+    return;
+  }
   weak_factory_.InvalidateWeakPtrs();
   rebuild_pending_ = true;
   base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
@@ -3321,8 +3359,12 @@ std::unique_ptr<views::View> AlerseSidebarView::SnapshotRowsOf(
     {
       ui::CanvasPainter painter(&bitmap, view_size, scale, SK_ColorTRANSPARENT,
                                 compositor->is_pixel_canvas());
-      view->Paint(
-          views::PaintInfo::CreateRootPaintInfo(painter.context(), view_size));
+      // the view still sits in the other window's tree, where views::View's
+      // paint-root DCHECKs fail for a root paint; without an invalidation
+      // rect they are skipped and the whole view paints
+      const ui::PaintContext context(
+          painter.context(), ui::PaintContext::CLONE_WITHOUT_INVALIDATION);
+      view->Paint(views::PaintInfo::CreateRootPaintInfo(context, view_size));
     }
     auto image =
         std::make_unique<views::ImageView>(ui::ImageModel::FromImageSkia(
@@ -6456,7 +6498,17 @@ void AlerseSidebarView::OnRowDragDone() {
   EndRowDrag();
   HideSplitDropZones();
   ShowDropIndicator(std::nullopt);
-  if (std::exchange(rebuild_after_drag_, false)) {
+  // A drag takes the mouse without the row's release.
+  row_held_ = false;
+  if (std::exchange(rebuild_after_drag_, false) ||
+      std::exchange(rebuild_after_release_, false)) {
+    ScheduleRebuild();
+  }
+}
+
+void AlerseSidebarView::SetRowHeld(bool held) {
+  row_held_ = held;
+  if (!held && std::exchange(rebuild_after_release_, false)) {
     ScheduleRebuild();
   }
 }
