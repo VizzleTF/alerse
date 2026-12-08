@@ -317,7 +317,7 @@ class PeekPanel : public views::View,
       const content::OpenURLParams& params,
       base::OnceCallback<void(content::NavigationHandle&)>
           navigation_handle_callback) override {
-    if (params.disposition == WindowOpenDisposition::CURRENT_TAB) {
+    if (params.disposition == WindowOpenDisposition::kCurrentTab) {
       source->GetController().LoadURLWithParams(
           content::NavigationController::LoadURLParams(params));
       return source;
@@ -329,8 +329,8 @@ class PeekPanel : public views::View,
     }
     NavigateParams nav(browser, params.url, params.transition);
     nav.referrer = params.referrer;
-    nav.disposition = params.disposition == WindowOpenDisposition::NEW_WINDOW
-                          ? WindowOpenDisposition::NEW_FOREGROUND_TAB
+    nav.disposition = params.disposition == WindowOpenDisposition::kNewWindow
+                          ? WindowOpenDisposition::kNewForegroundTab
                           : params.disposition;
     Navigate(&nav);
     return nav.navigated_or_inserted_contents;
@@ -405,7 +405,7 @@ class PeekPanel : public views::View,
   void OpenTab(const GURL& url) {
     if (BrowserWindowInterface* browser = NormalWindowOf(profile_)) {
       NavigateParams nav(browser, url, ui::PAGE_TRANSITION_TYPED);
-      nav.disposition = WindowOpenDisposition::NEW_FOREGROUND_TAB;
+      nav.disposition = WindowOpenDisposition::kNewForegroundTab;
       nav.window_action = NavigateParams::WindowAction::kShowWindow;
       Navigate(&nav);
     } else if (BrowserWindowInterface* any =

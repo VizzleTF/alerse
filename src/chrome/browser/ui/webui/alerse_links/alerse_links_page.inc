@@ -13,8 +13,10 @@ inline constexpr char kAlerseLinksHtml[] = R"HTML(<!doctype html>
 <meta charset="utf-8">
 <title>Link routing</title>
 <link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="settings_nav.css">
 <link rel="stylesheet" href="alerse_links.css">
 <script type="module" src="alerse_links.js"></script>
+<script type="module" src="settings_nav.js"></script>
 </head>
 <body>
 <main>

@@ -5,6 +5,7 @@
 source_set("alerse_links") {
   sources = [
     "../alerse_common/alerse_page_style.inc",
+    "../alerse_common/alerse_settings_nav.inc",
     "alerse_links_page.inc",
     "alerse_links_ui.cc",
     "alerse_links_ui.h",

@@ -839,7 +839,7 @@ index 2752558..53be376 100644
      return this.isTopChromeSearchbox_ &&
 -        (this.match?.isSearchType === true ||
 +        (this.match?.isSearchType === true || this.isAlerseAction_() ||
-          !this.match?.suggestTemplate.secondaryText.text);
+          !this.match?.suggestTemplate.secondaryText?.text);
    }
  
 +  // Alerse: a command bar action (Copy URL, Edit Theme...), whose second
@@ -853,7 +853,7 @@ index 2752558..53be376 100644
 +
 +  protected getAlerseShortcut_(): string {
 +    return this.isAlerseAction_() ?
-+        this.match.suggestTemplate.secondaryText.text :
++        this.match.suggestTemplate.secondaryText?.text ?? '' :
 +        '';
 +  }
 +

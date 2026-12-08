@@ -107,6 +107,8 @@ sidebar; on macOS the Alerse menu of the menu bar); you install it yourself.
 - **Downloads instead of the Library** at the left of the Space bar.
 - **Boosts**: your own look for a site (colors, dark, font, size, parts zapped away,
   your CSS), from the site controls or Boost This Site in the command bar.
+- **Settings in a window of their own**, with a sidebar of sections and a search field
+  over every setting, as Arc's successors have.
 - **Not built**: Easels and the tab archive.
 
 ## Move from Arc

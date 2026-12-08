@@ -23,6 +23,7 @@
 #include "chrome/browser/ui/tabs/alerse_menu_bar_hook.h"
 #include "chrome/browser/ui/tabs/alerse_peek.h"
 #include "chrome/browser/ui/tabs/alerse_space_command_hook.h"
+#include "chrome/browser/ui/tabs/alerse_space_registry.h"
 #include "chrome/browser/ui/tabs/alerse_web_store.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
@@ -56,6 +57,7 @@ enum Command {
   kPreviousSpace,
   kMore,
   kBetaUpdates,
+  kSpaceOwnDisplay,
   // The Spaces submenu's Spaces, as macOS' Spaces menu lists them.
   kSpaceFirst = 100,
   kSpaceLast = 199,
@@ -148,6 +150,10 @@ class AppMenu : public ui::SimpleMenuModel::Delegate {
         checked_space_ = id;
       }
     }
+    spaces_.AddSeparator(ui::NORMAL_SEPARATOR);
+    spaces_.AddCheckItem(
+        kSpaceOwnDisplay,
+        l10n_util::GetStringUTF16(IDS_ALERSE_MENU_SPACE_OWN_DISPLAY));
     root_.AddSubMenu(0, l10n_util::GetStringUTF16(IDS_ALERSE_MENU_SPACES),
                      &spaces_);
 
@@ -264,6 +270,9 @@ class AppMenu : public ui::SimpleMenuModel::Delegate {
     if (command_id == IDC_ALERSE_WEB_STORE) {
       return alerse::IsWebStoreOn();
     }
+    if (command_id == kSpaceOwnDisplay) {
+      return SpaceKeepsOwnDisplay();
+    }
     return command_id == checked_space_;
   }
 
@@ -283,6 +292,7 @@ class AppMenu : public ui::SimpleMenuModel::Delegate {
       case kNewSpace:
       case kMore:
       case kBetaUpdates:
+      case kSpaceOwnDisplay:
         return true;
       case kNextSpace:
       case kPreviousSpace: {
@@ -332,7 +342,7 @@ class AppMenu : public ui::SimpleMenuModel::Delegate {
     switch (command_id) {
       case kCheckForUpdates:
         browser->OpenGURL(GetLatestReleaseUrl(),
-                          WindowOpenDisposition::NEW_FOREGROUND_TAB);
+                          WindowOpenDisposition::kNewForegroundTab);
         return;
       case kNewSpace:
         AlerseSpaceSwitcher::CreateSpace(browser.get());
@@ -342,6 +352,12 @@ class AppMenu : public ui::SimpleMenuModel::Delegate {
         if (PrefService* local_state = g_browser_process->local_state()) {
           local_state->SetBoolean(
               kUpdateCheckBeta, !local_state->GetBoolean(kUpdateCheckBeta));
+        }
+        return;
+      case kSpaceOwnDisplay:
+        if (PrefService* local_state = g_browser_process->local_state()) {
+          local_state->SetBoolean(kSpaceOwnDisplayPref,
+                                  !local_state->GetBoolean(kSpaceOwnDisplayPref));
         }
         return;
       case kNextSpace:

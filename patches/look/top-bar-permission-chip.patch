@@ -1,6 +1,6 @@
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-@@ -1186,8 +1186,18 @@
+@@ -1186,8 +1186,16 @@
    const std::u16string text = omnibox_view_->GetText().empty()
                                    ? std::u16string(kPlaceholder)
                                    : omnibox_view_->GetText();
@@ -8,11 +8,9 @@
 -      std::max(0, width() - 2 * (kIconSize + kGap + kPillPadding));
 +  // A permission chip (a request, or "Camera not allowed") follows the site
 +  // controls, by the address as in Arc, not at the bar's start.
-+  views::View* const chip =
-+      permission_dashboard_view_
-+          ? static_cast<views::View*>(permission_dashboard_view_.get())
-+          : chip_view_.get();
-+  const bool show_chip = chip->GetVisible() && !ShouldShowKeywordBubble();
++  views::View* const chip = permission_dashboard_view_;
++  const bool show_chip =
++      chip && chip->GetVisible() && !ShouldShowKeywordBubble();
 +  const gfx::Size chip_size =
 +      show_chip ? chip->GetPreferredSize() : gfx::Size();
 +  const int chip_room = show_chip ? chip_size.width() + kGap : 0;

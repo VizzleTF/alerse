@@ -162,3 +162,5 @@ spaces/data-pages-lit-properties.patch
 spaces/reset-downloads-every-space.patch
 translate/on-device-page-translation.patch
 translate/language-packs.patch
+look/settings-window.patch
+agent/agent-socket.patch

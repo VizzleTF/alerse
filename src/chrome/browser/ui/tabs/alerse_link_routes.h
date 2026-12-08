@@ -20,9 +20,11 @@
 #include "base/strings/string_util.h"
 #include "base/files/file_path.h"
 #include "chrome/browser/browser_process.h"
+#include "chrome/browser/ui/tabs/alerse_agent_prefs.h"
 #include "chrome/browser/ui/tabs/alerse_boost.h"
 #include "chrome/browser/ui/tabs/alerse_shared_favorites.h"
 #include "chrome/browser/ui/tabs/alerse_shortcuts.h"
+#include "chrome/browser/ui/tabs/alerse_space_registry.h"
 #include "chrome/browser/ui/webui/alerse_import/alerse_import_data.h"
 #include "base/values.h"
 #include "components/pref_registry/pref_registry_syncable.h"
@@ -57,7 +59,7 @@ inline std::string LinkRouteSpaceOf(const base::FilePath& path) {
 inline constexpr char kPeekPref[] = "alerse.peek";
 inline constexpr char kLittleWindowPref[] = "alerse.little_window";
 
-// The pages' names of the two switches: "peek" and "littleWindow".
+// The pages' names of the switches: "peek", "littleWindow" and "agent".
 inline const char* LinkOptionPref(std::string_view name) {
   if (name == "peek") {
     return kPeekPref;
@@ -65,16 +67,20 @@ inline const char* LinkOptionPref(std::string_view name) {
   if (name == "littleWindow") {
     return kLittleWindowPref;
   }
+  if (name == "agent") {
+    return kAgentEnabledPref;
+  }
   return nullptr;
 }
 
-// {peek, littleWindow}, for the pages.
+// {peek, littleWindow, agent}, for the pages.
 inline base::DictValue LinkOptions() {
   PrefService* local_state = g_browser_process->local_state();
   return base::DictValue()
       .Set("peek", local_state && local_state->GetBoolean(kPeekPref))
       .Set("littleWindow",
-           local_state && local_state->GetBoolean(kLittleWindowPref));
+           local_state && local_state->GetBoolean(kLittleWindowPref))
+      .Set("agent", local_state && local_state->GetBoolean(kAgentEnabledPref));
 }
 
 // Sets a switch the pages name; false for a name that is none.
@@ -92,8 +98,10 @@ inline void RegisterLinkRoutesLocalState(PrefRegistrySimple* registry) {
   registry->RegisterListPref(kLinkRoutesPref);
   registry->RegisterBooleanPref(kPeekPref, true);
   registry->RegisterBooleanPref(kLittleWindowPref, true);
+  registry->RegisterBooleanPref(kSpaceOwnDisplayPref, false);
   RegisterShortcutsLocalState(registry);
   RegisterSharedFavoritesLocalState(registry);
+  RegisterAgentLocalState(registry);
 }
 
 inline void RegisterLinkRoutesPrefs(user_prefs::PrefRegistrySyncable* registry) {

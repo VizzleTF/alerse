@@ -138,6 +138,15 @@ feature does on it. In short:
   Closing the shown window closes its hidden members; one whose page asks to stay
   (Leave site?) shows, and only the shown window asks about running downloads
   (`spaces/stack-close-downloads.patch`).
+- The next window of a stack comes to the display the shown one is on: a window
+  maximized or in full screen stays on its display, so a member on another display
+  leaves that state, takes the shown window's restored place there and then its
+  state. A window never shown yet takes its first show's own maximized place, so it
+  is moved once more right after it shows. Spaces, Keep Spaces on Their Own Displays
+  in the logo menu (Local State `alerse.space_own_display`, off) keeps each member
+  on the display it was last on instead; a member in neither state then takes the
+  shown window's place moved to its own display. macOS leaves a member in full
+  screen where it is: it is a desktop of its own.
 - The list of Spaces is Chromium's profile registry in `Local State`. Home is the
   first profile, `Default` (`alerse_space_registry.h`).
 - A Space's pinned items are the folder of its profile's Other Bookmarks marked with
@@ -355,7 +364,7 @@ one link a line, skipping blank pages and empty Spaces (`look/copy-selected-urls
   opens on the left, over the popup before it. Resting on another row of a popup closes the popups beyond it; the
   search stays in the folder's own popup and finds links at any depth (owner's
   choice 2026-11-20, replacing subfolders opened in place). The popup is a non-modal
-  bubble, not a menu, so the mouse stays with the sidebar: it opens after 400 ms, fades in over 90 ms,
+  bubble, not a menu, so the mouse stays with the sidebar: it opens after 400 ms, fades in over 120 ms,
   follows the pointer to another folder and fades out when the pointer has been away
   for 300 ms. It opens inactive; on Windows it may activate on a click, which Windows
   would otherwise drop. On macOS an inactive popup gets no mouse moves, so its rows take
@@ -379,7 +388,7 @@ one link a line, skipping blank pages and empty Spaces (`look/copy-selected-urls
 
 ### Folders opening and closing
 
-- Folders open and close in 140 to 260 ms by their height (see Motion), animated on
+- Folders open and close in 170 to 300 ms by their height (see Motion), animated on
   layers (rows clipped like a curtain, rows below shifted by transforms): resizing the rows relaid out the whole browser view
   every frame and stuttered. A folder's open state is meta info, which
   `BaseBookmarkModelObserver` does not forward, so the sidebar redraws on it itself.
@@ -991,7 +1000,7 @@ Windows' numbers for those:
 - Hidden sidebar (View > Hide Sidebar, Cmd+S; the menu then says Show Sidebar; every
   platform, see below for Windows and Linux): as in Arc for macOS the page takes the whole window but its 10 pt margin, with no toolbar
   and no window controls, and the sidebar floats back over the page while the pointer
-  is at the window's left edge (Chromium's expand on hover, 200 ms in and 160 ms out): a #0D0D0D panel
+  is at the window's left edge (Chromium's expand on hover, 200 ms in and 140 ms out): a #0D0D0D panel
   5 pt in from the window's edges with 11 pt corners and a 1 pt #565656 rim, casting
   a faint shadow (a quarter of Chromium's, a couple of levels off the page beside it
   as Arc's), holding
@@ -1169,29 +1178,36 @@ hard-coded English (`alerse_sync_handler.cc`).
 ## Motion
 
 One header, `alerse_motion.h`, holds every duration, curve and reduced-motion rule of
-the sidebar and its popups. Animations run on compositor layers (transform and
+the sidebar and its popups. Its durations are the ones every app of the author shares
+(VizzleTF/vi-design, `motion.css`): 120, 200 and 260 ms. Animations run on compositor layers (transform and
 opacity), never through layout, a rebuild or a timer used as a frame clock.
 
 | Token | Duration | Curve (`gfx::Tween`) | Used for |
 |---|---|---|---|
 | instant | 0 ms | none | Hover and selection highlights, pressed states, closing anything that holds the keyboard, the drop indicator's place during a drag |
-| `kQuick` | 90 ms in, 63 ms out | in `LINEAR_OUT_SLOW_IN`, out `FAST_OUT_LINEAR_IN` | Things that appear in place, by opacity alone: the address field's hover buttons, popovers and pickers, Arc tooltips, site controls, the folder popup, the command bar with its rows (one fade), the copy check mark, the drop indicator, the rows' scroll bar (in; out over 140 ms) |
-| `kStandard` | 160 ms, or by distance | `LINEAR_OUT_SLOW_IN` | Movement inside the sidebar: the folder curtain, the mini player rising in, a swipe settling |
-| `kEmphasized` | 240 ms in, 200 ms out (floating sidebar 200 / 160) | `LINEAR_OUT_SLOW_IN` for the rows, `ACCEL_20_DECEL_100` for the sidebar | A Space's rows entering, sidebar show and hide, the floating sidebar |
+| `kQuick` | 120 ms in, 84 ms out | in `LINEAR_OUT_SLOW_IN`, out `FAST_OUT_LINEAR_IN` | Things that appear in place, by opacity alone: the address field's hover buttons, popovers and pickers, Arc tooltips, site controls, the folder popup, the command bar with its rows (one fade), the copy check mark, the drop indicator, the rows' scroll bar (in; out over 140 ms) |
+| `kStandard` | 200 ms, or by distance | `LINEAR_OUT_SLOW_IN` | Movement inside the sidebar: the folder curtain, the mini player rising in, a swipe settling |
+| `kEmphasized` | 260 ms in, 180 ms out (floating sidebar 200 / 140) | `LINEAR_OUT_SLOW_IN` for the rows, `ACCEL_20_DECEL_100` for the sidebar | A Space's rows entering, sidebar show and hide, the floating sidebar |
 
 Rules:
 
 - **Curves decelerate from the first frame.** The folder curtain first used
   `FAST_OUT_SLOW_IN`; a screen recording showed about 100 ms after the click with a pixel
   or two of movement, which reads as lag.
-- **Distance.** The folder curtain takes `clamp(110 ms + 0.18 ms x px, 140, 260)`; a swipe
+- **Distance.** The folder curtain takes `clamp(140 ms + 0.18 ms x px, 170, 300)`; a swipe
   that is let go takes `clamp(260 ms x the way left, 70, 220)`.
 - **Interruption.** Every layer animation uses `IMMEDIATELY_ANIMATE_TO_NEW_TARGET`: a new
   target starts from where the layer is drawn. Nothing queues or restarts from zero.
 - **Leaving is shorter than arriving** (0.7x) and never delays the action: a popover that
   holds the keyboard hides at once, and its pick runs at once.
 - **Reduced motion** (`gfx::Animation::PrefersReducedMotion()`): movement takes 0 ms, fades
-  stay and are capped at 90 ms. `Move()` and `Fade()` decide it, nowhere else.
+  stay and are capped at 120 ms. `Move()` and `Fade()` decide it, nowhere else.
+- **Alerse's pages** (`alerse_common/alerse_page_style.inc`) take their look and motion
+  from vi-design (VizzleTF/vi-design), shared with the author's other apps: hover, color
+  and press answer in `--m-fast` (120 ms), a switch, a picked choice or segment and a part
+  that appears take `--m-base` (200 ms; the switch's knob `--m-enter` on a spring), and a
+  page's cards rise in over `--m-enter` (260 ms), 20 ms apart. A pressed button shrinks
+  to 97 %. `prefers-reduced-motion` keeps only the fades.
 - A rebuild of the rows waits for a running folder curtain instead of cutting it short.
 - Layers made for an animation go when it ends (the curtain's rows, the mini player's).
 
@@ -1201,7 +1217,7 @@ What animates:
   window is put where the slide starts before it shows: its rows a sidebar's width to
   the side the Space lies on in the Space bar, and a picture of the rows of the Space
   left in their place (`PrepareSpaceEnter`). When that first frame is on screen both
-  slide as one strip for 240 ms (`PlaySpaceEnter`), as Arc's do (measured in Arc: 240 ms,
+  slide as one strip for 260 ms (`PlaySpaceEnter`), close to Arc's (measured in Arc: 240 ms,
   decelerating). The header, the field and the favorites stand still. A swipe has brought
   the rows in already, so its commit plays no second entrance.
 - **The swap of the two windows** (`alerse_window_stack.h`). The window left hides only
@@ -1246,8 +1262,7 @@ What animates:
   screen's edge it cannot be anywhere else, and the panel used to open, close 170 ms
   later and stay closed (seen in a recording).
 - **Caption buttons' dim** (Windows): the quick fade (`look/caption-buttons-dim.patch`).
-- **Alerse's pages** (sync, import, links): controls change state over 90 ms and a part
-  that appears fades in over 160 ms (`alerse_page_style.inc`).
+- **Alerse's pages**: see the last rule above (`alerse_page_style.inc`).
 
 Not animated, on purpose: row hover, closing popovers, and the Space's tint. Each
 Space's window has its own tint, so a switch cuts from one color to the next with the
@@ -1596,6 +1611,33 @@ Arc's Change Icon... and Change Space Icon... open its picker, built after Arc f
   than an `.icon` file, so it keeps the color logic the arch had (`kColorIcon` on
   macOS, `GetArcHeaderIconColor` elsewhere).
 
+### Settings window
+
+Arc's successors keep their settings in a window of their own with a sidebar of
+sections and a search field over every setting; Chromium's settings sit in a tab.
+Alerse does as they do (`look/settings-window.patch`, `alerse_settings_window.h`):
+
+- **Window.** Settings in the logo menu, the macOS menu bar and the command bar, and
+  Ctrl/Cmd+, (all `IDC_OPTIONS`) open `chrome://alerse-settings` in a popup window of
+  920 x 680, or bring forward the one the Space's profile has open. A popup has no tab
+  strip and stays out of the Space window stacks, which take normal windows only.
+- **General page** (`alerse_settings_page.inc`): search engine, light or dark, Peek
+  and the Little window, the Web Store, the default browser, updates (the version, a
+  newer release, the update check and Beta Updates, the latter not on macOS) and links
+  to Chromium's privacy pages. The first five are the welcome page's
+  (`AlerseWelcomeHandler`) and so apply to every Space.
+- **Sidebar and search** (`alerse_common/alerse_settings_nav.inc`): every Alerse
+  settings page (General, Link routing, Keyboard shortcuts, Sync, Boosts, Import)
+  serves the same `settings_nav.js`, which draws the sidebar and the search field.
+  Search looks through an index of the settings by name and keywords; a hit on the
+  same page scrolls to it and marks it, and the last hit always searches Chromium's
+  settings. Ctrl/Cmd+F focuses the field, Enter opens the first hit, Esc clears it.
+  Extensions, Passwords and All Chromium settings open in a tab. The Boost panel
+  (`?tab=`) shows no sidebar.
+
+Each page stays a page of its own rather than a frame of one, so their handlers'
+message names never meet and no WebUI runs in a subframe.
+
 ### Extensions and site controls
 
 - **Extensions** sit at the end of the address row, sized like its buttons. The sliders
@@ -1830,7 +1872,7 @@ in Arc.
 
 - **Peek** opens a link in a panel over the window's page: the page area dimmed, the
   panel inset 20 px top and bottom and a fourteenth of the width (at least 24 px) at
-  the sides, 12 px corners, rising 8 px and fading in over 160 ms (none with reduced
+  the sides, 12 px corners, rising 8 px and fading in over 200 ms (none with reduced
   motion). Its header has the address (editable: Enter loads what is typed, a site or
   a search), Open as Tab and Close. Shift+click a link opens it in Peek (Chromium's
   new window; `OpenLinkInPeek` in Navigate()). In a pinned tab (a pinned item's or a
@@ -2384,6 +2426,26 @@ synced: a route names its Space by the profile's directory (`Profile 1`; empty f
 Home), which differs between devices. The profile pref `arcomium.link_routes` of 0.1
 is not read.
 
+## Agents
+
+Alerse runs an MCP server so that Claude and other agents can open tabs and read
+pages in it ([ADR-0004](adr/0004-agent-mcp.md)). An MCP client starts
+`alerse-mcp` (`tools/alerse-mcp`), which connects to the socket `AgentSocket` in
+the user data directory and starts Alerse in the background when it is not running.
+Windows has no socket yet.
+
+The first time a client calls a tool, a dialog asks whether to allow it. An allowed
+client sees Spaces, tabs, history and pinned items in every Space, and reads and
+opens pages in the Space named Claude, which Alerse creates when an agent first
+opens a page. Opening a page in another Space, or reading one, asks again; a yes
+holds for that client and Space. Pages open in the background, in the Space their
+site is routed to, else in Claude. An agent navigates and closes only the tabs it
+opened.
+
+Allowed clients and their levels are the `Local State` pref `alerse.agent.clients`,
+with no settings page yet. The server is off by default: Agents on the General
+settings page (`alerse.agent.enabled`) turns it on from the next start.
+
 ## Protected video
 
 Streaming services that play only DRM video in a browser (`alerse_protected_video.cc`:
@@ -2568,6 +2630,8 @@ these changes:
 - No crash dumps or debug symbols in releases, so crashes are known only by symptoms.
 - Few automated tests, and CI runs none of the browser's: the import and update-check
   unit tests run only locally.
+- Agents, the later phases of ADR-0004: a settings page for clients and an audit
+  log, clicking and typing in pages, Windows, `alerse-mcp` in the builds.
 - Sync, the later steps of ADR-0002: email accounts with verified addresses and a
   recovery code, pairing a device with a short code, changing the password or the
   keys, OPAQUE (RFC 9807) for email sign-in. iOS on accounts.

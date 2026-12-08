@@ -41,8 +41,8 @@ inline bool RouteLinkToSpace(const NavigateParams& params) {
       !ui::PageTransitionCoreTypeIs(params.transition,
                                     ui::PAGE_TRANSITION_AUTO_TOPLEVEL) ||
       (params.tabstrip_add_types & AddTabTypes::ADD_PINNED) ||
-      (params.disposition != WindowOpenDisposition::NEW_FOREGROUND_TAB &&
-       params.disposition != WindowOpenDisposition::NEW_BACKGROUND_TAB) ||
+      (params.disposition != WindowOpenDisposition::kNewForegroundTab &&
+       params.disposition != WindowOpenDisposition::kNewBackgroundTab) ||
       params.browser->GetProfile()->IsOffTheRecord()) {
     return false;
   }

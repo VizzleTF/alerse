@@ -109,9 +109,9 @@ inline bool OpenLinkInPeek(const NavigateParams& params) {
     return false;
   }
   const bool shift_click =
-      params.disposition == WindowOpenDisposition::NEW_WINDOW;
+      params.disposition == WindowOpenDisposition::kNewWindow;
   const bool pinned_link =
-      params.disposition == WindowOpenDisposition::NEW_FOREGROUND_TAB &&
+      params.disposition == WindowOpenDisposition::kNewForegroundTab &&
       IsPinnedTab(params.browser, params.source_contents);
   if (!shift_click && !pinned_link) {
     return false;
@@ -132,8 +132,8 @@ inline bool OpenExternalLinkInLittleWindow(const NavigateParams& params) {
       !(params.tabstrip_add_types & AddTabTypes::ADD_FORCE_INDEX) ||
       !ui::PageTransitionCoreTypeIs(params.transition,
                                     ui::PAGE_TRANSITION_AUTO_TOPLEVEL) ||
-      (params.disposition != WindowOpenDisposition::NEW_FOREGROUND_TAB &&
-       params.disposition != WindowOpenDisposition::NEW_BACKGROUND_TAB) ||
+      (params.disposition != WindowOpenDisposition::kNewForegroundTab &&
+       params.disposition != WindowOpenDisposition::kNewBackgroundTab) ||
       params.browser->GetType() != BrowserWindowInterface::TYPE_NORMAL ||
       params.browser->GetTabStripModel()->empty() ||
       !params.url.SchemeIsHTTPOrHTTPS() ||
