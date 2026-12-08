@@ -15,6 +15,7 @@
 #include "base/time/time.h"
 #include "base/timer/timer.h"
 #include "base/version.h"
+#include "build/build_config.h"
 #include "chrome/browser/chrome_browser_main_extra_parts.h"
 #include "url/gurl.h"
 
@@ -27,6 +28,10 @@ class SimpleURLLoader;
 
 namespace alerse {
 
+#if BUILDFLAG(IS_WIN)
+class AutoUpdate;
+#endif
+
 // Local State prefs of the update check.
 // Whether Alerse looks for a newer release once a day. On by default.
 inline constexpr char kUpdateCheckEnabled[] = "arcomium.update_check.enabled";
@@ -38,6 +43,15 @@ inline constexpr char kUpdateCheckLatest[] = "arcomium.update_check.latest";
 // The beta channel: pre-releases count as updates too. Off by default; macOS
 // always counts them while all its releases are pre-releases.
 inline constexpr char kUpdateCheckBeta[] = "alerse.update_check.beta";
+// Windows: whether a newer release is installed in the background, from the
+// installer its signed manifest names. On by default; off, Alerse only tells.
+inline constexpr char kAutoInstall[] = "alerse.update.auto_install";
+// This installation's place in staged rollouts, 0 to 99, drawn once; -1 until
+// then. Never sent anywhere.
+inline constexpr char kUpdateBucket[] = "alerse.update.bucket";
+// The release the background update installed, as MAJOR.MINOR.PATCH: it runs
+// after a relaunch.
+inline constexpr char kUpdateInstalled[] = "alerse.update.installed";
 
 void RegisterUpdateCheckPrefs(PrefRegistrySimple* registry);
 
@@ -55,6 +69,10 @@ bool OnBetaChannel(const PrefService* local_state);
 
 // The page of this platform's release `version` (MAJOR.MINOR.PATCH).
 GURL GetReleaseUrl(std::string_view version);
+
+// Where this platform's release assets are, up to the tag:
+// https://github.com/OWNER/REPO/releases/download/
+std::string GetReleaseDownloadBase();
 
 // The version of a release tag, "vMAJOR.MINOR.PATCH" (the "v" may be left
 // out), or nullopt for any other tag.
@@ -78,12 +96,18 @@ bool IsAnswer(int http_status);
 // none, this build does not know its own version or checks are off.
 std::string GetAvailableUpdate(const PrefService* local_state);
 
+// Whether the newer release is already installed and only waits for a
+// relaunch: its menu item relaunches instead of opening its page.
+bool IsUpdateInstalled(const PrefService* local_state);
+
 // Asks GitHub for this platform's latest release a few minutes after startup
 // and then once a day, and keeps its version in kUpdateCheckLatest. It only
 // tells: menus show the newer release, which the user downloads. The request
 // is a plain GET without cookies or anything identifying the user beyond what
 // every request carries; failures are retried quietly later. Headless mode and
-// --disable-background-networking turn it off.
+// --disable-background-networking turn it off. On Windows an installed build
+// also installs the newer release in the background (AutoUpdate), when its
+// manifest is signed with one of kUpdateKeys.
 class UpdateChecker : public ChromeBrowserMainExtraParts {
  public:
   UpdateChecker();
@@ -101,11 +125,18 @@ class UpdateChecker : public ChromeBrowserMainExtraParts {
   void OnSettingChanged();
   void Check();
   void OnResponse(std::optional<std::string> body);
+#if BUILDFLAG(IS_WIN)
+  void MaybeInstall();
+  void OnInstalled(std::string version, bool installed);
+#endif
 
   raw_ptr<PrefService> local_state_ = nullptr;
   base::OneShotTimer timer_;
   PrefChangeRegistrar settings_;
   std::unique_ptr<network::SimpleURLLoader> loader_;
+#if BUILDFLAG(IS_WIN)
+  std::unique_ptr<AutoUpdate> auto_update_;
+#endif
 };
 
 }  // namespace alerse

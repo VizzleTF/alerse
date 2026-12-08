@@ -109,8 +109,11 @@ class AppMenu : public ui::SimpleMenuModel::Delegate {
     } else {
       root_.AddHighlightedItemWithIcon(
           IDC_ALERSE_UPDATE,
-          l10n_util::GetStringFUTF16(IDS_ALERSE_MENU_UPDATE_TO,
-                                     base::UTF8ToUTF16(update)),
+          l10n_util::GetStringFUTF16(
+              IsUpdateInstalled(g_browser_process->local_state())
+                  ? IDS_ALERSE_MENU_RELAUNCH_TO_UPDATE
+                  : IDS_ALERSE_MENU_UPDATE_TO,
+              base::UTF8ToUTF16(update)),
           ui::ImageModel());
     }
     root_.AddItem(IDC_ALERSE_IMPORT,
