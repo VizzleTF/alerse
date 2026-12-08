@@ -4,8 +4,6 @@
 
 #include "chrome/browser/alerse_agent/alerse_agent_server.h"
 
-#include <unistd.h>
-
 #include <utility>
 #include <vector>
 
@@ -15,12 +13,26 @@
 #include "base/logging.h"
 #include "base/memory/raw_ptr.h"
 #include "base/task/sequenced_task_runner.h"
+#include "build/build_config.h"
 #include "chrome/browser/alerse_agent/alerse_mcp.h"
 #include "net/base/io_buffer.h"
 #include "net/base/net_errors.h"
 #include "net/socket/stream_socket.h"
-#include "net/socket/unix_domain_server_socket_posix.h"
 #include "net/traffic_annotation/network_traffic_annotation.h"
+
+#if BUILDFLAG(IS_WIN)
+#include "base/files/important_file_writer.h"
+#include "base/rand_util.h"
+#include "base/strings/string_number_conversions.h"
+#include "net/base/ip_address.h"
+#include "net/base/ip_endpoint.h"
+#include "net/log/net_log_source.h"
+#include "net/socket/tcp_server_socket.h"
+#else
+#include <unistd.h>
+
+#include "net/socket/unix_domain_server_socket_posix.h"
+#endif
 
 namespace alerse::agent {
 
@@ -47,10 +59,12 @@ constexpr net::NetworkTrafficAnnotationTag kTrafficAnnotation =
         policy_exception_justification: "A local socket of Alerse's own."
       })");
 
+#if !BUILDFLAG(IS_WIN)
 // Only the user the browser runs as may connect.
 bool SameUser(const net::UnixDomainServerSocket::Credentials& credentials) {
   return credentials.user_id == geteuid();
 }
+#endif
 
 }  // namespace
 
@@ -59,8 +73,12 @@ class AgentServer::Connection {
  public:
   Connection(AgentServer* server,
              int id,
-             std::unique_ptr<net::StreamSocket> socket)
-      : server_(server), id_(id), socket_(std::move(socket)) {}
+             std::unique_ptr<net::StreamSocket> socket,
+             std::string token)
+      : server_(server),
+        id_(id),
+        socket_(std::move(socket)),
+        token_(std::move(token)) {}
 
   void Start() { Read(); }
 
@@ -115,6 +133,15 @@ class AgentServer::Connection {
       return;
     }
     for (std::string& line : lines) {
+      if (!token_.empty()) {
+        if (line != token_) {
+          LOG(WARNING) << "Alerse agent: a connection without the token";
+          Finish();
+          return;
+        }
+        token_.clear();
+        continue;
+      }
       server_->reply_runner_->PostTask(
           FROM_HERE,
           base::BindOnce(server_->on_message_, id_, std::move(line)));
@@ -165,6 +192,8 @@ class AgentServer::Connection {
   raw_ptr<AgentServer> server_;
   const int id_;
   std::unique_ptr<net::StreamSocket> socket_;
+  // Expected as the first line, then cleared.
+  std::string token_;
   LineFramer framer_;
   scoped_refptr<net::IOBufferWithSize> read_buffer_;
   base::circular_deque<std::string> queue_;
@@ -191,17 +220,45 @@ AgentServer::~AgentServer() {
   }
 }
 
+#if BUILDFLAG(IS_WIN)
+int AgentServer::Start(const base::FilePath& path) {
+  auto socket =
+      std::make_unique<net::TCPServerSocket>(nullptr, net::NetLogSource());
+  int result =
+      socket->Listen(net::IPEndPoint(net::IPAddress::IPv4Localhost(), 0),
+                     /*backlog=*/4, /*ipv6_only=*/std::nullopt);
+  net::IPEndPoint address;
+  if (result == net::OK) {
+    result = socket->GetLocalAddress(&address);
+  }
+  if (result != net::OK) {
+    return result;
+  }
+  token_ = base::HexEncode(base::RandBytesAsVector(32));
+  // Only the user owns the user data directory: another user on this
+  // computer reaches the port but cannot read the token. Written whole, so
+  // alerse-mcp never reads half of it.
+  if (!base::ImportantFileWriter::WriteFileAtomically(
+          path, base::NumberToString(address.port()) + " " + token_ + "\n")) {
+    return net::ERR_ACCESS_DENIED;
+  }
+  path_ = path;
+  socket_ = std::move(socket);
+  Accept();
+  return net::OK;
+}
+#else
 int AgentServer::Start(const base::FilePath& path) {
   // A socket file left by a browser that crashed. Only one browser runs on
   // a user data directory (the process singleton), so it is not in use.
   base::DeleteFile(path);
-  socket_ = std::make_unique<net::UnixDomainServerSocket>(
+  auto socket = std::make_unique<net::UnixDomainServerSocket>(
       base::BindRepeating(&SameUser), /*use_abstract_namespace=*/false);
-  const int result = socket_->BindAndListen(path.value(), /*backlog=*/4);
+  const int result = socket->BindAndListen(path.value(), /*backlog=*/4);
   if (result != net::OK) {
-    socket_.reset();
     return result;
   }
+  socket_ = std::move(socket);
   path_ = path;
   // The user data directory is the owner's already; the socket too.
   if (!base::SetPosixFilePermissions(path, 0600)) {
@@ -213,6 +270,7 @@ int AgentServer::Start(const base::FilePath& path) {
   Accept();
   return net::OK;
 }
+#endif  // BUILDFLAG(IS_WIN)
 
 void AgentServer::Send(int connection, std::string message) {
   auto it = connections_.find(connection);
@@ -252,7 +310,7 @@ void AgentServer::OnAccepted(int result) {
   } else {
     const int id = next_id_++;
     auto connection =
-        std::make_unique<Connection>(this, id, std::move(accepted_));
+        std::make_unique<Connection>(this, id, std::move(accepted_), token_);
     Connection* started = connection.get();
     connections_[id] = std::move(connection);
     started->Start();

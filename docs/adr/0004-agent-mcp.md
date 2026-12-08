@@ -1,7 +1,7 @@
 # ADR-0004: A built-in MCP server for agents
 
 Status: proposed, 2026-12-07. Phase 1 is in the tree on macOS and Linux; it was
-not compiled or run yet. Windows has no socket, so the service does nothing there.
+not compiled or run yet. On Windows it listens on a loopback port (below).
 
 ## Context
 
@@ -31,6 +31,17 @@ as the MCP stdio transport does, and is one MCP session. `tools/alerse-mcp`, a
 small Go binary, joins an MCP client's stdio to the socket and launches Alerse in
 the background when the socket is missing. The socket I/O runs on its own IO
 thread; tools run on the UI thread.
+
+Windows. Chromium's `net` has no Unix domain sockets or named pipe server on
+Windows, and an overlapped named pipe server would be new I/O code that cannot
+be tested outside a Windows build. The server listens on `127.0.0.1` on a port
+the system picks (`net::TCPServerSocket`) and writes the port and a 32-byte
+random token to `AgentEndpoint` in the user data directory, which only the user
+can read; a connection's first line must be the token, or it is closed. The
+trust boundary stays the user account, as with the socket. `alerse-mcp.exe`
+ships in the version directory, which every update renames, so the browser
+copies it to the user data directory at start, renaming a copy that a client
+is running.
 
 Protocol. `initialize` negotiates 2025-11-25, 2025-06-18 or 2025-03-26; `ping`,
 `tools/list` and `tools/call` follow. Batches are refused. `server/discover` of
@@ -72,7 +83,7 @@ it on from the next start.
 Left for later phases: a settings page with the clients and their levels and an
 audit log (`chrome://alerse-agent`); a per-tab "Share with Claude"; clicking and
 typing in pages through an in-process DevTools session (`act` level); Windows
-named pipes; bundling `alerse-mcp` in the platform builds; a relay in
+bundling `alerse-mcp` on Linux; a relay in
 alerse-sync for cloud sessions without Desktop.
 
 ## Alternatives considered

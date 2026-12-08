@@ -56,7 +56,7 @@ source_set("impl") {
     "//ui/base",
     "//url",
   ]
-  if (is_posix) {
+  if (is_posix || is_win) {
     sources += [
       "alerse_agent_server.cc",
       "alerse_agent_server.h",

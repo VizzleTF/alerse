@@ -17,7 +17,7 @@
 #include "chrome/browser/alerse_agent/alerse_mcp.h"
 #include "chrome/browser/chrome_browser_main_extra_parts.h"
 
-#if BUILDFLAG(IS_POSIX)
+#if BUILDFLAG(IS_POSIX) || BUILDFLAG(IS_WIN)
 #include "base/files/file_path.h"
 #include "base/logging.h"
 #include "base/path_service.h"
@@ -34,11 +34,38 @@
 #include "net/base/net_errors.h"
 #endif
 
+#if BUILDFLAG(IS_WIN)
+#include "base/base_paths.h"
+#include "base/files/file_util.h"
+#include "base/task/task_traits.h"
+#endif
+
 namespace alerse::agent {
 
 namespace {
 
-#if BUILDFLAG(IS_POSIX)
+#if BUILDFLAG(IS_WIN)
+constexpr char kShimName[] = "alerse-mcp.exe";
+
+// Puts the shim at `to` unless it is there already. A copy that an MCP client
+// is running cannot be overwritten, but it can be renamed.
+void CopyShim(const base::FilePath& from, const base::FilePath& to) {
+  if (!base::PathExists(from) || base::ContentsEqual(from, to)) {
+    return;
+  }
+  const base::FilePath old = to.AddExtensionASCII("old");
+  base::DeleteFile(old);
+  if (base::PathExists(to) && !base::Move(to, old)) {
+    LOG(WARNING) << "Alerse agent: cannot replace " << to;
+    return;
+  }
+  if (!base::CopyFile(from, to)) {
+    LOG(WARNING) << "Alerse agent: cannot copy alerse-mcp to " << to;
+  }
+}
+#endif
+
+#if BUILDFLAG(IS_POSIX) || BUILDFLAG(IS_WIN)
 
 // The sessions of the socket's connections, on the UI thread.
 class AgentService : public ChromeBrowserMainExtraParts {
@@ -71,7 +98,20 @@ class AgentService : public ChromeBrowserMainExtraParts {
         base::BindRepeating(&AgentService::OnEnd, weak_factory_.GetWeakPtr()),
         base::BindRepeating(&AgentService::OnClosed,
                             weak_factory_.GetWeakPtr()));
+#if BUILDFLAG(IS_WIN)
+    const base::FilePath path = user_data.AppendASCII(kAgentEndpointName);
+    // alerse-mcp.exe ships in the version directory, which changes with every
+    // update; MCP clients run it from the user data directory instead.
+    base::FilePath module_dir;
+    if (base::PathService::Get(base::DIR_MODULE, &module_dir)) {
+      base::ThreadPool::PostTask(
+          FROM_HERE, {base::MayBlock(), base::TaskPriority::BEST_EFFORT},
+          base::BindOnce(&CopyShim, module_dir.AppendASCII(kShimName),
+                         user_data.AppendASCII(kShimName)));
+    }
+#else
     const base::FilePath path = user_data.AppendASCII(kAgentSocketName);
+#endif
     server_.AsyncCall(&AgentServer::Start)
         .WithArgs(path)
         .Then(base::BindOnce(
@@ -195,7 +235,7 @@ class AgentService : public ChromeBrowserMainExtraParts {
 // No agent socket on this platform yet (docs/adr/0004-agent-mcp.md).
 class AgentService : public ChromeBrowserMainExtraParts {};
 
-#endif  // BUILDFLAG(IS_POSIX)
+#endif  // BUILDFLAG(IS_POSIX) || BUILDFLAG(IS_WIN)
 
 }  // namespace
 

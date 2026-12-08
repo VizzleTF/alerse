@@ -52,3 +52,33 @@ index 052b477..1650c47 100644
      "//chrome/browser/alerse_update:unit_tests",
      "//chrome/browser/autocomplete:unit_tests",
      "//chrome/browser/autofill:unit_tests",
+diff --git a/chrome/installer/mini_installer/chrome.release b/chrome/installer/mini_installer/chrome.release
+index 0b5cdb1..560e74f 100644
+--- a/chrome/installer/mini_installer/chrome.release
++++ b/chrome/installer/mini_installer/chrome.release
+@@ -24,6 +24,9 @@ chrome_child.dll: %(VersionDir)s\
+ chrome_elf.dll: %(VersionDir)s\
+ # Alerse on-device translation (translate_kit/), built outside GN.
+ alerse_translate_kit.dll: %(VersionDir)s\
++# Alerse: the MCP shim (tools/alerse-mcp), built outside GN; the browser
++# copies it to the user data directory, a path that updates keep.
++alerse-mcp.exe: %(VersionDir)s\
+ chrome_pwa_launcher.exe: %(VersionDir)s\
+ chrome_renderer.dll: %(VersionDir)s\
+ chrome_wer.dll: %(VersionDir)s\
+diff --git a/chrome/tools/build/win/FILES.cfg b/chrome/tools/build/win/FILES.cfg
+index c8347f8..835ece4 100644
+--- a/chrome/tools/build/win/FILES.cfg
++++ b/chrome/tools/build/win/FILES.cfg
+@@ -73,6 +73,11 @@ FILES = [
+     'filename': 'alerse_translate_kit.dll',
+     'buildtype': ['dev', 'official'],
+   },
++  # Alerse: the MCP shim (tools/alerse-mcp), built outside GN.
++  {
++    'filename': 'alerse-mcp.exe',
++    'buildtype': ['dev', 'official'],
++  },
+   {
+     'filename': 'chrome_renderer.dll',
+     'buildtype': ['official'],

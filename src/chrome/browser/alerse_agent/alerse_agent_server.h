@@ -7,8 +7,11 @@
 
 // The agent socket (docs/adr/0004-agent-mcp.md): a Unix domain socket in
 // the user data directory, readable and writable by its owner only, that
-// takes one MCP session per connection. It moves lines; the session lives
-// on the UI thread. Lives on a thread with an IO message pump.
+// takes one MCP session per connection. On Windows, where Chromium has no
+// Unix domain sockets, a TCP port on the loopback address: the file
+// AgentEndpoint in the user data directory holds the port and a random token,
+// and a connection's first line must be the token. It moves lines; the
+// session lives on the UI thread. Lives on a thread with an IO message pump.
 
 #include <map>
 #include <memory>
@@ -21,15 +24,16 @@
 #include "base/task/sequenced_task_runner.h"
 
 namespace net {
+class ServerSocket;
 class StreamSocket;
-class UnixDomainServerSocket;
 }  // namespace net
 
 namespace alerse::agent {
 
-// The socket's file in the user data directory; alerse-mcp looks for it
-// there.
+// The socket's file in the user data directory, and on Windows the file
+// with the port and the token; alerse-mcp looks for them there.
 inline constexpr char kAgentSocketName[] = "AgentSocket";
+inline constexpr char kAgentEndpointName[] = "AgentEndpoint";
 
 class AgentServer {
  public:
@@ -50,7 +54,8 @@ class AgentServer {
   AgentServer& operator=(const AgentServer&) = delete;
   ~AgentServer();
 
-  // Listens at `path`; a net error code, net::OK when it listens.
+  // Listens at `path`, the socket or on Windows the endpoint file; a net
+  // error code, net::OK when it listens.
   int Start(const base::FilePath& path);
 
   // Sends `message` and a "\n".
@@ -70,7 +75,10 @@ class AgentServer {
   EndCallback on_end_;
   ClosedCallback on_closed_;
   base::FilePath path_;
-  std::unique_ptr<net::UnixDomainServerSocket> socket_;
+  // The token a connection sends first; empty where the socket itself
+  // checks the peer.
+  std::string token_;
+  std::unique_ptr<net::ServerSocket> socket_;
   std::unique_ptr<net::StreamSocket> accepted_;
   std::map<int, std::unique_ptr<Connection>> connections_;
   int next_id_ = 1;
