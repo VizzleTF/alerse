@@ -1,4 +1,4 @@
-# ADR-0004: Unattended updates
+# ADR-0005: Unattended updates
 
 Status: accepted for Windows, 2026-12-03; macOS (Sparkle 2) designed, not built.
 Windows installs updates only once a release manifest is signed with a key listed
