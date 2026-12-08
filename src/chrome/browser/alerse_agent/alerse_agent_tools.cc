@@ -1050,7 +1050,8 @@ void AgentTools::SearchPinned(Call call) {
         if (child->is_folder()) {
           item.Set("type", "folder");
         } else {
-          item.Set("type", "link").Set("url", child->url().spec());
+          item.Set("type", "link");
+          item.Set("url", child->url().spec());
           if (history) {
             queries.push_back({items.size(), history, child->url()});
           }
