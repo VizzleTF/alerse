@@ -1972,7 +1972,9 @@ class AlerseSidebarView::Row : public views::Button {
       }
     }
     const bool handled = views::Button::OnMousePressed(event);
-    if (handled) {
+    // A right click or Control-click opens the context menu, after which no
+    // release reaches the row.
+    if (handled && event.IsOnlyLeftMouseButton() && !event.IsControlDown()) {
       if (AlerseSidebarView* sidebar = GetSidebar()) {
         sidebar->SetRowHeld(true);
       }
@@ -5277,6 +5279,8 @@ void AlerseSidebarView::ShowContextMenuForViewImpl(
     const gfx::Point& point,
     ui::mojom::MenuSourceType source_type) {
   hover_timer_.Stop();
+  // The menu takes the mouse: no release will reach a held row.
+  SetRowHeld(false);
   menu_node_ = 0;
   menu_point_ = point;
   menu_tab_ = tabs::TabInterface::Handle();
@@ -5772,7 +5776,11 @@ void AlerseSidebarView::ExecuteCommand(int command_id, int event_flags) {
       }
       break;
     case kRemove:
-      if (node) {
+      if (node && node->is_folder()) {
+        // Its items' open tabs close with it, so the window shows another
+        // tab, or the Space's empty one, instead of a tab no row lists.
+        RemoveMovedNode(node);
+      } else if (node) {
         model_->Remove(node, bookmarks::metrics::BookmarkEditSource::kOther,
                        FROM_HERE);
       }
