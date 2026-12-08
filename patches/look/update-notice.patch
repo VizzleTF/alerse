@@ -100,7 +100,7 @@ index d8d8239..2888490 100644
  #include "chrome/browser/bookmarks/bookmark_model_factory.h"
  #include "chrome/browser/browser_process.h"
  #include "chrome/browser/browsing_data/browsing_data_important_sites_util.h"
-@@ -1015,6 +1016,21 @@ void BrowserCommandController::HandleCommandWithDisposition(
+@@ -1015,6 +1016,20 @@ void BrowserCommandController::HandleCommandWithDisposition(
      case IDC_ALERSE_IMPORT:
        ShowSingletonTab(browser_, GURL("chrome://alerse-import/"));
        break;
