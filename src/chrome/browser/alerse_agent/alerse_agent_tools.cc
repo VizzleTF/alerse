@@ -12,6 +12,8 @@
 #include "base/functional/bind.h"
 #include "base/i18n/case_conversion.h"
 #include "base/i18n/time_formatting.h"
+#include "base/memory/raw_ptr.h"
+#include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/time/time.h"
@@ -39,6 +41,8 @@
 #include "chrome/grit/generated_resources.h"
 #include "components/bookmarks/browser/bookmark_model.h"
 #include "components/bookmarks/browser/bookmark_node.h"
+#include "components/bookmarks/browser/bookmark_utils.h"
+#include "components/bookmarks/common/bookmark_metrics.h"
 #include "components/history/core/browser/history_service.h"
 #include "components/history/core/browser/history_types.h"
 #include "components/keyed_service/core/service_access_type.h"
@@ -59,6 +63,9 @@ namespace {
 // The page an empty Space keeps so that its window stays (spaces/empty-
 // space.patch): not a tab of the user's.
 constexpr char kEmptySpacePage[] = "about:blank#arcomium-space";
+
+// alerse_sidebar_view.cc
+constexpr char kRenamedMetaKey[] = "arcomium.renamed";
 
 constexpr size_t kDefaultPageTextBytes = 50000;
 constexpr size_t kMaxPageTextBytes = 500000;
@@ -162,6 +169,33 @@ base::DictValue Tool(std::string_view name,
                               .Set("openWorldHint", true));
 }
 
+// The bookmarks of the loaded Space at `path` and the folder of its pinned
+// tabs; nulls while it has none.
+std::pair<bookmarks::BookmarkModel*, const bookmarks::BookmarkNode*> PinnedOf(
+    const base::FilePath& path) {
+  Profile* profile =
+      g_browser_process->profile_manager()->GetProfileByPath(path);
+  bookmarks::BookmarkModel* model =
+      profile ? BookmarkModelFactory::GetForBrowserContext(profile) : nullptr;
+  if (!model || !model->loaded()) {
+    return {nullptr, nullptr};
+  }
+  return {model, FindSpaceFolder(model)};
+}
+
+// The pinned item `ref` names by id, if it is in `root`.
+const bookmarks::BookmarkNode* PinnedById(const bookmarks::BookmarkModel* model,
+                                          const bookmarks::BookmarkNode* root,
+                                          std::string_view ref) {
+  int64_t id;
+  if (!base::StringToInt64(ref, &id)) {
+    return nullptr;
+  }
+  const bookmarks::BookmarkNode* node =
+      bookmarks::GetBookmarkNodeByID(model, id);
+  return node && node->HasAncestor(root) ? node : nullptr;
+}
+
 constexpr char kSpaceHelp[] =
     "A Space's id, as list_spaces gives it. Omit for the default.";
 constexpr char kTabHelp[] = "A tab's id, as list_tabs gives it.";
@@ -254,19 +288,77 @@ base::ListValue AgentTools::ListTools() {
                  .Set("days", Property("integer", "How far back. Default 30."))
                  .Set("limit", Property("integer", "At most this many."))),
       true));
-  tools.Append(
-      Tool("search_pinned",
-           "Search the user's pinned tabs (the sidebar's saved links and "
-           "folders).",
-           Schema(base::DictValue()
-                      .Set("query", Property("string",
-                                             "Words in the title or "
-                                             "address; empty for all."))
-                      .Set("space", Property("string",
-                                             "A Space's id. Omit for every "
-                                             "Space."))
-                      .Set("limit", Property("integer", "At most this many."))),
-           true));
+  tools.Append(Tool(
+      "search_pinned",
+      "Search the user's pinned tabs (the sidebar's saved links and "
+      "folders). Each item has an `id` and its folder's id in `parent`, "
+      "empty at the top, as edit_pinned takes them.",
+      Schema(base::DictValue()
+                 .Set("query", Property("string",
+                                        "Words in the title or "
+                                        "address; empty for all."))
+                 .Set("space", Property("string",
+                                        "A Space's id. Omit for every "
+                                        "Space."))
+                 .Set("visits",
+                      Property("boolean",
+                               "Add to each link how often its address was "
+                               "visited and when last."))
+                 .Set("limit", Property("integer", "At most this many."))),
+      true));
+  base::ListValue ops;
+  for (const char* op : {"add_folder", "add", "move", "rename", "remove"}) {
+    ops.Append(op);
+  }
+  tools.Append(Tool(
+      "edit_pinned",
+      "Change a Space's pinned tabs in one batch: add folders and links, "
+      "move, rename and remove items. The user is asked once for the whole "
+      "batch, every time. Edits run in order and stop at the first that "
+      "fails; the ones before it stay done. A removed item cannot be "
+      "restored, so prefer moving it into a folder.",
+      Schema(
+          base::DictValue()
+              .Set("space", Property("string", "A Space's id."))
+              .Set("edits",
+                   base::DictValue()
+                       .Set("type", "array")
+                       .Set("description", "The edits, in order.")
+                       .Set("items",
+                            Schema(
+                                base::DictValue()
+                                    .Set("op", Property("string", "What to do.")
+                                                   .Set("enum", std::move(ops)))
+                                    .Set("id",
+                                         Property("string",
+                                                  "The item to move, rename or "
+                                                  "remove: an id from "
+                                                  "search_pinned or a `key`."))
+                                    .Set("parent",
+                                         Property("string",
+                                                  "The folder to add or move "
+                                                  "into: an id or a `key`. "
+                                                  "Empty for the top."))
+                                    .Set("index",
+                                         Property("integer",
+                                                  "The position in the folder, "
+                                                  "counted before the item "
+                                                  "leaves its old place. At "
+                                                  "the end when omitted."))
+                                    .Set("key",
+                                         Property("string",
+                                                  "add_folder: a name later "
+                                                  "edits use as the folder's "
+                                                  "id."))
+                                    .Set("title",
+                                         Property("string",
+                                                  "add_folder, add, rename: "
+                                                  "the name shown."))
+                                    .Set("url", Property("string",
+                                                         "add: the address.")),
+                                {"op"}))),
+          {"space", "edits"}),
+      false));
   return tools;
 }
 
@@ -348,6 +440,7 @@ void AgentTools::Run(Call call) {
       {"get_page_text", &AgentTools::GetPageText},
       {"search_history", &AgentTools::SearchHistory},
       {"search_pinned", &AgentTools::SearchPinned},
+      {"edit_pinned", &AgentTools::EditPinned},
   };
   for (const auto& [name, handler] : kHandlers) {
     if (call.name == name) {
@@ -900,8 +993,15 @@ void AgentTools::SearchPinned(Call call) {
       call.arguments.FindString("query") ? *call.arguments.FindString("query")
                                          : std::string());
   const int limit = LimitOf(call.arguments);
+  const bool visits = call.arguments.FindBool("visits").value_or(false);
   ProfileManager* manager = g_browser_process->profile_manager();
   base::ListValue items;
+  struct VisitQuery {
+    size_t index;
+    raw_ptr<history::HistoryService> service;
+    GURL url;
+  };
+  std::vector<VisitQuery> queries;
   bool truncated = false;
   for (const SpaceInfo& info : alerse::ListSpaces()) {
     Profile* profile = manager->GetProfileByPath(info.path);
@@ -909,13 +1009,14 @@ void AgentTools::SearchPinned(Call call) {
         AccessOf(call.client, info.path) == Access::kNone) {
       continue;
     }
-    bookmarks::BookmarkModel* model =
-        BookmarkModelFactory::GetForBrowserContext(profile);
-    const bookmarks::BookmarkNode* root =
-        model && model->loaded() ? FindSpaceFolder(model) : nullptr;
+    const bookmarks::BookmarkNode* root = PinnedOf(info.path).second;
     if (!root) {
       continue;
     }
+    history::HistoryService* history =
+        visits ? HistoryServiceFactory::GetForProfile(
+                     profile, ServiceAccessType::EXPLICIT_ACCESS)
+               : nullptr;
     // Depth first, with the folders above each item.
     std::vector<std::pair<const bookmarks::BookmarkNode*, std::u16string>>
         stack = {{root, std::u16string()}};
@@ -923,32 +1024,290 @@ void AgentTools::SearchPinned(Call call) {
       auto [node, folder] = stack.back();
       stack.pop_back();
       for (const auto& child : node->children()) {
+        const std::u16string path = folder.empty()
+                                        ? child->GetTitle()
+                                        : folder + u"/" + child->GetTitle();
         if (child->is_folder()) {
-          stack.emplace_back(
-              child.get(), folder.empty() ? child->GetTitle()
-                                          : folder + u"/" + child->GetTitle());
-          continue;
+          stack.emplace_back(child.get(), path);
         }
         if (!Contains(child->GetTitle(), query) &&
-            !Contains(base::UTF8ToUTF16(child->url().spec()), query)) {
+            (child->is_folder() ||
+             !Contains(base::UTF8ToUTF16(child->url().spec()), query))) {
           continue;
         }
         if (static_cast<int>(items.size()) == limit) {
           truncated = true;
           break;
         }
-        items.Append(base::DictValue()
-                         .Set("space", SpaceId(info.path))
-                         .Set("folder", folder)
-                         .Set("title", child->GetTitle())
-                         .Set("url", child->url().spec()));
+        base::DictValue item =
+            base::DictValue()
+                .Set("space", SpaceId(info.path))
+                .Set("id", base::NumberToString(child->id()))
+                .Set("parent", node == root ? std::string()
+                                            : base::NumberToString(node->id()))
+                .Set("folder", folder)
+                .Set("title", child->GetTitle());
+        if (child->is_folder()) {
+          item.Set("type", "folder");
+        } else {
+          item.Set("type", "link");
+          item.Set("url", child->url().spec());
+          if (history) {
+            queries.push_back({items.size(), history, child->url()});
+          }
+        }
+        items.Append(std::move(item));
       }
     }
   }
-  std::move(call.done).Run(
-      ToolResult::Ok(base::Value(base::DictValue()
-                                     .Set("pinned", std::move(items))
-                                     .Set("truncated", truncated))));
+  if (queries.empty()) {
+    std::move(call.done).Run(
+        ToolResult::Ok(base::Value(base::DictValue()
+                                       .Set("pinned", std::move(items))
+                                       .Set("truncated", truncated))));
+    return;
+  }
+  auto merge = base::BarrierCallback<
+      std::pair<size_t, history::QueryURLResult>>(
+      queries.size(),
+      base::BindOnce(
+          [](Call call, base::ListValue items, bool truncated,
+             std::vector<std::pair<size_t, history::QueryURLResult>> results) {
+            for (const auto& [index, result] : results) {
+              base::DictValue& item = items[index].GetDict();
+              item.Set("visits", result.success ? result.row.visit_count() : 0);
+              if (result.success && !result.row.last_visit().is_null()) {
+                item.Set("last_visited",
+                         base::TimeFormatAsIso8601(result.row.last_visit()));
+              }
+            }
+            std::move(call.done).Run(
+                ToolResult::Ok(base::Value(base::DictValue()
+                                               .Set("pinned", std::move(items))
+                                               .Set("truncated", truncated))));
+          },
+          std::move(call), std::move(items), truncated));
+  for (const VisitQuery& query_of : queries) {
+    query_of.service->QueryURL(
+        query_of.url,
+        base::BindOnce(
+            [](size_t index,
+               base::RepeatingCallback<void(
+                   std::pair<size_t, history::QueryURLResult>)> done,
+               history::QueryURLResult result) {
+              done.Run({index, std::move(result)});
+            },
+            query_of.index, merge),
+        &history_tracker_);
+  }
+}
+
+void AgentTools::EditPinned(Call call) {
+  const std::string* space_id = call.arguments.FindString("space");
+  std::optional<SpaceInfo> space =
+      space_id ? FindSpace(*space_id) : std::nullopt;
+  if (!space || AccessOf(call.client, space->path) == Access::kNone) {
+    std::move(call.done).Run(ToolResult::Error("No Space has that id."));
+    return;
+  }
+  const base::ListValue* list = call.arguments.FindList("edits");
+  if (!list) {
+    std::move(call.done).Run(ToolResult::Error("`edits` is missing."));
+    return;
+  }
+  base::expected<std::vector<PinnedEdit>, std::string> edits =
+      ParsePinnedEdits(*list);
+  if (!edits.has_value()) {
+    std::move(call.done).Run(ToolResult::Error(edits.error()));
+    return;
+  }
+  auto [model, root] = PinnedOf(space->path);
+  if (!root) {
+    std::move(call.done).Run(
+        ToolResult::Error("The Space has no pinned tabs yet."));
+    return;
+  }
+
+  // What the user is asked about: the ids are checked now and again when
+  // the edits run, since the user may change the items meanwhile.
+  std::vector<std::u16string> folders;
+  std::vector<std::u16string> removed;
+  size_t links = 0;
+  size_t moves = 0;
+  size_t renames = 0;
+  for (const PinnedEdit& edit : *edits) {
+    for (const std::string* ref : {&edit.item, &edit.parent}) {
+      if (IsPinnedId(*ref) && !PinnedById(model, root, *ref)) {
+        std::move(call.done).Run(ToolResult::Error(
+            "No pinned item of this Space has the id " + *ref + "."));
+        return;
+      }
+    }
+    switch (edit.kind) {
+      case PinnedEdit::Kind::kAddFolder:
+        folders.push_back(base::UTF8ToUTF16(edit.title));
+        break;
+      case PinnedEdit::Kind::kAddLink:
+        ++links;
+        break;
+      case PinnedEdit::Kind::kMove:
+        ++moves;
+        break;
+      case PinnedEdit::Kind::kRename:
+        ++renames;
+        break;
+      case PinnedEdit::Kind::kRemove: {
+        const bookmarks::BookmarkNode* node =
+            PinnedById(model, root, edit.item);
+        removed.push_back(node ? node->GetTitle()
+                               : base::UTF8ToUTF16(edit.item));
+        break;
+      }
+    }
+  }
+  // Names past the first ten are counted.
+  auto names = [](const std::vector<std::u16string>& all) {
+    std::vector<std::u16string> shown(
+        all.begin(), all.begin() + std::min<size_t>(all.size(), 10));
+    std::u16string text = base::JoinString(shown, u", ");
+    if (all.size() > shown.size()) {
+      text += u" and " + base::NumberToString16(all.size() - shown.size()) +
+              u" more";
+    }
+    return text;
+  };
+  std::vector<std::u16string> lines;
+  if (!folders.empty()) {
+    lines.push_back(u"New folders: " + names(folders));
+  }
+  if (links) {
+    lines.push_back(u"New links: " + base::NumberToString16(links));
+  }
+  if (moves) {
+    lines.push_back(u"Moves: " + base::NumberToString16(moves));
+  }
+  if (renames) {
+    lines.push_back(u"Renames: " + base::NumberToString16(renames));
+  }
+  if (!removed.empty()) {
+    lines.push_back(u"Removed for good: " + names(removed));
+  }
+
+  const std::string client = call.client;
+  const base::FilePath path = space->path;
+  Ask(l10n_util::GetStringFUTF16(IDS_ALERSE_AGENT_ASK_TITLE,
+                                 base::UTF8ToUTF16(client), space->name),
+      l10n_util::GetStringFUTF16(IDS_ALERSE_AGENT_ASK_EDIT_PINNED,
+                                 base::JoinString(lines, u"\n")),
+      base::BindOnce(
+          [](base::WeakPtr<AgentTools> self, Call call, base::FilePath path,
+             std::vector<PinnedEdit> edits, bool allowed) {
+            if (!self) {
+              return;
+            }
+            if (!allowed) {
+              std::move(call.done).Run(ToolResult::Error(
+                  "The user did not allow these changes to the pinned "
+                  "tabs."));
+              return;
+            }
+            self->ApplyPinnedEdits(std::move(call), path, std::move(edits));
+          },
+          weak_factory_.GetWeakPtr(), std::move(call), path,
+          std::move(*edits)));
+}
+
+void AgentTools::ApplyPinnedEdits(Call call,
+                                  base::FilePath space,
+                                  std::vector<PinnedEdit> edits) {
+  auto [model, root] = PinnedOf(space);
+  if (!root) {
+    std::move(call.done).Run(
+        ToolResult::Error("The Space's pinned tabs are gone."));
+    return;
+  }
+  // Folders added in this call, by key; by id, since a later edit may
+  // remove them.
+  std::map<std::string, int64_t> added;
+  base::DictValue keys;
+  auto resolve = [&](const std::string& ref) -> const bookmarks::BookmarkNode* {
+    if (ref.empty()) {
+      return root;
+    }
+    if (auto it = added.find(ref); it != added.end()) {
+      return PinnedById(model, root, base::NumberToString(it->second));
+    }
+    return PinnedById(model, root, ref);
+  };
+  for (size_t i = 0; i < edits.size(); ++i) {
+    const PinnedEdit& edit = edits[i];
+    auto fail = [&](std::string_view why) {
+      std::move(call.done).Run(ToolResult::Error(
+          "Stopped at edit " + base::NumberToString(i + 1) + " of " +
+          base::NumberToString(edits.size()) + ", the ones before it are " +
+          "done: " + std::string(why)));
+    };
+    const bookmarks::BookmarkNode* parent = resolve(edit.parent);
+    if (!parent || !parent->is_folder()) {
+      fail("its parent is gone or no folder.");
+      return;
+    }
+    const bool adds = edit.kind == PinnedEdit::Kind::kAddFolder ||
+                      edit.kind == PinnedEdit::Kind::kAddLink;
+    const bookmarks::BookmarkNode* item = adds ? nullptr : resolve(edit.item);
+    if (!adds && (!item || item == root)) {
+      fail("its item is gone.");
+      return;
+    }
+    const size_t end = parent->children().size();
+    const size_t index = std::min(edit.index.value_or(end), end);
+    const std::u16string title = base::UTF8ToUTF16(edit.title);
+    switch (edit.kind) {
+      case PinnedEdit::Kind::kAddFolder: {
+        const bookmarks::BookmarkNode* folder =
+            model->AddFolder(parent, index, title);
+        if (!edit.key.empty()) {
+          added[edit.key] = folder->id();
+          keys.Set(edit.key, base::NumberToString(folder->id()));
+        }
+        break;
+      }
+      case PinnedEdit::Kind::kAddLink: {
+        const GURL url(edit.url);
+        if (!url.is_valid()) {
+          fail("its address is not valid.");
+          return;
+        }
+        model->AddNewURL(parent, index,
+                         title.empty() ? base::UTF8ToUTF16(url.spec()) : title,
+                         url);
+        break;
+      }
+      case PinnedEdit::Kind::kMove:
+        if (parent->HasAncestor(item)) {
+          fail("a folder cannot go into itself.");
+          return;
+        }
+        model->Move(item, parent, index);
+        break;
+      case PinnedEdit::Kind::kRename:
+        model->SetTitle(item, title,
+                        bookmarks::metrics::BookmarkEditSource::kOther);
+        if (item->is_url()) {
+          // As the sidebar marks a link the user renamed.
+          model->SetNodeMetaInfo(item, kRenamedMetaKey, "1");
+        }
+        break;
+      case PinnedEdit::Kind::kRemove:
+        model->Remove(item, bookmarks::metrics::BookmarkEditSource::kOther,
+                      FROM_HERE);
+        break;
+    }
+  }
+  std::move(call.done).Run(ToolResult::Ok(
+      base::Value(base::DictValue()
+                      .Set("done", static_cast<int>(edits.size()))
+                      .Set("keys", std::move(keys)))));
 }
 
 }  // namespace alerse::agent

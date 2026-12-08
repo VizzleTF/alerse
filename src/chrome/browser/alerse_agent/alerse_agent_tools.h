@@ -24,6 +24,7 @@
 #include "base/values.h"
 #include "chrome/browser/alerse_agent/alerse_agent_access.h"
 #include "chrome/browser/alerse_agent/alerse_mcp.h"
+#include "chrome/browser/alerse_agent/alerse_pinned_edits.h"
 #include "url/gurl.h"
 
 class Profile;
@@ -100,6 +101,10 @@ class AgentTools : public McpSession::Delegate {
   void GetPageText(Call call);
   void SearchHistory(Call call);
   void SearchPinned(Call call);
+  void EditPinned(Call call);
+  void ApplyPinnedEdits(Call call,
+                        base::FilePath space,
+                        std::vector<PinnedEdit> edits);
 
   base::DictValue DescribeTab(tabs::TabInterface* tab) const;
   // The tab `call` names, if the client may see it; else answers `call`.

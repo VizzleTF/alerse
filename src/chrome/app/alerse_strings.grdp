@@ -633,4 +633,11 @@
   <message name="IDS_ALERSE_AGENT_ASK_READ" desc="Question when an AI agent asks to read the text of a page open in one of the user's Spaces. TITLE is the page's title.">
     Let it read the page "<ph name="TITLE">$1<ex>Dashboards - Grafana</ex></ph>"?
   </message>
+  <message name="IDS_ALERSE_AGENT_ASK_EDIT_PINNED" desc="Question when an AI agent asks to change the pinned tabs of one of the user's Spaces. CHANGES lists the changes, one kind per line.">
+    Let it change the pinned tabs of this Space?
+
+<ph name="CHANGES">$1<ex>New folders: AI, Homelab
+Moves: 40
+Removed for good: Gitea</ex></ph>
+  </message>
 </grit-part>

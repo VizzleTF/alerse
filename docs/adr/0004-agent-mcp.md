@@ -38,11 +38,16 @@ the stateless 2026-07-28 draft gets the same server info.
 
 Tools. `list_spaces`, `list_tabs`, `get_active_tab`, `open_tab`, `navigate`,
 `close_tab`, `focus_tab`, `switch_space`, `get_page_text`, `search_history`,
-`search_pinned`. A tab's id is its `TabHandle`; a Space's id is its profile
+`search_pinned`, `edit_pinned`. A tab's id is its `TabHandle`; a Space's id is its profile
 directory. `open_tab` follows link routes, else opens in a Space named Claude that
 Alerse creates on first use, in the background by default. `navigate` and
 `close_tab` work only on tabs the agent opened. `get_page_text` reads
 `document.body.innerText` in an isolated world, only on http and https pages.
+`search_pinned` gives each pinned item its bookmark id and, on request, how
+often and when its address was last visited. `edit_pinned` adds, moves, renames
+and removes pinned items of one Space in a batch through the `BookmarkModel`, so
+sync sees ordinary edits; no level allows it, so the user is asked for every
+batch, with the new folders and the removed items named.
 
 Permissions. A client is named by the `clientInfo.name` it sends. The first call
 of a new client asks the user to allow it; a yes is kept in the `Local State` pref
