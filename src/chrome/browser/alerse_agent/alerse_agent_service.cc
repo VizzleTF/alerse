@@ -90,9 +90,10 @@ class AgentService : public ChromeBrowserMainExtraParts {
     server_.Reset();
     if (thread_) {
       // Joined where blocking is allowed; the server's deletion, queued
-      // above, runs first and removes the socket file.
+      // above, runs first and removes the socket file. Joining a thread
+      // waits on a sync primitive, which MayBlock alone does not allow.
       base::ThreadPool::PostTask(
-          FROM_HERE, {base::MayBlock()},
+          FROM_HERE, {base::MayBlock(), base::WithBaseSyncPrimitives()},
           base::BindOnce([](std::unique_ptr<base::Thread> thread) {},
                          std::move(thread_)));
     }
