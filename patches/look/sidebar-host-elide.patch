@@ -15,7 +15,7 @@ diff --git a/chrome/browser/ui/views/omnibox/omnibox_view_views.cc b/chrome/brow
 index ac36fa3..1449848 100644
 --- a/chrome/browser/ui/views/omnibox/omnibox_view_views.cc
 +++ b/chrome/browser/ui/views/omnibox/omnibox_view_views.cc
-@@ -2064,7 +2064,14 @@ void OmniboxViewViews::ElideAndResetScrollPosition() {
+@@ -2064,7 +2064,16 @@ void OmniboxViewViews::ElideAndResetScrollPosition() {
    // set the display offset directly to 0 (not simply scroll to the start of the
    // text, since the start of the text may not be at the left edge).
    gfx::RenderText* render_text = GetRenderText();
@@ -23,11 +23,24 @@ index ac36fa3..1449848 100644
 +  // Alerse: the sidebar's field shows the site alone and is a third as wide
 +  // as a toolbar's. A long host keeps its end there, where the site's own
 +  // domain is: cut at the end, "accounts.example.com.evil.net" would read
-+  // "accounts.example.com...".
-+  render_text->SetElideBehavior(
-+      location_bar_view_ && location_bar_view_->IsAlerseCompact()
-+          ? gfx::ELIDE_HEAD
-+          : gfx::ELIDE_TAIL);
++  // "accounts.example.com...". RenderText cannot place a cursor in head
++  // elided text (crbug.com/1085014), so the text is left whole and the caret
++  // at its end scrolls the end into view.
++  const bool alerse_compact =
++      location_bar_view_ && location_bar_view_->IsAlerseCompact();
++  render_text->SetElideBehavior(alerse_compact ? gfx::NO_ELIDE
++                                               : gfx::ELIDE_TAIL);
  
  #if BUILDFLAG(SUPPORTS_AX_TEXT_OFFSETS)
    // The text offsets are no longer valid when the elide behavior changes.
+@@ -2075,6 +2084,10 @@ void OmniboxViewViews::ElideAndResetScrollPosition() {
+   // the elision marker to be at the right of the text field, so don't elide
+   // whitespace to the left of the elision point.
+   render_text->SetWhitespaceElision(false);
++  if (alerse_compact) {
++    SetSelectedRange(gfx::Range(GetText().size()));
++    return;
++  }
+   render_text->SetDisplayOffset(0);
+ }
+ 
