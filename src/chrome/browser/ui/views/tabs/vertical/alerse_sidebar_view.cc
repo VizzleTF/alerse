@@ -4153,7 +4153,7 @@ void AlerseSidebarView::AddPinnedRows(const bookmarks::BookmarkNode* folder,
         }
         folder_anim_ = anim;
       }
-    } else {
+    } else if (!tucked_folders_.contains(id)) {
       AddBoundTabRows(node, depth + 1);
     }
   }
@@ -4378,7 +4378,8 @@ void AlerseSidebarView::OnFolderPressed(int64_t id) {
 void AlerseSidebarView::StartFolderCollapse(
     const bookmarks::BookmarkNode* folder) {
   // The rows under the folder's row, down to the first that is not in it;
-  // once closed, only its open tabs remain.
+  // closed from its row, the folder keeps its open tabs too.
+  tucked_folders_.insert(folder->id());
   FolderAnimation anim;
   const auto& children = rows_->children();
   bool found = false;
@@ -4396,12 +4397,8 @@ void AlerseSidebarView::StartFolderCollapse(
     if (!item || !item->HasAncestor(folder)) {
       break;
     }
-    const int height = children[i]->GetPreferredSize().height();
     ++anim.count;
-    anim.from += height;
-    if (!item->is_folder() && GetBoundTab(item->id())) {
-      anim.to += height;
-    }
+    anim.from += children[i]->GetPreferredSize().height();
   }
   if (anim.from <= anim.to) {
     model_->SetNodeMetaInfo(folder, kOpenMetaKey, "0");
@@ -4701,6 +4698,11 @@ void AlerseSidebarView::OnTabMutePressed(tabs::TabInterface::Handle handle) {
 }
 
 void AlerseSidebarView::OpenBookmark(const bookmarks::BookmarkNode* node) {
+  // Opened from a closed folder's popup, its tab shows under the folder.
+  for (const bookmarks::BookmarkNode* folder = node->parent(); folder;
+       folder = folder->parent()) {
+    tucked_folders_.erase(folder->id());
+  }
   if (IsFavorite(node)) {
     OpenFavorite(node);
     return;

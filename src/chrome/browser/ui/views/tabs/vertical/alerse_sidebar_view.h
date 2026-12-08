@@ -572,6 +572,9 @@ class AlerseSidebarView : public views::View,
   bool rebuild_after_folder_animation_ = false;
   // The folder whose rows are shrinking; it closes when they are gone.
   int64_t collapsing_folder_ = 0;
+  // Folders closed from their row: their open tabs hide in them too, until
+  // one of their items is opened again.
+  std::set<int64_t> tucked_folders_;
   // The folder being opened, and the height its rows took while closed.
   int64_t expanding_folder_ = 0;
   int expand_from_ = 0;
