@@ -2432,7 +2432,10 @@ Alerse runs an MCP server so that Claude and other agents can open tabs and read
 pages in it ([ADR-0004](adr/0004-agent-mcp.md)). An MCP client starts
 `alerse-mcp` (`tools/alerse-mcp`), which connects to the socket `AgentSocket` in
 the user data directory and starts Alerse in the background when it is not running.
-Windows has no socket yet.
+On Windows it reads the port and the token of a loopback port from `AgentEndpoint`
+instead, and runs from `%LOCALAPPDATA%\Alerse\User Data\alerse-mcp.exe`, which
+Alerse copies from its version directory at start. The macOS app carries it in
+`Contents/MacOS`.
 
 The first time a client calls a tool, a dialog asks whether to allow it. An allowed
 client sees Spaces, tabs, history and pinned items in every Space, and reads and

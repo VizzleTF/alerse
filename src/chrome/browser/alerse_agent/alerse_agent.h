@@ -17,9 +17,8 @@ class ChromeBrowserMainExtraParts;
 
 namespace alerse::agent {
 
-// Listens on the agent socket from browser start to shutdown, unless the
-// switch is off, the browser is headless, or the platform has no Unix
-// domain sockets in Chromium (Windows, for now).
+// Listens on the agent socket (on Windows a loopback port) from browser
+// start to shutdown, unless the switch is off or the browser is headless.
 std::unique_ptr<ChromeBrowserMainExtraParts> CreateAgentService();
 
 }  // namespace alerse::agent

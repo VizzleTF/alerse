@@ -7,6 +7,9 @@
 // (docs/adr/0004-agent-mcp.md). It copies bytes both ways between its
 // stdin/stdout and the browser's socket, so the protocol lives in the browser
 // alone. When Alerse is not running it starts it and waits for the socket.
+// On Windows the browser listens on a loopback TCP port instead and writes
+// the port and a token to the file AgentEndpoint; the token is the first line
+// a connection sends.
 //
 // Usage: alerse-mcp [-socket PATH] [-wait DURATION]
 package main
@@ -21,12 +24,17 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"time"
 )
 
-// socketName is the socket's file in Alerse's user data directory
-// (chrome/browser/alerse_agent/alerse_agent_server.cc).
-const socketName = "AgentSocket"
+// socketName is the socket's file in Alerse's user data directory, and
+// endpointName the file with the port and the token on Windows
+// (chrome/browser/alerse_agent/alerse_agent_server.h).
+const (
+	socketName   = "AgentSocket"
+	endpointName = "AgentEndpoint"
+)
 
 func main() {
 	socket := flag.String("socket", "", "the browser's agent socket (default: in Alerse's user data directory)")
@@ -43,7 +51,11 @@ func main() {
 			fail(err)
 		}
 	}
-	conn, err := connect(path, *wait, launchAlerse)
+	dial := func() (net.Conn, error) { return net.Dial("unix", path) }
+	if runtime.GOOS == "windows" {
+		dial = func() (net.Conn, error) { return dialEndpoint(path) }
+	}
+	conn, err := connect(path, dial, *wait, launchAlerse)
 	if err != nil {
 		fail(err)
 	}
@@ -73,15 +85,43 @@ func defaultSocketPath() (string, error) {
 			return "", err
 		}
 		return filepath.Join(dir, "alerse", socketName), nil
+	case "windows":
+		dir, err := os.UserCacheDir() // %LOCALAPPDATA%
+		if err != nil {
+			return "", err
+		}
+		return filepath.Join(dir, "Alerse", "User Data", endpointName), nil
 	default:
 		return "", fmt.Errorf("the agent socket is not available on %s yet", runtime.GOOS)
 	}
 }
 
-// connect dials the socket; when nothing listens it starts Alerse once and
-// retries until `wait` runs out.
-func connect(path string, wait time.Duration, launch func() error) (net.Conn, error) {
-	conn, err := net.Dial("unix", path)
+// dialEndpoint reads the port and the token from the endpoint file, connects
+// to the port on the loopback address and sends the token.
+func dialEndpoint(path string) (net.Conn, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	port, token, ok := strings.Cut(strings.TrimSpace(string(data)), " ")
+	if !ok || port == "" || token == "" {
+		return nil, fmt.Errorf("%s is not a port and a token", path)
+	}
+	conn, err := net.Dial("tcp", net.JoinHostPort("127.0.0.1", port))
+	if err != nil {
+		return nil, err
+	}
+	if _, err := io.WriteString(conn, token+"\n"); err != nil {
+		conn.Close()
+		return nil, err
+	}
+	return conn, nil
+}
+
+// connect dials the browser; when nothing listens it starts Alerse once and
+// retries until `wait` runs out. `path` names the socket in errors.
+func connect(path string, dial func() (net.Conn, error), wait time.Duration, launch func() error) (net.Conn, error) {
+	conn, err := dial()
 	if err == nil {
 		return conn, nil
 	}
@@ -91,7 +131,7 @@ func connect(path string, wait time.Duration, launch func() error) (net.Conn, er
 	deadline := time.Now().Add(wait)
 	for time.Now().Before(deadline) {
 		time.Sleep(250 * time.Millisecond)
-		if conn, err = net.Dial("unix", path); err == nil {
+		if conn, err = dial(); err == nil {
 			return conn, nil
 		}
 	}
@@ -109,6 +149,18 @@ func launchAlerse() error {
 			return err
 		}
 		return cmd.Process.Release()
+	case "windows":
+		// the per-user install; a portable copy has to be started by hand
+		dir, err := os.UserCacheDir()
+		if err != nil {
+			return err
+		}
+		cmd := exec.Command(filepath.Join(dir, "Alerse", "Application", "chrome.exe"))
+		detach(cmd)
+		if err := cmd.Start(); err != nil {
+			return err
+		}
+		return cmd.Process.Release()
 	default:
 		return errors.ErrUnsupported
 	}
@@ -122,8 +174,8 @@ func pipe(conn net.Conn, in io.Reader, out io.Writer) error {
 	defer conn.Close()
 	go func() {
 		io.Copy(conn, in)
-		if unix, ok := conn.(*net.UnixConn); ok {
-			unix.CloseWrite()
+		if half, ok := conn.(interface{ CloseWrite() error }); ok {
+			half.CloseWrite()
 		}
 	}()
 	_, err := io.Copy(out, conn)
