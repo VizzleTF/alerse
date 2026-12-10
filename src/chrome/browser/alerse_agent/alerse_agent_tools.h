@@ -70,14 +70,19 @@ class AgentTools : public McpSession::Delegate {
   void Run(Call call);
 
   // Asks the user a yes/no question, one at a time; `answered` gets yes.
+  // When `settled` returns true by the time the question's turn comes, an
+  // earlier answer covered it: `answered` gets yes without a dialog.
   void Ask(std::u16string title,
            std::u16string message,
-           base::OnceCallback<void(bool)> answered);
+           base::OnceCallback<void(bool)> answered,
+           base::RepeatingCallback<bool()> settled = {});
   void AskNext();
   void OnAsked(bool yes);
 
   // Runs `done` once `client` may do what `needed` allows in `space`:
   // at once when its level allows it, after a yes to `question` otherwise.
+  // A yes raises the client's level in `space` to `needed`, kept in
+  // kAgentClientsPref, so the same request is not asked again.
   void Require(const std::string& client,
                const base::FilePath& space,
                Access needed,
@@ -122,6 +127,7 @@ class AgentTools : public McpSession::Delegate {
     std::u16string title;
     std::u16string message;
     base::OnceCallback<void(bool)> answered;
+    base::RepeatingCallback<bool()> settled;
   };
   base::circular_deque<Question> questions_;
   bool asking_ = false;
