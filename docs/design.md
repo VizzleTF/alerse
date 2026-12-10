@@ -2426,6 +2426,26 @@ synced: a route names its Space by the profile's directory (`Profile 1`; empty f
 Home), which differs between devices. The profile pref `arcomium.link_routes` of 0.1
 is not read.
 
+### Google account of a Space
+
+Google opens its services in the account signed in first (`authuser=0`), so adding
+a second Google account to a Space moves every Gmail, Calendar or Docs link to the
+new one. The Link routing page sets an account for each Space; a link to a Google
+service (`mail`, `calendar`, `docs`, `drive`, `meet` and other `*.google.com` hosts
+in `alerse_google_account.cc`) then opens with `authuser=<email>` added, which
+Google reads as that account. A `/u/0/` in the path gives way to it; a link that
+names another account (`/u/1/`, `authuser=`) keeps it.
+
+Only links from outside Google are changed: the address bar, pinned items, other
+apps and other sites, and a redirect from a site that is not Google. Navigations
+started by Google's own pages keep their account, so its account switcher still
+works (`alerse_google_account_throttle.cc`, `spaces/google-account.patch`). The
+throttle cancels the navigation and loads the new URL in the same tab, as the
+protected-video throttle does.
+
+The accounts are the `Local State` pref `alerse.google_accounts`, `{Space: email}`,
+with Spaces named as in routes; not synced.
+
 ## Agents
 
 Alerse runs an MCP server so that Claude and other agents can open tabs and read

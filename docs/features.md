@@ -52,6 +52,7 @@ the features below that came after it ([Platforms](design.md#platforms)).
 | Split View | checked 0.1.13 | checked | |
 | Icon pickers for pinned items, folders, Spaces | built | checked | |
 | Link routing to a Space | partly | checked | macOS: a routed link from another app opens as a tab of its Space |
+| Google account of a Space | built | built | Link routing page; links to Google services open with authuser=<email> |
 | No Google by default: DuckDuckGo, Web Store switch | partly 0.1.20 | checked 0.1.20 | Search picked in the welcome page goes to every Space, also one made later; Use Chrome Web Store in the Extensions menu. Windows: the welcome page's search and store picks reach both Spaces; DuckDuckGo default and the menu switch checked on macOS only |
 | Extensions in Incognito, by choice | checked | checked | Allow in Incognito in an extension's menu in the site controls (0.1.17) and in chrome://extensions; takes effect at once |
 | Keyboard shortcuts of your own | checked | partly | Windows: chrome://alerse-shortcuts, a changed key works at once in every window; macOS lists the menu keys and opens System Settings' App Shortcuts |

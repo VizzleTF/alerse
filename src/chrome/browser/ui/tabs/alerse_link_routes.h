@@ -53,6 +53,32 @@ inline std::string LinkRouteSpaceOf(const base::FilePath& path) {
   return name == "Default" ? std::string() : name;
 }
 
+// Local State pref, shared by every Space: {Space: email}, the Google account
+// a Space opens Google's services in (alerse_google_account.h). A Space is
+// named as in a route; one with no entry opens them as Google chooses.
+inline constexpr char kGoogleAccountsPref[] = "alerse.google_accounts";
+
+inline std::string GetGoogleAccount(const std::string& space) {
+  const std::string* email =
+      g_browser_process->local_state()->GetDict(kGoogleAccountsPref).FindString(
+          space);
+  return email ? *email : std::string();
+}
+
+// An empty `email` clears the Space's account.
+inline void SetGoogleAccount(const std::string& space,
+                             const std::string& email) {
+  base::DictValue accounts =
+      g_browser_process->local_state()->GetDict(kGoogleAccountsPref).Clone();
+  if (email.empty()) {
+    accounts.Remove(space);
+  } else {
+    accounts.Set(space, email);
+  }
+  g_browser_process->local_state()->SetDict(kGoogleAccountsPref,
+                                            std::move(accounts));
+}
+
 // Whether Peek and the Little window are on (alerse_peek.h): Local State
 // prefs shared by every Space, set on the Link routing page; both on, as in
 // Arc.
@@ -96,6 +122,7 @@ inline bool SetLinkOption(std::string_view name, bool on) {
 
 inline void RegisterLinkRoutesLocalState(PrefRegistrySimple* registry) {
   registry->RegisterListPref(kLinkRoutesPref);
+  registry->RegisterDictionaryPref(kGoogleAccountsPref);
   registry->RegisterBooleanPref(kPeekPref, true);
   registry->RegisterBooleanPref(kLittleWindowPref, true);
   registry->RegisterBooleanPref(kSpaceOwnDisplayPref, false);

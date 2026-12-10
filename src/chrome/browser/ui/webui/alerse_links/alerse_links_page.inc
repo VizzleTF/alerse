@@ -48,6 +48,17 @@ inline constexpr char kAlerseLinksHtml[] = R"HTML(<!doctype html>
     </label>
   </section>
 
+  <section class="card">
+    <h2>Google account</h2>
+    <p class="note">Google opens Gmail, Calendar, Docs and its other services
+      in the account you signed in to first. Set a Space's account, and links
+      to them from the address bar, pinned items, other apps and other sites
+      open in it, however many accounts you add. Leave it empty to let Google
+      choose.</p>
+    <ul id="accounts" class="accounts"></ul>
+    <p id="account-error" class="error" role="alert" hidden></p>
+  </section>
+
   <form id="add" class="card" novalidate>
     <h2>Add a route</h2>
     <div class="fields">
@@ -97,6 +108,14 @@ select { padding: 7px 8px; }
 }
 .routes li:first-child { border-top: 0; }
 .site { overflow-wrap: anywhere; font-weight: 500; }
+.accounts { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.accounts li {
+  display: grid;
+  grid-template-columns: minmax(6rem, 1fr) 2fr;
+  align-items: center;
+  gap: 12px;
+}
+.accounts label { margin: 0; overflow-wrap: anywhere; }
 .target { color: var(--muted); white-space: nowrap; }
 .target::before { content: "\2192\00a0"; }
 )CSS";
@@ -124,6 +143,8 @@ function render(state) {
     select.value = state.spaces[1].id;  // the first Space after Home
   }
 
+  renderAccounts(state.googleAccounts);
+
   $('empty').hidden = state.routes.length > 0;
   $('routes').replaceChildren(...state.routes.map((route) => {
     const li = document.createElement('li');
@@ -141,6 +162,48 @@ function render(state) {
       render(await sendWithPromise('removeRoute', route.pattern));
     });
     li.append(site, target, remove);
+    return li;
+  }));
+}
+
+// Rebuilt only when the Spaces change, so a field keeps focus and what is
+// typed in it.
+let accountSpaces = '';
+function renderAccounts(accounts) {
+  const key = JSON.stringify(accounts.map((space) => [space.id, space.name]));
+  if (key === accountSpaces) {
+    for (const space of accounts) {
+      const input = document.getElementById(`account-${space.id}`);
+      if (input && document.activeElement !== input) {
+        input.value = space.email;
+      }
+    }
+    return;
+  }
+  accountSpaces = key;
+  $('accounts').replaceChildren(...accounts.map((space) => {
+    const li = document.createElement('li');
+    const label = document.createElement('label');
+    label.textContent = space.name;
+    label.htmlFor = `account-${space.id}`;
+    const input = document.createElement('input');
+    input.id = `account-${space.id}`;
+    input.type = 'email';
+    input.placeholder = 'you@work.com';
+    input.autocomplete = 'off';
+    input.spellcheck = false;
+    input.value = space.email;
+    input.addEventListener('change', async () => {
+      $('account-error').hidden = true;
+      try {
+        render(await sendWithPromise('setGoogleAccount', space.id, input.value));
+        input.value = input.value.trim().toLowerCase();
+      } catch (message) {
+        $('account-error').textContent = String(message);
+        $('account-error').hidden = false;
+      }
+    });
+    li.append(label, input);
     return li;
   }));
 }

@@ -165,3 +165,4 @@ translate/language-packs.patch
 look/settings-window.patch
 agent/agent-socket.patch
 media/pip-page-visible.patch
+spaces/google-account.patch
