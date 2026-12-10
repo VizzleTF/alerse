@@ -22,10 +22,10 @@ namespace alerse {
 bool IsGoogleServiceHost(std::string_view host);
 
 // `url` opened in the account `email`, or an empty GURL when it stays as it
-// is: not a Google service, or it names an account already (authuser, or a
-// /u/N/ path other than /u/0/). /u/0/ is the first account signed in, which
-// is what a link copied from Google names when it means "mine", so it gives
-// way to `email`.
+// is: not a Google service, or it names an account already (authuser=, or
+// /u/<address>/). A /u/N/ path gives way to `email`: N is the order the
+// accounts were signed in, so a pinned /mail/u/2/ moves to another account
+// whenever one is added.
 GURL WithGoogleAccount(const GURL& url, std::string_view email);
 
 // An address as people type it (" Me@Work.com ") in its stored form

@@ -59,7 +59,10 @@ GURL WithGoogleAccount(const GURL& url, std::string_view email) {
     if (end == start) {
       continue;
     }
-    if (std::string_view(path).substr(start, end - start) != "0") {
+    // An index names whichever account was signed in N-th, which changes as
+    // accounts are added; an address names one account and is kept.
+    if (!std::ranges::all_of(std::string_view(path).substr(start, end - start),
+                             base::IsAsciiDigit<char>)) {
       return GURL();
     }
     path.erase(at, end - at);

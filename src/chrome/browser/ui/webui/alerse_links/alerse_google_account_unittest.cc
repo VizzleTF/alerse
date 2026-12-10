@@ -23,17 +23,18 @@ TEST(AlerseGoogleAccountTest, AddsTheAccount) {
             With("https://calendar.google.com"));
 }
 
-TEST(AlerseGoogleAccountTest, FirstAccountGivesWay) {
+TEST(AlerseGoogleAccountTest, AccountIndexGivesWay) {
   EXPECT_EQ("https://mail.google.com/mail/?authuser=me%40work.com#inbox",
             With("https://mail.google.com/mail/u/0/#inbox"));
   EXPECT_EQ("https://calendar.google.com/calendar/r?authuser=me%40work.com",
             With("https://calendar.google.com/calendar/u/0/r"));
   EXPECT_EQ("https://mail.google.com/mail?authuser=me%40work.com",
             With("https://mail.google.com/mail/u/0"));
+  EXPECT_EQ("https://mail.google.com/mail/?authuser=me%40work.com#inbox",
+            With("https://mail.google.com/mail/u/2/#inbox"));
 }
 
 TEST(AlerseGoogleAccountTest, KeepsAnAccountTheLinkNames) {
-  EXPECT_EQ("", With("https://mail.google.com/mail/u/1/#inbox"));
   EXPECT_EQ("", With("https://mail.google.com/mail/u/you@home.com/"));
   EXPECT_EQ("", With("https://docs.google.com/document/d/abc/edit?authuser=1"));
   EXPECT_EQ("", With("https://drive.google.com/?usp=x&authuser=you%40home.com"));

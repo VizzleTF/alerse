@@ -2433,8 +2433,10 @@ a second Google account to a Space moves every Gmail, Calendar or Docs link to t
 new one. The Link routing page sets an account for each Space; a link to a Google
 service (`mail`, `calendar`, `docs`, `drive`, `meet` and other `*.google.com` hosts
 in `alerse_google_account.cc`) then opens with `authuser=<email>` added, which
-Google reads as that account. A `/u/0/` in the path gives way to it; a link that
-names another account (`/u/1/`, `authuser=`) keeps it.
+Google reads as that account. A `/u/N/` in the path gives way to it: N is the order
+the accounts were signed in, so a pinned `mail.google.com/mail/u/2/` would move to
+another account each time one is added. A link that names an account by address
+(`/u/me@work.com/`, `authuser=`) keeps it.
 The Space menu's Google Account... (where Arc for macOS has Set Profile) opens that
 page in the settings window with the Space's field focused
 (`chrome://alerse-links/?space=<id>#google-account`); settings search finds it too.
