@@ -48,7 +48,7 @@ inline constexpr char kAlerseLinksHtml[] = R"HTML(<!doctype html>
     </label>
   </section>
 
-  <section class="card">
+  <section id="google-account" class="card">
     <h2>Google account</h2>
     <p class="note">Google opens Gmail, Calendar, Docs and its other services
       in the account you signed in to first. Set a Space's account, and links
