@@ -24,6 +24,7 @@
 #include "content/public/browser/reload_type.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/common/referrer.h"
+#include "third_party/blink/public/mojom/loader/referrer.mojom.h"
 #include "ui/base/page_transition_types.h"
 #include "url/gurl.h"
 #include "url/origin.h"
@@ -86,7 +87,7 @@ class GoogleAccountThrottle : public content::NavigationThrottle {
                                                   std::string());
               }
             },
-            contents->GetWeakPtr(), url, handle->GetReferrer(),
+            contents->GetWeakPtr(), url, content::Referrer(handle->GetReferrer()),
             handle->GetPageTransition()));
     return CANCEL_AND_IGNORE;
   }
