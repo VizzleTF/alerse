@@ -3306,10 +3306,13 @@ void AlerseSidebarView::ScheduleRebuild() {
     HideSplitDropZones();
     rebuild_after_drag_ = false;
   }
-  if (row_held_) {
+  // A row is held only while the button is down: a row deleted, hidden or
+  // covered by a popup before its release never gets that release.
+  if (row_held_ && GetWidget() && GetWidget()->IsMouseButtonDown()) {
     rebuild_after_release_ = true;
     return;
   }
+  row_held_ = false;
   weak_factory_.InvalidateWeakPtrs();
   rebuild_pending_ = true;
   base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
