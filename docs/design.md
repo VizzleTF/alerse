@@ -2435,6 +2435,9 @@ service (`mail`, `calendar`, `docs`, `drive`, `meet` and other `*.google.com` ho
 in `alerse_google_account.cc`) then opens with `authuser=<email>` added, which
 Google reads as that account. A `/u/0/` in the path gives way to it; a link that
 names another account (`/u/1/`, `authuser=`) keeps it.
+The Space menu's Google Account... (where Arc for macOS has Set Profile) opens that
+page in the settings window with the Space's field focused
+(`chrome://alerse-links/?space=<id>#google-account`); settings search finds it too.
 
 Only links from outside Google are changed: the address bar, pinned items, other
 apps and other sites, and a redirect from a site that is not Google. Navigations

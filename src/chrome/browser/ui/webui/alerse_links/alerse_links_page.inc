@@ -226,7 +226,17 @@ for (const [id, name] of [['peek', 'peek'], ['little-window', 'littleWindow']]) 
   });
 }
 
-sendWithPromise('getState').then(render);
+// The Space menu's Google Account... opens this page with ?space=<id>.
+sendWithPromise('getState').then((state) => {
+  render(state);
+  const space = new URLSearchParams(location.search).get('space');
+  const input = space === null ? null :
+      document.getElementById(`account-${space}`);
+  if (input) {
+    input.scrollIntoView({block: 'center'});
+    input.focus();
+  }
+});
 )JS";
 
 #endif  // CHROME_BROWSER_UI_WEBUI_ALERSE_LINKS_ALERSE_LINKS_PAGE_INC_
