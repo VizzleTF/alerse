@@ -1,0 +1,15 @@
+--- a/content/browser/web_contents/web_contents_impl.cc
++++ b/content/browser/web_contents/web_contents_impl.cc
+@@ -5292,8 +5292,11 @@
+   // "disable rendering" optimization, since it still needs to drive the video,
+   // and possibly other elements on the page like canvas, to keep the picture in
+   // picture window up to date.
++  // Alerse: a page whose video is in picture-in-picture is being watched, so
++  // it is visible to its scripts too; Twitch's player resumes a paused video
++  // only in a visible page, which kept the window's Play from working.
+   if (visibility == Visibility::VISIBLE || visible_capturer_count_ > 0 ||
+-      web_contents_visible_in_vr) {
++      web_contents_visible_in_vr || has_picture_in_picture_video_) {
+     return PageVisibilityState::kVisible;
+   } else if ((!did_first_set_visible_ && initially_hidden_but_painting_) ||
+              hidden_capturer_count_ > 0 || has_picture_in_picture_video_ ||
