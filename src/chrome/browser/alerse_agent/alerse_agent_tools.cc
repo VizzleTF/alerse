@@ -453,20 +453,28 @@ void AgentTools::Run(Call call) {
 
 void AgentTools::Ask(std::u16string title,
                      std::u16string message,
-                     base::OnceCallback<void(bool)> answered) {
-  questions_.push_back(
-      {std::move(title), std::move(message), std::move(answered)});
+                     base::OnceCallback<void(bool)> answered,
+                     base::RepeatingCallback<bool()> settled) {
+  questions_.push_back({std::move(title), std::move(message),
+                        std::move(answered), std::move(settled)});
   if (!asking_) {
     AskNext();
   }
 }
 
 void AgentTools::AskNext() {
+  // Set first: an answer run here that asks again only queues its question.
+  asking_ = true;
+  while (!questions_.empty() && questions_.front().settled &&
+         questions_.front().settled.Run()) {
+    Question question = std::move(questions_.front());
+    questions_.pop_front();
+    std::move(question.answered).Run(true);
+  }
   if (questions_.empty()) {
     asking_ = false;
     return;
   }
-  asking_ = true;
   const std::vector<BrowserWindowInterface*> windows = NormalWindows();
   // Over the window the user looks at; alone when no window is open.
   gfx::NativeWindow parent =
@@ -513,7 +521,26 @@ void AgentTools::Require(const std::string& client,
   }
   Ask(l10n_util::GetStringFUTF16(IDS_ALERSE_AGENT_ASK_TITLE,
                                  base::UTF8ToUTF16(client), SpaceName(space)),
-      std::move(question), std::move(done));
+      std::move(question),
+      base::BindOnce(
+          [](std::string client, std::string space, Access needed,
+             base::OnceCallback<void(bool)> done, bool yes) {
+            if (yes) {
+              LocalState()->SetDict(
+                  kAgentClientsPref,
+                  WithSpaceAccess(
+                      LocalState()->GetDict(kAgentClientsPref).Clone(), client,
+                      space, needed));
+            }
+            std::move(done).Run(yes);
+          },
+          client, SpaceId(space), needed, std::move(done)),
+      base::BindRepeating(
+          [](base::WeakPtr<AgentTools> self, std::string client,
+             base::FilePath space, Access needed) {
+            return self && self->AccessOf(client, space) >= needed;
+          },
+          weak_factory_.GetWeakPtr(), client, space, needed));
 }
 
 void AgentTools::WithAgentSpace(base::OnceCallback<void(Profile*)> done) {
