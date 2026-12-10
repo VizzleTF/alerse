@@ -37,9 +37,12 @@ Without `--translate-script-url`, `TranslateScript` hands `translate.js` Alerse'
 library (`alerse_translate_element.h`) in place of Google's Translate Element. That
 library translates the page through the Translator API, blocks on screen first. A
 block whose children are all inline goes as HTML, which Bergamot translates while
-keeping the tags; other text goes node by node. Translation is offered by
-default, the context menu has "Translate to", and Blink lets the translate
-isolated world create a translator without a user gesture.
+keeping the tags; other text goes node by node. The context menu has
+"Translate to", and Blink lets the translate isolated world create a
+translator without a user gesture. Alerse does not offer to translate by
+itself: `translate.enabled` stays off, as in ungoogled-chromium, so the bubble
+opens only from the menu (2026-12-10: the bubble popped up on pages in
+languages the owner reads). Settings > Languages turns the offer back on.
 
 ## Consequences
 
