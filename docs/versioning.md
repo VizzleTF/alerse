@@ -61,6 +61,7 @@ stamped Chromium version: `alerse_<tag>_...`.
 | 0.1.29 | macOS (pre-release) | 157.0.8103.7829 | No crash when the mouse moves over the top of the command bar's suggestions on macOS (opening, editing or copying the address); Windows did not have the crash and stays on 0.1.28 |
 | 0.1.30 | none | 158.0.8127.8830 | Tagged but not published: the Windows build failed at `gn gen` on Chromium 158 |
 | 0.1.31 | Windows | 158.0.8127.8831 | Chromium 158.0.8127.88 (ungoogled-chromium-windows 158.0.8127.88-1.1): Chrome 158's security fixes, 21 of them critical. A settings window with a sidebar and search; a built-in MCP server through which agents on the computer list and open Spaces' tabs and organize pinned tabs; the next Space opens on the display the window is on; deleting a folder closes its items' tabs at once; fixes for aborts in Space swipes, the settings window and agent shutdown. macOS stays on 157 (0.1.29) |
+| 0.1.32 | Windows | 158.0.8127.8832 | A Space can have its own Google account (Google pages open signed in as it, `/u/N/` bookmarks included); the browser no longer offers to translate pages by itself; Windows updates install unattended; the MCP server on Windows, and a yes to open or read in a Space holds; a folder closed from its row hides its open tabs; a page with its video in picture-in-picture counts as visible; a row's hold ends with the mouse button. macOS stays on 157 (0.1.29) |
 
 Linux gets the changes from 0.1.2 on with its first release on Chromium 157.
 
