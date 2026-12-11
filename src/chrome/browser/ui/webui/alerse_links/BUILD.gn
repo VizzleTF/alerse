@@ -2,16 +2,31 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+source_set("google_account") {
+  sources = [
+    "alerse_google_account.cc",
+    "alerse_google_account.h",
+  ]
+  public_deps = [ "//url" ]
+  deps = [
+    "//base",
+    "//net",
+  ]
+}
+
 source_set("alerse_links") {
   sources = [
     "../alerse_common/alerse_page_style.inc",
     "../alerse_common/alerse_settings_nav.inc",
+    "alerse_google_account_throttle.cc",
+    "alerse_google_account_throttle.h",
     "alerse_links_page.inc",
     "alerse_links_ui.cc",
     "alerse_links_ui.h",
   ]
   public_deps = [ "//content/public/browser" ]
   deps = [
+    ":google_account",
     "//base",
     "//chrome/browser/profiles:profile",
     "//chrome/browser/ui/browser_window",
@@ -19,6 +34,17 @@ source_set("alerse_links") {
     "//components/prefs",
     "//components/tab_groups",
     "//components/tabs:public",
+    "//ui/base",
+    "//url",
+  ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+  sources = [ "alerse_google_account_unittest.cc" ]
+  deps = [
+    ":google_account",
+    "//testing/gtest",
     "//url",
   ]
 }

@@ -39,12 +39,14 @@
 #include "chrome/browser/profiles/profile_metrics.h"
 #include "chrome/browser/ui/tabs/alerse_space_folder.h"
 #include "chrome/browser/ui/tabs/alerse_space_list.h"
+#include "chrome/browser/ui/tabs/alerse_settings_window.h"
 #include "chrome/browser/ui/tabs/alerse_space_registry.h"
 #include "chrome/browser/ui/tabs/alerse_window_stack.h"
 #include "chrome/browser/ui/bookmarks/bookmark_editor.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "ui/events/event.h"
 #include "base/files/file_path.h"
+#include "base/strings/escape.h"
 #include "base/memory/weak_ptr.h"
 #include "ui/base/clipboard/clipboard_format_type.h"
 #include "ui/base/dragdrop/drag_drop_types.h"
@@ -156,6 +158,7 @@ constexpr int kRenameSpaceCommand = 6;
 constexpr int kNewSplitCommand = 7;
 constexpr int kChangeIconCommand = 8;
 constexpr int kToggleFoldersCommand = 9;
+constexpr int kGoogleAccountCommand = 10;
 // A folder's open state (alerse_sidebar_view.cc).
 constexpr char kFolderOpenMetaKey[] = "arcomium.open";
 #if BUILDFLAG(IS_MAC)
@@ -1527,6 +1530,10 @@ void AlerseSpaceSwitcher::ShowSpaceMenu(
                        l10n_util::GetStringUTF16(IDS_ALERSE_RENAME_SPACE));
   menu_model_->AddItem(kEditColorCommand,
                        l10n_util::GetStringUTF16(IDS_ALERSE_EDIT_THEME_COLOR));
+  // Where Arc for macOS has Set Profile: the Google account the Space opens
+  // Google's services in (alerse_google_account.h).
+  menu_model_->AddItem(kGoogleAccountCommand,
+                       l10n_util::GetStringUTF16(IDS_ALERSE_SPACE_GOOGLE_ACCOUNT));
   menu_model_->AddSeparator(ui::NORMAL_SEPARATOR);
   menu_model_->AddItem(kNewFolderCommand,
                        l10n_util::GetStringUTF16(IDS_ALERSE_NEW_FOLDER));
@@ -1750,6 +1757,20 @@ void AlerseSpaceSwitcher::ExecuteCommand(int command_id, int event_flags) {
   }
   if (command_id == kToggleFoldersCommand) {
     ToggleMenuSpaceFolders();
+    return;
+  }
+  if (command_id == kGoogleAccountCommand) {
+    // The Link routing page names Home "" and another Space by its
+    // profile's directory (alerse_link_routes.h).
+    const base::FilePath path = PathOfSpace(menu_space_);
+    const std::string id = alerse::IsHomeSpacePath(path)
+                               ? std::string()
+                               : path.BaseName().AsUTF8Unsafe();
+    alerse::ShowSettingsWindow(
+        browser_->GetProfile(),
+        GURL("chrome://alerse-links/?space=" +
+             base::EscapeQueryParamValue(id, /*use_plus=*/false) +
+             "#google-account"));
   }
 }
 

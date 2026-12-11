@@ -120,6 +120,7 @@ const SETTINGS = [
   ['Site permissions', 'camera microphone location notifications pop-ups site settings', 'chrome://settings/content'],
   ['Passwords', 'password manager passkeys logins', 'chrome://password-manager/'],
   ['Link routing', 'route links spaces from other apps air traffic control', 'chrome://alerse-links/'],
+  ['Google account', 'gmail calendar docs drive meet authuser default account space email', 'chrome://alerse-links/#google-account'],
   ['Keyboard shortcuts', 'keys hotkeys shortcuts', 'chrome://alerse-shortcuts/'],
   ['Sync', 'sync devices account 24 words server end-to-end encryption', 'chrome://alerse-sync/'],
   ['Boosts', 'site style css zap dark font', 'chrome://alerse-boost/'],

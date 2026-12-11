@@ -12,6 +12,7 @@
 
 #include "base/functional/bind.h"
 #include "base/memory/ref_counted_memory.h"
+#include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
@@ -19,6 +20,7 @@
 #include "chrome/browser/ui/tabs/alerse_link_routes.h"
 #include "chrome/browser/ui/tabs/alerse_space_registry.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
+#include "chrome/browser/ui/webui/alerse_links/alerse_google_account.h"
 #include "components/tab_groups/tab_group_visual_data.h"
 #include "components/tabs/public/tab_group.h"
 #include "content/public/browser/web_ui.h"
@@ -116,6 +118,10 @@ void AlerseLinksHandler::RegisterMessages() {
       base::BindRepeating(&AlerseLinksHandler::HandleRemoveRoute,
                           base::Unretained(this)));
   web_ui()->RegisterMessageCallback(
+      "setGoogleAccount",
+      base::BindRepeating(&AlerseLinksHandler::HandleSetGoogleAccount,
+                          base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
       "setLinkOption",
       base::BindRepeating(&AlerseLinksHandler::HandleSetLinkOption,
                           base::Unretained(this)));
@@ -129,6 +135,25 @@ void AlerseLinksHandler::HandleSetLinkOption(const base::ListValue& args) {
     RejectJavascriptCallback(args[0], base::Value("unknown option"));
     return;
   }
+  ResolveJavascriptCallback(args[0], BuildState());
+}
+
+// [callback, spaceId, email]: the Space's Google account; "" clears it.
+void AlerseLinksHandler::HandleSetGoogleAccount(const base::ListValue& args) {
+  AllowJavascript();
+  if (args.size() != 3 || !args[1].is_string() || !args[2].is_string()) {
+    RejectJavascriptCallback(args[0], base::Value("bad arguments"));
+    return;
+  }
+  const std::string email = alerse::NormalizeGoogleAccount(args[2].GetString());
+  if (email.empty() && !base::TrimWhitespaceASCII(args[2].GetString(),
+                                                  base::TRIM_ALL)
+                            .empty()) {
+    RejectJavascriptCallback(
+        args[0], base::Value("Enter an email address, such as you@work.com."));
+    return;
+  }
+  alerse::SetGoogleAccount(args[1].GetString(), email);
   ResolveJavascriptCallback(args[0], BuildState());
 }
 
@@ -156,8 +181,18 @@ base::DictValue AlerseLinksHandler::BuildState() const {
                           .Set("space", route.space)
                           .Set("name", name));
   }
+  // Only Spaces that are there: an account of a deleted one does nothing.
+  base::ListValue account_list;
+  for (const alerse::SpaceInfo& space : alerse::ListSpaces()) {
+    const std::string id = alerse::LinkRouteSpaceOf(space.path);
+    account_list.Append(base::DictValue()
+                            .Set("id", id)
+                            .Set("name", base::UTF16ToUTF8(space.name))
+                            .Set("email", alerse::GetGoogleAccount(id)));
+  }
   return base::DictValue()
       .Set("spaces", std::move(space_list))
+      .Set("googleAccounts", std::move(account_list))
       .Set("routes", std::move(route_list))
       .Set("options", alerse::LinkOptions());
 }

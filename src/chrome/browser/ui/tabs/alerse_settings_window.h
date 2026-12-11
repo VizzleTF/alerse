@@ -10,13 +10,17 @@
 // window, or bring forward the one already open. A popup has no tab strip
 // and stays out of the Space window stacks (alerse_window_stack.h).
 
+#include <string>
+
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
 #include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
 #include "components/tabs/public/tab_interface.h"
+#include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/web_contents.h"
+#include "content/public/common/referrer.h"
 #include "ui/base/base_window.h"
 #include "ui/base/page_transition_types.h"
 #include "ui/base/window_open_disposition.h"
@@ -49,16 +53,27 @@ inline BrowserWindowInterface* FindSettingsWindow(Profile* profile) {
   return found;
 }
 
-inline void ShowSettingsWindow(Profile* profile) {
+// `page` is the settings page to show; an open window goes to it too, unless
+// it is the default, which keeps the page the window shows.
+inline void ShowSettingsWindow(
+    Profile* profile,
+    const GURL& page = GURL("chrome://alerse-settings/")) {
   if (!profile || profile->IsOffTheRecord()) {
     return;
   }
   if (BrowserWindowInterface* open = FindSettingsWindow(profile)) {
+    tabs::TabInterface* tab = open->GetActiveTabInterface();
+    if (tab && tab->GetContents() &&
+        page != GURL("chrome://alerse-settings/")) {
+      tab->GetContents()->GetController().LoadURL(
+          page, content::Referrer(), ui::PAGE_TRANSITION_AUTO_TOPLEVEL,
+          std::string());
+    }
     open->GetWindow()->Show();
     open->GetWindow()->Activate();
     return;
   }
-  NavigateParams params(profile, GURL("chrome://alerse-settings/"),
+  NavigateParams params(profile, page,
                         ui::PAGE_TRANSITION_AUTO_TOPLEVEL);
   params.disposition = WindowOpenDisposition::kNewPopup;
   params.window_features.bounds.set_width(kSettingsWindowWidth);

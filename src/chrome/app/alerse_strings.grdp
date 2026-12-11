@@ -313,6 +313,9 @@
     <message name="IDS_ALERSE_RENAME_SPACE" desc="Space menu item: rename the Space.">
       Rename Space…
     </message>
+    <message name="IDS_ALERSE_SPACE_GOOGLE_ACCOUNT" desc="Space menu item: choose the Google account that Gmail, Calendar, Docs and other Google services open in for this Space.">
+      Google Account…
+    </message>
     <if expr="use_titlecase">
       <message name="IDS_ALERSE_SPACE_EDITOR_TITLE" desc="In Title Case: window title of the dialog that renames a Space (Rename Space).">
         Edit Space Name

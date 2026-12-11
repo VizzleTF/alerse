@@ -1,0 +1,33 @@
+diff --git a/chrome/browser/chrome_content_browser_client_navigation_throttles.cc b/chrome/browser/chrome_content_browser_client_navigation_throttles.cc
+index 08db8cb..0e1640b 100644
+--- a/chrome/browser/chrome_content_browser_client_navigation_throttles.cc
++++ b/chrome/browser/chrome_content_browser_client_navigation_throttles.cc
+@@ -48,6 +48,7 @@
+ #include "chrome/browser/ui/web_applications/navigation_capturing_redirection_throttle.h"
+ #include "chrome/browser/ui/tabs/alerse_peek.h"
+ #include "chrome/browser/ui/webui/alerse_boost/alerse_boosts.h"
++#include "chrome/browser/ui/webui/alerse_links/alerse_google_account_throttle.h"
+ #include "chrome/browser/ui/webui/alerse_webkit/alerse_protected_video.h"
+ #include "chrome/common/chrome_features.h"
+ #include "chrome/common/chrome_switches.h"
+@@ -310,6 +311,8 @@ void CreateAndAddChromeThrottlesForNavigation(
+     alerse::MaybeAddPeekThrottle(registry);
+     // Alerse: the tab's boost helper, which restyles its pages.
+     alerse::MaybeAttachBoosts(registry);
++    // Alerse: a link to a Google service opens in the Space's Google account.
++    alerse::MaybeAddGoogleAccountThrottle(registry);
+ 
+     // Appends the X-Geo header to the navigation request if needed.
+     if (auto throttle =
+diff --git a/chrome/test/BUILD.gn b/chrome/test/BUILD.gn
+index 1650c47..1bcd902 100644
+--- a/chrome/test/BUILD.gn
++++ b/chrome/test/BUILD.gn
+@@ -3174,6 +3174,7 @@ test("unit_tests") {
+       "//chrome/browser/ui/webui/ai_overlay_dialog:unit_tests",
+       "//chrome/browser/ui/webui/app_management:unit_tests",
+       "//chrome/browser/ui/webui/alerse_import:unit_tests",
++      "//chrome/browser/ui/webui/alerse_links:unit_tests",
+       "//chrome/browser/ui/webui/bookmarks:unit_tests",
+       "//chrome/browser/ui/webui/browser_command:unit_tests",
+       "//chrome/browser/ui/webui/commerce:unit_tests",
