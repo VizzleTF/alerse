@@ -294,6 +294,19 @@ class PeekPanel : public views::View,
     return std::move(contents_);
   }
 
+  // Closes the page with its window, before the window's compositor goes:
+  // the closed widget keeps its views until the host is deleted, and a page
+  // that navigates meanwhile attaches to a layer with no compositor (CHECK
+  // in BrowserCompositorMac::SetParentUiLayer).
+  void DropContents() {
+    if (!contents_) {
+      return;
+    }
+    web_view_->SetWebContents(nullptr);
+    contents_->SetDelegate(nullptr);
+    contents_.reset();
+  }
+
   bool HasPage() const {
     return contents_ && !contents_->GetLastCommittedURL().is_empty();
   }
@@ -538,6 +551,9 @@ class PeekHost : public views::WidgetDelegate, public views::WidgetObserver {
 
   void OnWidgetDestroying(views::Widget* widget) override {
     if (widget == widget_.get()) {
+      if (panel_) {
+        panel_->DropContents();
+      }
       panel_ = nullptr;
       parent_observation_.Reset();
       own_observation_.Reset();
