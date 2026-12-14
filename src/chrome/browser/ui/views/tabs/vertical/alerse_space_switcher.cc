@@ -1387,9 +1387,13 @@ void AlerseSpaceSwitcher::Rebuild() {
     alerse::UpdateSpaceCopy(own, name, icon, color);
     alerse::RecordSpaceId(profile);
     if (self.home) {
-      // Home's bookmarks carry the list of Spaces to the other devices.
-      alerse::UpdateSpaceList(
-          BookmarkModelFactory::GetForBrowserContext(profile), profile);
+      // Home's bookmarks carry the list of Spaces and the shared settings to
+      // the other devices.
+      bookmarks::BookmarkModel* home_bookmarks =
+          BookmarkModelFactory::GetForBrowserContext(profile);
+      alerse::UpdateSpaceList(home_bookmarks, profile);
+      alerse::BrowserSettingsWatcher::WatchHome(home_bookmarks);
+      alerse::SyncBrowserSettings(home_bookmarks);
     }
   }
   // An incognito window is outside the stacks and shows no Spaces.
