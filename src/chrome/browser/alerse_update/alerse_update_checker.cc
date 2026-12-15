@@ -357,7 +357,7 @@ void UpdateChecker::MaybeInstall() {
   }
   int bucket = local_state_->GetInteger(kUpdateBucket);
   if (bucket < 0 || bucket > 99) {
-    bucket = base::RandInt(0, 99);
+    bucket = base::RandIntInclusive(0, 99);
     local_state_->SetInteger(kUpdateBucket, bucket);
   }
   auto_update_ = std::make_unique<AutoUpdate>(
