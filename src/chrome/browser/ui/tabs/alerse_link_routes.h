@@ -120,8 +120,14 @@ inline bool SetLinkOption(std::string_view name, bool on) {
   return true;
 }
 
+// Local State: the synced settings (alerse_space_list.h,
+// SyncBrowserSettings) as this device and the account last agreed on them,
+// JSON; empty before the first sync.
+inline constexpr char kSettingsSeenPref[] = "alerse.sync.settings_seen";
+
 inline void RegisterLinkRoutesLocalState(PrefRegistrySimple* registry) {
   registry->RegisterListPref(kLinkRoutesPref);
+  registry->RegisterStringPref(kSettingsSeenPref, std::string());
   registry->RegisterDictionaryPref(kGoogleAccountsPref);
   registry->RegisterBooleanPref(kPeekPref, true);
   registry->RegisterBooleanPref(kLittleWindowPref, true);
