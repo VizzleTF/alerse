@@ -1,0 +1,89 @@
+diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
+index 80eefcb..55969cb 100644
+--- a/chrome/browser/ui/views/frame/browser_view.cc
++++ b/chrome/browser/ui/views/frame/browser_view.cc
+@@ -4897,6 +4897,17 @@ int BrowserView::NonClientHitTest(const gfx::Point& point) {
+     }
+   }
+ 
++  // Alerse: the frame's strip above the page card is a title bar, as in
++  // Arc: it drags the window and a double click zooms or maximizes it.
++  if (multi_contents_view_ && multi_contents_view_->GetVisible()) {
++    gfx::Point test_point(point);
++    if (ConvertedHitTest(parent(), multi_contents_view_, &test_point) &&
++        test_point.y() < multi_contents_view_->alerse_page_insets().top()) {
++      // HTNOWHERE, so the frame tests its window controls first.
++      return HTNOWHERE;
++    }
++  }
++
+   // If the point's y coordinate is below the top of the topmost view and
+   // otherwise within the bounds of this view, the point is considered to be
+   // within the client area.
+diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/browser/ui/views/location_bar/location_bar_view.cc
+index 854cb78..9aa4aae 100644
+--- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
++++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
+@@ -1105,6 +1105,30 @@ void LocationBarView::OnAlerseIconFetched(const gfx::Image& icon) {
+   SchedulePaint();
+ }
+ 
++bool LocationBarView::IsAlersePositionInWindowCaption(
++    const gfx::Point& point) const {
++  if (!IsAlerseCenteredIdle() || alerse_pill_bounds_.IsEmpty()) {
++    return false;
++  }
++  // The address pill and the buttons beside it, with a little room around
++  // the 16 px buttons, take clicks; the rest of the bar is the title bar.
++  constexpr int kButtonSlop = 4;
++  if (alerse_pill_bounds_.Contains(point)) {
++    return false;
++  }
++  for (const views::View* button : {alerse_copy_button_.get(),
++                                    alerse_site_button_.get()}) {
++    if (button && button->GetVisible()) {
++      gfx::Rect bounds = button->bounds();
++      bounds.Outset(kButtonSlop);
++      if (bounds.Contains(point)) {
++        return false;
++      }
++    }
++  }
++  return true;
++}
++
+ bool LocationBarView::IsAlerseCenteredIdle() const {
+   return alerse_centered_ && alerse_compact_ && !omnibox_view_->HasFocus();
+ }
+diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.h b/chrome/browser/ui/views/location_bar/location_bar_view.h
+index 7074ea7..3dcf50a 100644
+--- a/chrome/browser/ui/views/location_bar/location_bar_view.h
++++ b/chrome/browser/ui/views/location_bar/location_bar_view.h
+@@ -335,6 +335,9 @@ class LocationBarView
+   // a pill centred on the toolbar between a copy-link button and the site
+   // settings button.
+   void SetAlerseCentered(bool centered);
++  // Alerse: whether `point` is in the empty top bar around the centred
++  // address, which drags the window as a title bar does.
++  bool IsAlersePositionInWindowCaption(const gfx::Point& point) const;
+   // Alerse: while in Arc's command bar the address row is the top of its
+   // panel.
+   void SetAlerseCommandBar(bool command_bar);
+diff --git a/chrome/browser/ui/views/toolbar/toolbar_view.cc b/chrome/browser/ui/views/toolbar/toolbar_view.cc
+index d0d748a..ad9501e 100644
+--- a/chrome/browser/ui/views/toolbar/toolbar_view.cc
++++ b/chrome/browser/ui/views/toolbar/toolbar_view.cc
+@@ -285,6 +285,13 @@ bool IsPositionInWindowCaptionForView(const views::View* view,
+         views::IsViewClass<ToolbarDivider>(child)) {
+       return true;
+     }
++    // Alerse: Arc for Windows' top bar is mostly the location bar, which
++    // shows only a centred address pill while not edited; the space around
++    // it drags the window instead of focusing the omnibox.
++    if (const auto* location_bar = views::AsViewClass<LocationBarView>(child)) {
++      return location_bar->IsAlersePositionInWindowCaption(
++          views::View::ConvertPointToTarget(view, child, point));
++    }
+     // The point hit an interactive control (button, location bar, etc.).
+     return false;
+   }
