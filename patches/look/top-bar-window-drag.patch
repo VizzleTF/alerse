@@ -21,7 +21,7 @@ index 80eefcb..55969cb 100644
    // otherwise within the bounds of this view, the point is considered to be
    // within the client area.
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-index 854cb78..9aa4aae 100644
+index 854cb78..1d250d6 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
 @@ -1105,6 +1105,30 @@ void LocationBarView::OnAlerseIconFetched(const gfx::Image& icon) {
@@ -54,6 +54,19 @@ index 854cb78..9aa4aae 100644
 +
  bool LocationBarView::IsAlerseCenteredIdle() const {
    return alerse_centered_ && alerse_compact_ && !omnibox_view_->HasFocus();
+ }
+@@ -2447,6 +2471,12 @@ void LocationBarView::OnPaintBorder(gfx::Canvas* canvas) {
+ }
+ 
+ bool LocationBarView::OnMousePressed(const ui::MouseEvent& event) {
++  // Alerse: a press on the top bar around the centred address is the title
++  // bar's. Left unhandled, Windows moves the window, and maximizes it on a
++  // double click, instead of the omnibox taking focus.
++  if (IsAlersePositionInWindowCaption(event.location())) {
++    return false;
++  }
+   return omnibox_view_->OnMousePressed(
+       AdjustMouseEventLocationForOmniboxView(event));
  }
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.h b/chrome/browser/ui/views/location_bar/location_bar_view.h
 index 7074ea7..3dcf50a 100644
