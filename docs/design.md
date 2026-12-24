@@ -2334,9 +2334,25 @@ No new sync data types are needed. Each Space syncs these types in its own chain
 | Space settings | `PREFERENCES` (syncable prefs) |
 | History and its deletions, tabs sent to a device | `HISTORY`, `HISTORY_DELETE_DIRECTIVE`, `SEND_TAB_TO_SELF`, encrypted with the chain's passphrase; deletions reach other devices without Google's web history |
 | Passwords, extensions | their standard types |
+| Link routes, each Space's Google account, Peek and the Little window | `BOOKMARKS` of Home's chain (`alerse.settings` on Home's Space folder), below |
 
-Link routes (`alerse.link_routes` in `Local State`) and import bookkeeping
-(`arcomium.import_key`, `arcomium.import_folders`) stay local.
+Import bookkeeping (`arcomium.import_key`, `arcomium.import_folders`), keyboard
+shortcuts, the Agent switch and "Keep each Space on its display" stay local: they
+depend on the device.
+
+**Shared settings.** Link routes, Google accounts, Peek and the Little window are
+`Local State` prefs, shared by every Space, which no chain carries. Home's Space folder
+carries them as the meta info `alerse.settings`, as it carries the list of Spaces
+(`SyncBrowserSettings` in `alerse_space_list.h`, the form in
+`alerse_settings_sync.h`). On a device a route names its Space by the profile's
+directory, which differs between devices; synced, by the Space's id, and Home by "".
+`alerse.sync.settings_seen` keeps what the device and the account last agreed on: the
+side that changed since wins. On a device's first sync, or when both changed, the two
+are merged: the account's routes and accounts, plus this device's routes of other
+sites and accounts of other Spaces. A route to a Space that is still being made on
+this device waits for it; one to a Space deleted on any device is dropped. Sync runs
+when home's window is built, when one of these prefs changes and when home's bookmarks
+bring a new copy.
 
 ### Order of work
 
@@ -2424,10 +2440,11 @@ loading the Space's profile if it was not open (`alerse_link_router.h`). A link 
 to a Space that was deleted opens in the Space shown, and the Link routing page shows
 the name the Space had. Links clicked inside pages stay in their Space, same as Arc.
 
-Routes are the `Local State` pref `alerse.link_routes`, shared by every Space and not
-synced: a route names its Space by the profile's directory (`Profile 1`; empty for
-Home), which differs between devices. The profile pref `arcomium.link_routes` of 0.1
-is not read.
+Routes are the `Local State` pref `alerse.link_routes`, shared by every Space: a route
+names its Space by the profile's directory (`Profile 1`; empty for Home), which
+differs between devices. They sync through Home's chain with the Space's id in place
+of the directory ([Sync](#sync), shared settings). The profile pref
+`arcomium.link_routes` of 0.1 is not read.
 
 ### Google account of a Space
 

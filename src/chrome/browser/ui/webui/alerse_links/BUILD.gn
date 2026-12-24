@@ -14,6 +14,11 @@ source_set("google_account") {
   ]
 }
 
+source_set("settings_sync") {
+  sources = [ "alerse_settings_sync.h" ]
+  public_deps = [ "//base" ]
+}
+
 source_set("alerse_links") {
   sources = [
     "../alerse_common/alerse_page_style.inc",
@@ -41,9 +46,13 @@ source_set("alerse_links") {
 
 source_set("unit_tests") {
   testonly = true
-  sources = [ "alerse_google_account_unittest.cc" ]
+  sources = [
+    "alerse_google_account_unittest.cc",
+    "alerse_settings_sync_unittest.cc",
+  ]
   deps = [
     ":google_account",
+    ":settings_sync",
     "//testing/gtest",
     "//url",
   ]
