@@ -71,7 +71,7 @@ index b6de9f3..ef8555b 100644
    struct DropInfo;
  
 diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-index f80f8d4..0704272 100644
+index f80f8d4..8449044 100644
 --- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
 +++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
 @@ -21,7 +21,11 @@
@@ -102,7 +102,16 @@ index f80f8d4..0704272 100644
    for (int command : {IDC_BACK, IDC_FORWARD, IDC_RELOAD}) {
      chrome::RemoveCommandObserver(browser_, command, this);
    }
-@@ -339,6 +345,7 @@ void VerticalTabStripTopContainer::OnBoundsChanged(
+@@ -312,6 +318,8 @@ void VerticalTabStripTopContainer::VisibilityChanged(views::View* starting_from,
+   } else {
+     iph_timer_.Stop();
+   }
++  // Alerse: the toolbar's extensions are here only while this is drawn.
++  ScheduleUpdateExtensions();
+ }
+ 
+ void VerticalTabStripTopContainer::MaybeShowTabGroupsMovedIPH() {
+@@ -339,6 +347,7 @@ void VerticalTabStripTopContainer::OnBoundsChanged(
  
  void VerticalTabStripTopContainer::AddedToWidget() {
    InvalidateLayout();
@@ -110,7 +119,7 @@ index f80f8d4..0704272 100644
  }
  
  views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
-@@ -477,6 +484,18 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
+@@ -477,6 +486,18 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
      const int row_x[2] = {grid.first_row_x, grid.second_row_x};
      const int row_center[2] = {grid.first_row_center,
                                 grid.first_row_center + kArcHeaderPitch};
@@ -129,7 +138,7 @@ index f80f8d4..0704272 100644
      for (size_t row = 0; row < 2; ++row) {
        for (size_t i = 0; i < 3; ++i) {
          if (!rows[row][i]) {
-@@ -698,7 +717,8 @@ bool VerticalTabStripTopContainer::IsPositionInWindowCaption(
+@@ -698,7 +719,8 @@ bool VerticalTabStripTopContainer::IsPositionInWindowCaption(
    for (views::View* arc_button :
         {arc_logo_button_.get(), arc_sidebar_button_.get(),
          arc_downloads_button_.get(), arc_back_button_.get(),
@@ -139,7 +148,7 @@ index f80f8d4..0704272 100644
      if (arc_button && IsHitInView(arc_button, point)) {
        return false;
      }
-@@ -783,6 +803,7 @@ void VerticalTabStripTopContainer::SetToolbarHeightForLayout(
+@@ -783,6 +805,7 @@ void VerticalTabStripTopContainer::SetToolbarHeightForLayout(
      return;
    }
    toolbar_height_ = toolbar_height;
@@ -147,18 +156,12 @@ index f80f8d4..0704272 100644
    InvalidateLayout(/*avoid_propagate_during_layout=*/true);
  }
  
-@@ -846,5 +867,80 @@ int VerticalTabStripTopContainer::GetBaselineMinHeight() const {
+@@ -846,5 +869,74 @@ int VerticalTabStripTopContainer::GetBaselineMinHeight() const {
    return std::max(toolbar_height_, min_height);
  }
  
 +void VerticalTabStripTopContainer::RemovedFromWidget() {
 +  ReturnExtensions();
-+}
-+
-+void VerticalTabStripTopContainer::VisibilityChanged(
-+    views::View* starting_from,
-+    bool is_visible) {
-+  ScheduleUpdateExtensions();
 +}
 +
 +void VerticalTabStripTopContainer::ChildPreferredSizeChanged(
@@ -229,7 +232,7 @@ index f80f8d4..0704272 100644
  BEGIN_METADATA(VerticalTabStripTopContainer)
  END_METADATA
 diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h
-index ce26720..da706ec 100644
+index ce26720..5f2d95e 100644
 --- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h
 +++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h
 @@ -7,12 +7,15 @@
@@ -258,12 +261,11 @@ index ce26720..da706ec 100644
    METADATA_HEADER(VerticalTabStripTopContainer, views::View)
  
   public:
-@@ -60,6 +64,13 @@ class VerticalTabStripTopContainer : public views::View,
+@@ -60,6 +64,12 @@ class VerticalTabStripTopContainer : public views::View,
    // this view moves the buttons within it.
    void OnBoundsChanged(const gfx::Rect& previous_bounds) override;
    void AddedToWidget() override;
 +  void RemovedFromWidget() override;
-+  void VisibilityChanged(views::View* starting_from, bool is_visible) override;
 +  void ChildPreferredSizeChanged(views::View* child) override;
 +
 +  // views::ViewObserver: the extensions' placeholder goes with the toolbar
@@ -272,7 +274,7 @@ index ce26720..da706ec 100644
  
    // Alerse: the Arc header's app menu and downloads buttons, which stand in
    // for the toolbar's while it hides.
-@@ -120,6 +131,14 @@ class VerticalTabStripTopContainer : public views::View,
+@@ -120,6 +130,14 @@ class VerticalTabStripTopContainer : public views::View,
    // Returns the preferred size of `combo_button_` when laid out horizontally.
    gfx::Size GetComboButtonPreferredSize() const;
  
@@ -287,7 +289,7 @@ index ce26720..da706ec 100644
    // Calculates the width of the visible buttons and returns the sum along with
    // the padding between them.
    int GetPreferredWidth() const;
-@@ -142,6 +161,10 @@ class VerticalTabStripTopContainer : public views::View,
+@@ -142,6 +160,10 @@ class VerticalTabStripTopContainer : public views::View,
    raw_ptr<views::View> arc_back_button_ = nullptr;
    raw_ptr<views::View> arc_forward_button_ = nullptr;
    raw_ptr<views::View> arc_reload_button_ = nullptr;
@@ -298,7 +300,7 @@ index ce26720..da706ec 100644
  
    base::CallbackListSubscription expand_on_hover_subscription_;
  
-@@ -169,6 +192,7 @@ class VerticalTabStripTopContainer : public views::View,
+@@ -169,6 +191,7 @@ class VerticalTabStripTopContainer : public views::View,
        views::LayoutOrientation::kHorizontal;
  
    base::OneShotTimer iph_timer_;

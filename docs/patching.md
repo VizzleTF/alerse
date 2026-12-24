@@ -182,6 +182,11 @@ changed under the patches:
 - In `src/`: `ToolbarActionsModel::GetPinnedActionIds()` returns a span,
   `TabStripModel::UpdateTabInSplit()` takes tab handles, and
   `ExecuteAddToNewSplitCommand()` is private, so the sidebar runs `CommandAddToSplit`.
+- `VerticalTabStripTopContainer` overrides `VisibilityChanged()` itself, for an in-product
+  help timer. `extensions/extensions-in-header-row.patch` adds its call there instead of
+  a second override.
+- `tab_strip_model.cc` no longer gets `webui_url_constants.h` through another header;
+  `spaces/empty-space.patch` includes it.
 
 ## iOS patches
 
