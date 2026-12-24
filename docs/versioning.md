@@ -64,6 +64,7 @@ stamped Chromium version: `alerse_<tag>_...`.
 | 0.1.32 | none | 158.0.8127.8832 | Tagged but not published: the Windows build failed to compile (`base::RandInt` is `base::RandIntInclusive` in Chromium 158) |
 | 0.1.33 | Windows, macOS (pre-release) | 158.0.8127.8833 | Chromium 158.0.8127.88 on macOS too (from 157). What 0.1.32 was to ship: a Space can have its own Google account (Google pages open signed in as it, `/u/N/` bookmarks included); the browser no longer offers to translate pages by itself; a yes to the MCP server to open or read in a Space holds; a folder closed from its row hides its open tabs; a page with its video in picture-in-picture counts as visible; a row's hold ends with the mouse button; Windows builds again on Chromium 158 |
 | 0.1.34 | Windows, macOS (pre-release) | 158.0.8127.8834 | Same Chromium. The empty part of the top bar drags the window and a double click there maximizes it; no more abort when the theme changes after the site controls or the Boost panel were open, or when a page starts to navigate as Peek or the Little window closes; link routes, each Space's Google account, Peek and the Little window sync between devices |
+| 0.1.35 | Windows, macOS (pre-release) | 159.0.8154.11235 | Chromium 159.0.8154.112 (ungoogled-chromium-windows and ungoogled-chromium-macos 159.0.8154.112-1.1), with Chrome 159's security fixes. No new Alerse features |
 
 Linux gets the changes from 0.1.2 on with its first release on Chromium 157.
 
