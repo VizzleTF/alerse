@@ -175,7 +175,8 @@ changed under the patches:
 - The vertical tab strip's segmented control is gone, and the references to it in the
   Arc header patches with it.
 - The sidebar's flyout constants are renamed (`kFlyoutShowMs` is `kShortExpandShowMs`).
-- `kCurrentDataVersion` is 219 (`look/search-engine.patch`): 218 is taken by Chromium.
+- `kCurrentDataVersion` is 219 (`look/search-engine.patch`): Alerse already shipped 218, and
+  the engine list changed again.
 - Chromium turned the Topics API off itself, so its hunk is dropped.
 - `IDS_TRANSLATE_BUBBLE_REVERT` is gone; Alerse has its own `IDS_ALERSE_TRANSLATE_REVERT`.
 - In `src/`: `ToolbarActionsModel::GetPinnedActionIds()` returns a span,
