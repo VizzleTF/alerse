@@ -55,6 +55,7 @@
 #include "ui/gfx/paint_vector_icon.h"
 #include "ui/menus/simple_menu_model.h"
 #include "ui/views/accessibility/view_accessibility.h"
+#include "chrome/browser/ui/views/tabs/vertical/alerse_bubble.h"
 #include "chrome/browser/ui/views/tabs/vertical/alerse_motion.h"
 #include "ui/views/background.h"
 #include "ui/views/border.h"
@@ -1315,8 +1316,7 @@ views::Widget* Show(views::View* anchor,
   view->set_arrow_x(anchor_in_screen.CenterPoint().x() -
                     SiteControlsBubble::PanelLeft(anchor_in_screen));
   g_shown = delegate->SetContentsView(std::move(view));
-  views::Widget* widget = views::BubbleDialogDelegate::CreateBubbleDeprecated(
-      std::move(delegate), views::Widget::InitParams::NATIVE_WIDGET_OWNS_WIDGET);
+  views::Widget* widget = alerse::CreateSelfOwnedBubble(std::move(delegate));
 #if BUILDFLAG(IS_MAC)
   // Arc's vibrancy: the panel blurs what is behind it.
   alerse::BlurBehindPopover(widget);

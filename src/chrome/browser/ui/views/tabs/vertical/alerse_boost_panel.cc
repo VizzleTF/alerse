@@ -19,6 +19,7 @@
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/tabs/alerse_boost.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
+#include "chrome/browser/ui/views/tabs/vertical/alerse_bubble.h"
 #include "chrome/browser/ui/views/tabs/vertical/alerse_motion.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/web_contents.h"
@@ -109,8 +110,7 @@ void ShowBoostPanel(BrowserWindowInterface* browser) {
   delegate->set_corner_radius(12);
   delegate->SetInitiallyFocusedView(web_view.get());
   delegate->SetContentsView(std::move(web_view));
-  views::Widget* widget = views::BubbleDialogDelegate::CreateBubbleDeprecated(
-      std::move(delegate), views::Widget::InitParams::NATIVE_WIDGET_OWNS_WIDGET);
+  views::Widget* widget = CreateSelfOwnedBubble(std::move(delegate));
   shown.widget = widget->GetWeakPtr();
   shown.tab = tab_id;
   shown.tab_deactivates = tab->RegisterWillDeactivate(

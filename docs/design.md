@@ -1666,6 +1666,9 @@ message names never meet and no WebUI runs in a subframe.
   The footer has the connection (opens page info) and a horizontal "..." on a darker
   disc with site settings, extension site access and extension management. The panel
   closes when its tab closes or leaves the page.
+  It and the Boost panel are bubbles that delete their delegate with their widget
+  (`alerse::CreateSelfOwnedBubble()`, `alerse_bubble.h`): a delegate left behind
+  crashed the browser on the window's next theme change.
 
 ### Keyboard shortcuts
 
