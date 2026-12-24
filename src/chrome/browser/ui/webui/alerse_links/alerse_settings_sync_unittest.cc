@@ -76,9 +76,9 @@ TEST(AlerseSettingsSyncTest, ChangedSideWins) {
   // Nothing synced yet.
   EXPECT_EQ(a, Reconcile(std::nullopt, std::nullopt, a));
   // Changed here.
-  EXPECT_EQ(b, Reconcile(a, a, b));
+  EXPECT_EQ(b, Reconcile(a.Clone(), a.Clone(), b));
   // Changed on another device.
-  EXPECT_EQ(b, Reconcile(b, a, a));
+  EXPECT_EQ(b, Reconcile(b.Clone(), a.Clone(), a));
 }
 
 TEST(AlerseSettingsSyncTest, FirstSyncMergesAndAccountWins) {
@@ -96,7 +96,7 @@ TEST(AlerseSettingsSyncTest, FirstSyncMergesAndAccountWins) {
                 "google_accounts": {"work-id": "me@work.com",
                                     "": "me@home.com"},
                 "peek": false, "little_window": true})"),
-            Reconcile(remote, std::nullopt, local));
+            Reconcile(remote.Clone(), std::nullopt, local));
 }
 
 }  // namespace
