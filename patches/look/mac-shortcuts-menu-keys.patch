@@ -1,7 +1,8 @@
 diff --git a/chrome/browser/global_keyboard_shortcuts_mac.h b/chrome/browser/global_keyboard_shortcuts_mac.h
+index e8801d1..c23cd55 100644
 --- a/chrome/browser/global_keyboard_shortcuts_mac.h
 +++ b/chrome/browser/global_keyboard_shortcuts_mac.h
-@@ -80,6 +80,10 @@
+@@ -80,6 +80,10 @@ bool EventUsesPerformKeyEquivalent(NSEvent* event);
  bool GetDefaultMacAcceleratorForCommandId(int command_id,
                                            ui::Accelerator* accelerator);
  
@@ -13,9 +14,10 @@ diff --git a/chrome/browser/global_keyboard_shortcuts_mac.h b/chrome/browser/glo
  const std::vector<KeyboardShortcutData>& GetShortcutsNotPresentInMainMenu();
  
 diff --git a/chrome/browser/global_keyboard_shortcuts_mac.mm b/chrome/browser/global_keyboard_shortcuts_mac.mm
+index 93ac4be..d89c283 100644
 --- a/chrome/browser/global_keyboard_shortcuts_mac.mm
 +++ b/chrome/browser/global_keyboard_shortcuts_mac.mm
-@@ -286,3 +286,13 @@
+@@ -286,3 +286,13 @@ bool GetDefaultMacAcceleratorForCommandId(int command_id,
      *accelerator = *default_nsmenu_equivalent;
    return default_nsmenu_equivalent != nullptr;
  }

@@ -1,6 +1,8 @@
+diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
+index 7abe00f..d9b44c4 100644
 --- a/chrome/browser/ui/views/frame/browser_view.cc
 +++ b/chrome/browser/ui/views/frame/browser_view.cc
-@@ -1249,8 +1249,14 @@
+@@ -1263,8 +1263,14 @@ gfx::Rect BrowserView::GetFindBarBoundingBox() const {
    // platform, as Arc's pill does, never under the location bar.
  
    // Alerse: inside the page card: the find bar started above the card's top

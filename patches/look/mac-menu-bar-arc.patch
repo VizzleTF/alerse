@@ -1,8 +1,8 @@
 diff --git a/chrome/app/chrome_command_ids.h b/chrome/app/chrome_command_ids.h
-index 9a253e6..4101c55 100644
+index 0de379c..18604c9 100644
 --- a/chrome/app/chrome_command_ids.h
 +++ b/chrome/app/chrome_command_ids.h
-@@ -309,6 +309,10 @@
+@@ -310,6 +310,10 @@
  #define IDC_ALERSE_EXPAND_SPLIT 40405
  #define IDC_ALERSE_FOCUS_SPLIT_1 40406
  #define IDC_ALERSE_FOCUS_SPLIT_2 40407
@@ -14,10 +14,10 @@ index 9a253e6..4101c55 100644
  // Spell-check
  #define IDC_SPELLCHECK_SUGGESTION_0     41000
 diff --git a/chrome/browser/app_controller_mac.mm b/chrome/browser/app_controller_mac.mm
-index a057e3e..9c1092f 100644
+index eac7949..8a67753 100644
 --- a/chrome/browser/app_controller_mac.mm
 +++ b/chrome/browser/app_controller_mac.mm
-@@ -1134,11 +1134,8 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
+@@ -1136,11 +1136,8 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
    _verticalTabSubscription = {};
  
    if (browser->GetType() == BrowserWindowInterface::Type::TYPE_NORMAL) {
@@ -57,7 +57,7 @@ index acbc5ee..0be8423 100644
  
  }  // namespace
 diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/cocoa/main_menu_builder.mm
-index 0a857be..5f6a171 100644
+index 2f7ca66..595cc5f 100644
 --- a/chrome/browser/ui/cocoa/main_menu_builder.mm
 +++ b/chrome/browser/ui/cocoa/main_menu_builder.mm
 @@ -16,6 +16,10 @@
@@ -413,7 +413,7 @@ index 73db64b..db5618e 100644
  
  - (NSMenuItem*)createItemWithTitle:(NSString*)title action:(SEL)sel {
 diff --git a/chrome/browser/ui/views/frame/browser_native_widget_mac.mm b/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
-index 52849eb..0b9a2b8 100644
+index 0dd1ed1..dc8a5d0 100644
 --- a/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
 +++ b/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
 @@ -16,6 +16,16 @@
@@ -539,7 +539,7 @@ index 52849eb..0b9a2b8 100644
      case IDC_TOGGLE_VERTICAL_TABS_COLLAPSE: {
        // Alerse: Arc's View menu says Hide Sidebar or Show Sidebar.
        const tabs::VerticalTabStripStateController* controller =
-@@ -679,6 +776,27 @@ bool BrowserNativeWidgetMac::ExecuteCommand(
+@@ -689,6 +786,27 @@ bool BrowserNativeWidgetMac::ExecuteCommand(
  
    BrowserWindowInterface* browser = browser_view_->browser();
  
@@ -568,10 +568,10 @@ index 52849eb..0b9a2b8 100644
      if (auto* controller =
              tabs::VerticalTabStripStateController::From(browser)) {
 diff --git a/chrome/browser/ui/views/tabs/vertical/BUILD.gn b/chrome/browser/ui/views/tabs/vertical/BUILD.gn
-index 9146b1c..78421aa 100644
+index ea7cc7a..c95883f 100644
 --- a/chrome/browser/ui/views/tabs/vertical/BUILD.gn
 +++ b/chrome/browser/ui/views/tabs/vertical/BUILD.gn
-@@ -138,6 +138,18 @@ source_set("impl") {
+@@ -135,6 +135,18 @@ source_set("impl") {
      "//chrome/browser/ui/tabs/alert:tab_alert",
      "//chrome/browser/ui/views/tabs/common:impl",
    ]

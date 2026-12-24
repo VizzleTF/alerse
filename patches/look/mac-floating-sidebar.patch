@@ -14,7 +14,7 @@ index ef79f80..409f91d 100644
  inline constexpr int kVerticalTabStripCollapseSnapWidth =
      (kVerticalTabStripUncollapsedMinWidth + kVerticalTabStripCollapsedWidth) /
 diff --git a/chrome/browser/ui/views/frame/browser_native_widget_mac.mm b/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
-index dcc59fb..52849eb 100644
+index f29b709..0dd1ed1 100644
 --- a/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
 +++ b/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
 @@ -439,6 +439,16 @@ void BrowserNativeWidgetMac::ValidateUserInterfaceItem(
@@ -34,7 +34,7 @@ index dcc59fb..52849eb 100644
      case IDC_SHOW_AS_TAB: {
        // Hide this menu option if the window is tabbed or is the devtools
        // window.
-@@ -1243,3 +1253,28 @@ void BrowserNativeWidgetMac::UpdateBackgroundColor() {
+@@ -1253,3 +1263,28 @@ void BrowserNativeWidgetMac::UpdateBackgroundColor() {
          [NSColor colorWithSRGBRed:r green:g blue:b alpha:1.0].CGColor;
    }
  }
@@ -64,10 +64,10 @@ index dcc59fb..52849eb 100644
 +
 +}  // namespace alerse
 diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
-index e8e9928..14fe3aa 100644
+index 23a0023..4078a0a 100644
 --- a/chrome/browser/ui/views/frame/browser_view.cc
 +++ b/chrome/browser/ui/views/frame/browser_view.cc
-@@ -1486,7 +1486,13 @@ bool BrowserView::ShouldDrawWebAppFrameToolbar() const {
+@@ -1502,7 +1502,13 @@ bool BrowserView::ShouldDrawWebAppFrameToolbar() const {
  }
  
  bool BrowserView::IsAlerseSidebarShown() const {
@@ -82,10 +82,10 @@ index e8e9928..14fe3aa 100644
  
  views::View* BrowserView::GetAlerseAppMenuAnchor() {
 diff --git a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
-index f7b137b..64403dd 100644
+index cf856a1..6db9066 100644
 --- a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
 +++ b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
-@@ -788,7 +788,13 @@ int BrowserViewTabbedLayoutImpl::GetCollapsedVerticalTabStripRelativeTop()
+@@ -792,7 +792,13 @@ int BrowserViewTabbedLayoutImpl::GetCollapsedVerticalTabStripRelativeTop()
  
    // Try to align with toolbar. But if it's not visible, then don't.
    if (!delegate().IsToolbarVisible()) {
@@ -118,7 +118,7 @@ index f7b137b..64403dd 100644
        if (layout_data_->window_state == WindowState::kFullscreenWithToolbar &&
            layout_data_->separator_info.adjust_for_missing_separator) {
 diff --git a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
-index 528c8ae..1de0796 100644
+index 1faa0a9..05d3891 100644
 --- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
 +++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
 @@ -16,7 +16,9 @@
@@ -171,8 +171,8 @@ index 528c8ae..1de0796 100644
    layout.child_layouts.push_back(
        {.child_view = top_button_container_.get(),
         .visible = true,
-@@ -515,6 +522,13 @@ views::ProposedLayout VerticalTabStripRegionView::CalculateProposedLayout(
-                                     .bounds = organizer_bounds});
+@@ -517,6 +524,13 @@ views::ProposedLayout VerticalTabStripRegionView::CalculateProposedLayout(
+          .bounds = organizer_bounds});
    }
  
 +  // Alerse: Arc for macOS' hidden sidebar shows nothing until it floats.
@@ -185,7 +185,7 @@ index 528c8ae..1de0796 100644
    return layout;
  }
  
-@@ -955,6 +969,7 @@ void VerticalTabStripRegionView::OnCollapseStateChanged(
+@@ -945,6 +959,7 @@ void VerticalTabStripRegionView::OnCollapseStateChanged(
    if (tab_strip_view()) {
      tab_strip_view()->SetCollapsedState(collapsed);
    }
@@ -193,7 +193,7 @@ index 528c8ae..1de0796 100644
  
    if ((state == tabs::VerticalTabStripCollapseState::kCollapsing) ||
        (state == tabs::VerticalTabStripCollapseState::kExpanded &&
-@@ -975,7 +990,12 @@ void VerticalTabStripRegionView::OnCollapseStateChanged(
+@@ -965,7 +980,12 @@ void VerticalTabStripRegionView::OnCollapseStateChanged(
  
    if (state == tabs::VerticalTabStripCollapseState::kExpanded ||
        state == tabs::VerticalTabStripCollapseState::kCollapsed) {
@@ -207,7 +207,7 @@ index 528c8ae..1de0796 100644
    }
  }
  
-@@ -1161,6 +1181,7 @@ void VerticalTabStripRegionView::ResetExpandOnHoverTimers() {
+@@ -1179,6 +1199,7 @@ void VerticalTabStripRegionView::ResetExpandOnHoverTimers() {
  
  void VerticalTabStripRegionView::AnimateExpandOnHover(bool expand) {
    is_expanded_on_hover_ = expand;
@@ -215,10 +215,10 @@ index 528c8ae..1de0796 100644
    ResetExpandOnHoverTimers();
  
    if (expand) {
-@@ -1253,6 +1274,18 @@ void VerticalTabStripRegionView::OnActiveTabChanged(
-     const tabs::TabInterface* active_tab) {
+@@ -1272,6 +1293,18 @@ void VerticalTabStripRegionView::OnActiveTabChanged(
    BaseTabStripRegionView::OnActiveTabChanged(active_tab);
    omnibox_tab_helper_observation_.Reset();
+   OnOmniboxPopupVisibilityChanged(false);
 +  // Alerse: with no page to show (an empty Space's blank tab), Arc for
 +  // macOS keeps its hidden sidebar floating.
 +  const bool blank =
@@ -234,7 +234,7 @@ index 528c8ae..1de0796 100644
  
    if (active_tab) {
      OmniboxTabHelper* const tab_helper =
-@@ -1265,3 +1298,47 @@ void VerticalTabStripRegionView::OnActiveTabChanged(
+@@ -1284,3 +1317,47 @@ void VerticalTabStripRegionView::OnActiveTabChanged(
  
  BEGIN_METADATA(VerticalTabStripRegionView)
  END_METADATA
@@ -283,7 +283,7 @@ index 528c8ae..1de0796 100644
 +  canvas->DrawRoundRect(panel, kRadius - 0.5f, flags);
 +}
 diff --git a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
-index 5c8d5a6..cf03c42 100644
+index 6abb590..d34de2e 100644
 --- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
 +++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
 @@ -9,8 +9,10 @@
@@ -297,7 +297,7 @@ index 5c8d5a6..cf03c42 100644
  #include "base/time/time.h"
  #include "base/timer/timer.h"
  #include "chrome/browser/ui/animation/browser_animation_types.h"
-@@ -139,6 +141,12 @@ class VerticalTabStripRegionView final
+@@ -138,6 +140,12 @@ class VerticalTabStripRegionView final
    }
  
    bool is_expanded_on_hover() const { return is_expanded_on_hover_; }
@@ -310,7 +310,7 @@ index 5c8d5a6..cf03c42 100644
    ShadowFrameView* shadow_frame() { return shadow_frame_; }
    int uncollapsed_width() const {
      return target_collapse_state_.uncollapsed_width;
-@@ -207,6 +215,9 @@ class VerticalTabStripRegionView final
+@@ -210,6 +218,9 @@ class VerticalTabStripRegionView final
    void CalculateMouseVelocityForExpandOnHover();
    void ResetExpandOnHoverTimers();
    void AnimateExpandOnHover(bool expand);
@@ -320,7 +320,7 @@ index 5c8d5a6..cf03c42 100644
  
    void RegisterExpandOnHoverLock(VerticalTabStripExpandOnHoverLock* lock);
    void UnregisterExpandOnHoverLock(VerticalTabStripExpandOnHoverLock* lock);
-@@ -274,6 +285,9 @@ class VerticalTabStripRegionView final
+@@ -277,6 +288,9 @@ class VerticalTabStripRegionView final
    int keep_expanded_lock_count_ = 0;
    std::unique_ptr<ExpandOnHoverLock> omnibox_open_lock_;
    std::unique_ptr<ExpandOnHoverLock> link_drag_lock_;
@@ -330,9 +330,9 @@ index 5c8d5a6..cf03c42 100644
    base::flat_set<raw_ptr<VerticalTabStripExpandOnHoverLock>> hover_locks_;
  
    std::unique_ptr<TabHoverCardController::ScopedHideHoverCardLock>
-@@ -290,6 +304,20 @@ class VerticalTabStripRegionView final
-   base::OneShotTimer mouse_exit_timer_;
- 
+@@ -296,6 +310,20 @@ class VerticalTabStripRegionView final
+   // popup/bubble focus handoffs) before collapsing expand-on-hover.
+   base::OneShotTimer paint_as_active_timer_;
    base::CallbackListSubscription paint_as_active_subscription_;
 +  base::WeakPtrFactory<VerticalTabStripRegionView> alerse_weak_factory_{
 +      this};
@@ -373,10 +373,10 @@ index cae065c..f8651a9 100644
    raw_ptr<actions::ActionItem> root_action_item_ = nullptr;
    raw_ptr<AlerseSpaceSwitcher> space_switcher_ = nullptr;
 diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-index be67a02..4626df8 100644
+index a0faa0a..320d46b 100644
 --- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
 +++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-@@ -475,8 +475,9 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
+@@ -485,8 +485,9 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
            ? host_size.width()
            : parent()->GetAvailableSize(this).width().value_or(0);
  
@@ -388,7 +388,7 @@ index be67a02..4626df8 100644
    const bool is_collapsing =
        state_controller_ && state_controller_->GetCollapseState() ==
                                 tabs::VerticalTabStripCollapseState::kCollapsing;
-@@ -608,6 +609,11 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
+@@ -607,6 +608,11 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
          gfx::Point edge =
              window->GetWindowBoundsInScreen().origin() +
              gfx::Vector2d(kArcMacFirstCenterX, kArcMacRowCenterY);
@@ -400,7 +400,7 @@ index be67a02..4626df8 100644
          views::View::ConvertPointFromScreen(this, &edge);
          first_x = edge.x();
          center_y = edge.y();
-@@ -1009,6 +1015,13 @@ void VerticalTabStripTopContainer::SetCaptionButtonWidthForLayout(
+@@ -977,6 +983,13 @@ void VerticalTabStripTopContainer::SetCaptionButtonWidthForLayout(
    InvalidateLayout(/*avoid_propagate_during_layout=*/true);
  }
  
@@ -415,10 +415,10 @@ index be67a02..4626df8 100644
      bool is_exiting_expand_on_hover) {
    if (is_exiting_expand_on_hover_ == is_exiting_expand_on_hover) {
 diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h
-index 3f82cf2..366a402 100644
+index 1441f76..2a8be71 100644
 --- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h
 +++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h
-@@ -122,6 +122,9 @@ class VerticalTabStripTopContainer : public views::View,
+@@ -123,6 +123,9 @@ class VerticalTabStripTopContainer : public views::View,
    void SetToolbarHeightForLayout(int toolbar_height);
    void SetCaptionButtonWidthForLayout(int caption_button_width);
    void SetIsExitingExpandOnHoverForLayout(bool is_exiting_expand_on_hover);
@@ -428,7 +428,7 @@ index 3f82cf2..366a402 100644
    bool WillWrapDueToOverflow(int available_width) const;
  
   private:
-@@ -191,6 +194,7 @@ class VerticalTabStripTopContainer : public views::View,
+@@ -184,6 +187,7 @@ class VerticalTabStripTopContainer : public views::View,
    // rendered inside of it becaused that area is reserved for outside UI
    // elements.
    int caption_button_width_ = 0;

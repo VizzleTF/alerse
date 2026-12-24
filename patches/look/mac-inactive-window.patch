@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/color/chrome_color_mixers.cc b/chrome/browser/ui/color/chrome_color_mixers.cc
-index 0f572e0..3ce9109 100644
+index d68cede..85c918a 100644
 --- a/chrome/browser/ui/color/chrome_color_mixers.cc
 +++ b/chrome/browser/ui/color/chrome_color_mixers.cc
-@@ -25,6 +25,7 @@
+@@ -24,6 +24,7 @@
  #include "ui/color/color_id.h"
  #include "ui/color/color_mixer.h"
  #include "ui/color/color_recipe.h"
@@ -10,7 +10,7 @@ index 0f572e0..3ce9109 100644
  #include "ui/color/color_provider.h"
  #include "ui/color/color_provider_key.h"
  #include "chrome/browser/ui/color/new_tab_page_color_mixer.h"
-@@ -163,6 +164,21 @@ void AddChromeColorMixers(ui::ColorProvider* provider,
+@@ -142,6 +143,21 @@ void AddChromeColorMixers(ui::ColorProvider* provider,
      mixer[ui::kColorFrameInactive] = {*key.app_background_color};
    }
  
@@ -33,10 +33,10 @@ index 0f572e0..3ce9109 100644
      key.custom_theme->AddColorMixers(provider, key);
    }
 diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
-index 14fe3aa..a5864b5 100644
+index 4078a0a..210e698 100644
 --- a/chrome/browser/ui/views/frame/browser_view.cc
 +++ b/chrome/browser/ui/views/frame/browser_view.cc
-@@ -431,6 +431,19 @@ using web_modal::WebContentsModalDialogHost;
+@@ -433,6 +433,19 @@ using web_modal::WebContentsModalDialogHost;
  
  namespace {
  
@@ -56,7 +56,7 @@ index 14fe3aa..a5864b5 100644
  // The visible height of the shadow above the tabs. Clicks in this area are
  // treated as clicks to the frame, rather than clicks to the tab.
  const int kTabShadowSize = 2;
-@@ -6174,6 +6187,14 @@ void BrowserView::PaintAsActiveChanged() {
+@@ -6267,6 +6280,14 @@ void BrowserView::PaintAsActiveChanged() {
    if (web_app_frame_toolbar()) {
      web_app_frame_toolbar()->SetPaintAsActive(is_active);
    }
@@ -186,7 +186,7 @@ index 91d39ce..516ace3 100644
    flags.setAntiAlias(true);
    flags.setColor(card_color);
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-index 3e2be56..bdd8393 100644
+index af75d01..5ed7151 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
 @@ -78,6 +78,7 @@
@@ -197,7 +197,7 @@ index 3e2be56..bdd8393 100644
  #include "chrome/browser/ui/views/frame/browser_view.h"
  #include "chrome/browser/ui/views/location_bar/content_setting_image_view.h"
  #include "chrome/browser/ui/views/location_bar/location_bar_layout.h"
-@@ -696,9 +697,24 @@ void LocationBarView::AddedToWidget() {
+@@ -743,9 +744,24 @@ void LocationBarView::AddedToWidget() {
      focus_manager_ = GetFocusManager();
      focus_manager_->AddFocusChangeListener(this);
    }
@@ -222,7 +222,7 @@ index 3e2be56..bdd8393 100644
    // No-op unless registered (see above).
    if (focus_manager_) {
      focus_manager_->RemoveFocusChangeListener(this);
-@@ -901,10 +917,24 @@ void LocationBarView::SetAlerseCommandBar(bool command_bar) {
+@@ -948,10 +964,24 @@ void LocationBarView::SetAlerseCommandBar(bool command_bar) {
    if (command_bar && !alerse_info_button_) {
      // Arc's (i): a dark disc with the info glyph, opening the site's
      // controls.
@@ -247,7 +247,7 @@ index 3e2be56..bdd8393 100644
      info->SetBackground(views::CreateRoundedRectBackground(
          SkColorSetRGB(0x02, 0x02, 0x02), 12));
      info->SetTooltipText(
-@@ -1160,8 +1190,10 @@ void LocationBarView::OnPaintBackground(gfx::Canvas* canvas) {
+@@ -1207,8 +1237,10 @@ void LocationBarView::OnPaintBackground(gfx::Canvas* canvas) {
      if (!selected_keyword_view_->GetVisible()) {
  #if BUILDFLAG(IS_MAC)
        // Alerse: Arc for macOS' sits 24 pt into the panel, a point below
@@ -260,7 +260,7 @@ index 3e2be56..bdd8393 100644
  #else
        canvas->DrawImageInt(magnifier, 20 - 6, (height() - 16) / 2 + 1);
  #endif
-@@ -1170,9 +1202,11 @@ void LocationBarView::OnPaintBackground(gfx::Canvas* canvas) {
+@@ -1217,9 +1249,11 @@ void LocationBarView::OnPaintBackground(gfx::Canvas* canvas) {
      // Arc's sidebar: a dim magnifier 12 px in, before "Search...".
  #if BUILDFLAG(IS_MAC)
      // Alerse: on macOS 10 pt in and a shade brighter than the text.
@@ -273,7 +273,7 @@ index 3e2be56..bdd8393 100644
      canvas->DrawImageInt(magnifier, 10, (height() - 16) / 2);
  #else
      const gfx::ImageSkia magnifier = gfx::CreateVectorIcon(
-@@ -1496,7 +1530,13 @@ void LocationBarView::Layout(PassKey) {
+@@ -1533,7 +1567,13 @@ void LocationBarView::Layout(PassKey) {
      // Alerse: Arc for macOS' "Search..." starts 34 pt into the field, a
      // point smaller than the address and grey.
      constexpr int kTextInset = 34;
@@ -288,7 +288,7 @@ index 3e2be56..bdd8393 100644
      // Arc's is medium weight.
      omnibox_view_->set_placeholder_font_list(
          omnibox_view_->GetFontList().DeriveWithSizeDelta(-1).DeriveWithWeight(
-@@ -1515,18 +1555,35 @@ void LocationBarView::Layout(PassKey) {
+@@ -1552,18 +1592,35 @@ void LocationBarView::Layout(PassKey) {
      constexpr int kTextInset = 51 - 6;
  #if BUILDFLAG(IS_MAC)
      omnibox_view_->SetPlaceholderTextColorId(kColorOmniboxForegroundDisabled);
@@ -328,7 +328,7 @@ index 3e2be56..bdd8393 100644
      }
      const int text_end =
          hint_width ? width() - kAlerseHintEndInset - hint_width - 8
-@@ -1547,7 +1604,7 @@ void LocationBarView::Layout(PassKey) {
+@@ -1584,7 +1641,7 @@ void LocationBarView::Layout(PassKey) {
        text_x = selected_keyword_view_->bounds().right() + 4;
      }
      omnibox_view_->SetBounds(
@@ -337,7 +337,7 @@ index 3e2be56..bdd8393 100644
          std::max(0, std::min(omnibox_view_->bounds().right(), text_end) -
                          text_x),
          omnibox_view_->height());
-@@ -1977,8 +2034,7 @@ void LocationBarView::RefreshBackground() {
+@@ -2092,8 +2149,7 @@ void LocationBarView::RefreshBackground() {
      // Alerse: Arc for macOS' sidebar field, a shade off the frame with
      // 12 pt corners (#2F2F2F on #161616), #39393A under the pointer.
      background_color_ = color_utils::BlendTowardMaxContrast(
@@ -348,10 +348,10 @@ index 3e2be56..bdd8393 100644
          views::CreateRoundedRectBackground(background_color_, 12));
  #endif
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.h b/chrome/browser/ui/views/location_bar/location_bar_view.h
-index 027e043..5d62f63 100644
+index e74f922..570b95d 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.h
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.h
-@@ -602,6 +602,9 @@ class LocationBarView
+@@ -630,6 +630,9 @@ class LocationBarView
    raw_ptr<LocationIconView> location_icon_view_ = nullptr;
    bool alerse_compact_ = false;
    bool alerse_hovered_ = false;
@@ -362,10 +362,10 @@ index 027e043..5d62f63 100644
    bool alerse_command_bar_ = false;
    bool alerse_command_bar_compact_ = false;
 diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-index 6a5ef6a..a8ace0c 100644
+index 6c16640..de0edce 100644
 --- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
 +++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-@@ -26,6 +26,7 @@
+@@ -27,6 +27,7 @@
  #include "base/memory/weak_ptr.h"
  #include "base/task/sequenced_task_runner.h"
  #include "chrome/browser/ui/views/extensions/extensions_toolbar_desktop.h"
@@ -373,7 +373,7 @@ index 6a5ef6a..a8ace0c 100644
  #include "chrome/browser/ui/views/frame/browser_view.h"
  #include "chrome/browser/ui/views/toolbar/toolbar_view.h"
  #include "chrome/browser/ui/views/frame/layout/browser_view_layout_params.h"
-@@ -160,6 +161,11 @@ class ArcMoreButton : public views::Button,
+@@ -159,6 +160,11 @@ class ArcMoreButton : public views::Button,
                             : SkColorSetRGB(0x26, 0x26, 0x26));
        canvas->DrawRoundRect(
            gfx::RectF(0.5f, open_ ? -0.5f : 0, 27, open_ ? 28 : 27), 6, flags);
@@ -385,7 +385,7 @@ index 6a5ef6a..a8ace0c 100644
      }
      const gfx::PointF center =
          gfx::RectF(GetLocalBounds()).CenterPoint() + gfx::Vector2dF(0, -0.5f);
-@@ -174,7 +180,10 @@ class ArcMoreButton : public views::Button,
+@@ -173,7 +179,10 @@ class ArcMoreButton : public views::Button,
        }
        return;
      }

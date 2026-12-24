@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/renderer_context_menu/render_view_context_menu.cc b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
-index 9768541..91c7fc6 100644
+index 3b1a5b6..33db1ab 100644
 --- a/chrome/browser/renderer_context_menu/render_view_context_menu.cc
 +++ b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
-@@ -2928,7 +2928,10 @@ void RenderViewContextMenu::AppendMediaRouterItem() {
+@@ -2999,7 +2999,10 @@ void RenderViewContextMenu::AppendMediaRouterItem() {
  }
  
  void RenderViewContextMenu::AppendReadAnythingItem() {
@@ -15,7 +15,7 @@ index 9768541..91c7fc6 100644
      return;
    }
 diff --git a/chrome/browser/ui/accelerator_table.cc b/chrome/browser/ui/accelerator_table.cc
-index e0426c2..4331ea3 100644
+index 2c7790a..511f17d 100644
 --- a/chrome/browser/ui/accelerator_table.cc
 +++ b/chrome/browser/ui/accelerator_table.cc
 @@ -201,8 +201,7 @@ constexpr AcceleratorMapping kDesktopOnlyAcceleratorMap[] = {

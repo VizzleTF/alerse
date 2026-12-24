@@ -1,7 +1,8 @@
 diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
+index 844434f..f4c902e 100644
 --- a/chrome/browser/ui/views/frame/browser_view.cc
 +++ b/chrome/browser/ui/views/frame/browser_view.cc
-@@ -3745,6 +3745,14 @@
+@@ -3821,6 +3821,14 @@ std::u16string BrowserView::GetWindowTitle() const {
        !space.empty()) {
      return space;
    }

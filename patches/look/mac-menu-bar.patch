@@ -1,8 +1,8 @@
 diff --git a/chrome/app/chrome_command_ids.h b/chrome/app/chrome_command_ids.h
-index 4ca80ff..8a0ab4f 100644
+index 05150b5..fbcb5a4 100644
 --- a/chrome/app/chrome_command_ids.h
 +++ b/chrome/app/chrome_command_ids.h
-@@ -290,6 +290,16 @@
+@@ -291,6 +291,16 @@
  #define IDC_ALERSE_IMPORT 40391
  // Alerse: opens the page of the newer release the update check found.
  #define IDC_ALERSE_UPDATE 40392
@@ -20,10 +20,10 @@ index 4ca80ff..8a0ab4f 100644
  // Spell-check
  #define IDC_SPELLCHECK_SUGGESTION_0     41000
 diff --git a/chrome/browser/ui/browser_command_controller.cc b/chrome/browser/ui/browser_command_controller.cc
-index 99fe2ac..0212c6a 100644
+index 4b1566d..ed17af1 100644
 --- a/chrome/browser/ui/browser_command_controller.cc
 +++ b/chrome/browser/ui/browser_command_controller.cc
-@@ -28,6 +28,7 @@
+@@ -29,6 +29,7 @@
  #include "chrome/browser/actor/ui/actor_overlay_web_view.h"
  #include "chrome/browser/alerse_update/alerse_update_checker.h"
  #include "chrome/browser/ui/tabs/alerse_command_bar_hook.h"
@@ -31,7 +31,7 @@ index 99fe2ac..0212c6a 100644
  #include "chrome/browser/bookmarks/bookmark_model_factory.h"
  #include "chrome/browser/browser_process.h"
  #include "chrome/browser/browsing_data/browsing_data_important_sites_util.h"
-@@ -1018,6 +1019,17 @@ void BrowserCommandController::HandleCommandWithDisposition(
+@@ -1020,6 +1021,17 @@ void BrowserCommandController::HandleCommandWithDisposition(
      case IDC_ALERSE_LINK_ROUTING:
        ShowSingletonTab(browser_, GURL("chrome://alerse-links/"));
        break;
@@ -49,7 +49,7 @@ index 99fe2ac..0212c6a 100644
      // Alerse: imports Arc's Spaces and other browsers' bookmarks.
      case IDC_ALERSE_IMPORT:
        ShowSingletonTab(browser_, GURL("chrome://alerse-import/"));
-@@ -1989,6 +2001,14 @@ void BrowserCommandController::InitCommandState() {
+@@ -1994,6 +2006,14 @@ void BrowserCommandController::InitCommandState() {
    command_updater_->UpdateCommandEnabled(
        IDC_ALERSE_IMPORT, !guest_session && !profile()->IsOffTheRecord());
    command_updater_->UpdateCommandEnabled(IDC_ALERSE_UPDATE, true);
@@ -112,7 +112,7 @@ index 7182077..05406a9 100644
  
  ui::Accelerator AcceleratorForCloseWindow() {
 diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/cocoa/main_menu_builder.mm
-index 0476742..8855009 100644
+index 5e507eb..a5f455a 100644
 --- a/chrome/browser/ui/cocoa/main_menu_builder.mm
 +++ b/chrome/browser/ui/cocoa/main_menu_builder.mm
 @@ -137,7 +137,8 @@ NSMenuItem* BuildFileMenu(NSApplication* nsapp,

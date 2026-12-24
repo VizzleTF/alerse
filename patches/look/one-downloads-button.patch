@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-index 350eb89..2ba416c 100644
+index 5179700..52fbd72 100644
 --- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
 +++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-@@ -832,8 +832,11 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
+@@ -803,8 +803,11 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
          if (!rows[row][i]) {
            continue;
          }

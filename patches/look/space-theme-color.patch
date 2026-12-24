@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/color/chrome_color_mixers.cc b/chrome/browser/ui/color/chrome_color_mixers.cc
-index a71c593f719..42803f46b49 100644
+index 715aae0..c2e73aa 100644
 --- a/chrome/browser/ui/color/chrome_color_mixers.cc
 +++ b/chrome/browser/ui/color/chrome_color_mixers.cc
-@@ -124,6 +124,14 @@ void AddChromeColorMixers(ui::ColorProvider* provider,
+@@ -101,6 +101,14 @@ void AddChromeColorMixers(ui::ColorProvider* provider,
    }
  #endif
  
@@ -18,10 +18,10 @@ index a71c593f719..42803f46b49 100644
      key.custom_theme->AddColorMixers(provider, key);
    }
 diff --git a/chrome/browser/ui/views/frame/browser_widget.cc b/chrome/browser/ui/views/frame/browser_widget.cc
-index 4de6ce6bd14..4793ec687d7 100644
+index af8b336..b18fe79 100644
 --- a/chrome/browser/ui/views/frame/browser_widget.cc
 +++ b/chrome/browser/ui/views/frame/browser_widget.cc
-@@ -476,6 +476,13 @@ void BrowserWidget::OnNativeThemeUpdated(ui::NativeTheme* observed_theme) {
+@@ -504,6 +504,13 @@ void BrowserWidget::OnNativeThemeUpdated(ui::NativeTheme* observed_theme) {
    UserChangedTheme(BrowserThemeChangeType::kNativeTheme);
  }
  
@@ -33,10 +33,10 @@ index 4de6ce6bd14..4793ec687d7 100644
 +}  // namespace alerse
 +
  ui::ColorProviderKey BrowserWidget::GetColorProviderKey() const {
-   auto key = Widget::GetColorProviderKey();
- 
-@@ -501,6 +508,11 @@ ui::ColorProviderKey BrowserWidget::GetColorProviderKey() const {
-           web_app::AppBrowserController::From(browser_view_->browser())) {
+   // Pass nullptr for `custom_theme` since `key.custom_theme` is populated
+   // below via `GetCustomTheme()`.
+@@ -532,6 +539,11 @@ ui::ColorProviderKey BrowserWidget::GetColorProviderKey() const {
+   if (app_controller) {
      key.app_controller = app_controller;
      key.app_background_color = app_controller->GetBackgroundColor();
 +  } else if (void* tint =
@@ -48,7 +48,7 @@ index 4de6ce6bd14..4793ec687d7 100644
  
  #if BUILDFLAG(IS_CHROMEOS)
 diff --git a/chrome/browser/ui/views/tabs/vertical/BUILD.gn b/chrome/browser/ui/views/tabs/vertical/BUILD.gn
-index 6cbc12b1d14..3215b315472 100644
+index 96106f6..8e1aa34 100644
 --- a/chrome/browser/ui/views/tabs/vertical/BUILD.gn
 +++ b/chrome/browser/ui/views/tabs/vertical/BUILD.gn
 @@ -10,6 +10,7 @@ source_set("vertical") {
@@ -59,7 +59,7 @@ index 6cbc12b1d14..3215b315472 100644
      "alerse_space_switcher.h",
      "top_container_button.h",
      "vertical_tab_strip_bottom_container.h",
-@@ -44,6 +45,7 @@ source_set("impl") {
+@@ -43,6 +44,7 @@ source_set("impl") {
      "alerse_mini_player.cc",
      "alerse_address_bar.cc",
      "alerse_sidebar_view.cc",

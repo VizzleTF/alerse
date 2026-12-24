@@ -1,7 +1,8 @@
 diff --git a/chrome/browser/sessions/session_restore.cc b/chrome/browser/sessions/session_restore.cc
+index 1d99174..f2b3806 100644
 --- a/chrome/browser/sessions/session_restore.cc
 +++ b/chrome/browser/sessions/session_restore.cc
-@@ -851,12 +851,30 @@
+@@ -856,12 +856,30 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
      }
  #endif  //  BUILDFLAG(IS_CHROMEOS)
  
@@ -32,7 +33,7 @@ diff --git a/chrome/browser/sessions/session_restore.cc b/chrome/browser/session
        const bool is_normal_window =
            window->type == sessions::SessionWindow::TYPE_NORMAL;
        const bool is_app_window =
-@@ -869,7 +887,7 @@
+@@ -881,7 +899,7 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
        }
  
        if (is_first_window && is_normal_window &&
@@ -41,7 +42,7 @@ diff --git a/chrome/browser/sessions/session_restore.cc b/chrome/browser/session
          // The first set of tabs is added to the existing browser.
          browser = browser_;
        } else {
-@@ -1013,7 +1031,9 @@
+@@ -1025,7 +1043,9 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
      ash::BootTimesRecorder::Get()->AddLoginTimeMarker(
          "SessionRestore-CreatingTabs-End", false);
  #endif

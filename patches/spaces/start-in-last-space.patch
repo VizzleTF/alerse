@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/chrome_browser_main.cc b/chrome/browser/chrome_browser_main.cc
-index d9a0869..a68e672 100644
+index ae1966e..2a3850f 100644
 --- a/chrome/browser/chrome_browser_main.cc
 +++ b/chrome/browser/chrome_browser_main.cc
-@@ -2079,10 +2079,8 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
+@@ -2115,10 +2115,8 @@ int ChromeBrowserMainParts::PreMainMessageLoopRunImpl() {
    // them this early as the cryptohome hasn't yet been mounted (which happens
    // only once we log in). And if we're launching a web app, we don't want to
    // restore the last opened profiles.
@@ -16,10 +16,10 @@ index d9a0869..a68e672 100644
  
  #if BUILDFLAG(CHROME_FOR_TESTING)
 diff --git a/chrome/browser/sessions/session_restore.cc b/chrome/browser/sessions/session_restore.cc
-index 816c2a0..9362890 100644
+index 88f54cf..1d99174 100644
 --- a/chrome/browser/sessions/session_restore.cc
 +++ b/chrome/browser/sessions/session_restore.cc
-@@ -923,7 +923,14 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
+@@ -935,7 +935,14 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
        WebContents* active_tab =
            browser->GetTabStripModel()->GetActiveWebContents();
        int initial_tab_count = browser->GetTabStripModel()->count();
@@ -36,10 +36,10 @@ index 816c2a0..9362890 100644
                                browser == browser_ && !window->tabs.empty();
        if (close_active_tab) {
 diff --git a/chrome/browser/ui/profiles/profile_picker.cc b/chrome/browser/ui/profiles/profile_picker.cc
-index 886649a..ff77b5e 100644
+index e4e8c0c..a81af0c 100644
 --- a/chrome/browser/ui/profiles/profile_picker.cc
 +++ b/chrome/browser/ui/profiles/profile_picker.cc
-@@ -168,6 +168,8 @@ bool ProfilePicker::Shown() {
+@@ -167,6 +167,8 @@ bool ProfilePicker::Shown() {
  
  // static
  StartupProfileMode ProfilePicker::GetStartupMode() {
@@ -49,10 +49,10 @@ index 886649a..ff77b5e 100644
  
    if (availability_on_startup == AvailabilityOnStartup::kDisabled) {
 diff --git a/chrome/browser/ui/startup/startup_browser_creator.cc b/chrome/browser/ui/startup/startup_browser_creator.cc
-index 49f777f..a70db0e 100644
+index 3d036df..b126e24 100644
 --- a/chrome/browser/ui/startup/startup_browser_creator.cc
 +++ b/chrome/browser/ui/startup/startup_browser_creator.cc
-@@ -1567,10 +1567,7 @@ void StartupBrowserCreator::ProcessCommandLineWithProfile(
+@@ -1610,10 +1610,7 @@ void StartupBrowserCreator::ProcessCommandLineWithProfile(
    // On ChromeOS multiple profiles doesn't apply.
    // If no browser windows are open, i.e. the browser is being kept alive in
    // background mode or for other processing, restore |last_opened_profiles|.

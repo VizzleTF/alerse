@@ -1,7 +1,8 @@
 diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/cocoa/main_menu_builder.mm
+index d3b899d..6189e40 100644
 --- a/chrome/browser/ui/cocoa/main_menu_builder.mm
 +++ b/chrome/browser/ui/cocoa/main_menu_builder.mm
-@@ -245,8 +245,11 @@
+@@ -245,8 +245,11 @@ NSMenuItem* BuildFileMenu(NSApplication* nsapp,
                Item(IDS_ALERSE_NEW_LITTLE_WINDOW)
                    .command_id(IDC_ALERSE_NEW_LITTLE_WINDOW)
                    .remove_if(is_pwa),

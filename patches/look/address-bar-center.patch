@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-index 0f8b4e2686b..d917d5886dc 100644
+index eda3bfa..6a5161f 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-@@ -792,9 +792,18 @@ void LocationBarView::SetAlerseCompact(bool compact) {
+@@ -832,9 +832,18 @@ void LocationBarView::SetAlerseCompact(bool compact) {
      return;
    }
    alerse_compact_ = compact;
@@ -21,7 +21,7 @@ index 0f8b4e2686b..d917d5886dc 100644
  void LocationBarView::SetAlerseHovered(bool hovered) {
    if (alerse_hovered_ == hovered) {
      return;
-@@ -2190,6 +2199,7 @@ const LocationBarModel* LocationBarView::GetLocationBarModel() const {
+@@ -2321,6 +2330,7 @@ const LocationBarModel* LocationBarView::GetLocationBarModel() const {
  }
  
  void LocationBarView::OnOmniboxFocused() {
@@ -29,7 +29,7 @@ index 0f8b4e2686b..d917d5886dc 100644
    if (views::FocusRing::Get(this)) {
      views::FocusRing::Get(this)->Refresh();
    }
-@@ -2214,6 +2224,7 @@ void LocationBarView::OpenOmniboxPopup(bool query_zps) {
+@@ -2356,6 +2366,7 @@ void LocationBarView::OpenOmniboxPopup(bool query_zps) {
  }
  
  void LocationBarView::OnOmniboxBlurred() {
@@ -38,10 +38,10 @@ index 0f8b4e2686b..d917d5886dc 100644
      views::FocusRing::Get(this)->Refresh();
    }
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.h b/chrome/browser/ui/views/location_bar/location_bar_view.h
-index c3868a045d7..7ff706606df 100644
+index 737afbb..09508fe 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.h
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.h
-@@ -327,6 +327,8 @@ class LocationBarView
+@@ -333,6 +333,8 @@ class LocationBarView
    // actions, and the site settings icon only while hovered or editing.
    void SetAlerseCompact(bool compact);
    void SetAlerseHovered(bool hovered);

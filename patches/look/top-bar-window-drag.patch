@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
-index 80eefcb..55969cb 100644
+index d9b44c4..851f03b 100644
 --- a/chrome/browser/ui/views/frame/browser_view.cc
 +++ b/chrome/browser/ui/views/frame/browser_view.cc
-@@ -4897,6 +4897,17 @@ int BrowserView::NonClientHitTest(const gfx::Point& point) {
+@@ -4961,6 +4961,17 @@ int BrowserView::NonClientHitTest(const gfx::Point& point) {
      }
    }
  
@@ -21,10 +21,10 @@ index 80eefcb..55969cb 100644
    // otherwise within the bounds of this view, the point is considered to be
    // within the client area.
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-index 854cb78..1d250d6 100644
+index 03c115f..8945912 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-@@ -1105,6 +1105,30 @@ void LocationBarView::OnAlerseIconFetched(const gfx::Image& icon) {
+@@ -1157,6 +1157,30 @@ void LocationBarView::OnAlerseIconFetched(const gfx::Image& icon) {
    SchedulePaint();
  }
  
@@ -55,7 +55,7 @@ index 854cb78..1d250d6 100644
  bool LocationBarView::IsAlerseCenteredIdle() const {
    return alerse_centered_ && alerse_compact_ && !omnibox_view_->HasFocus();
  }
-@@ -2447,6 +2471,12 @@ void LocationBarView::OnPaintBorder(gfx::Canvas* canvas) {
+@@ -2615,6 +2639,12 @@ void LocationBarView::OnPaintBorder(gfx::Canvas* canvas) {
  }
  
  bool LocationBarView::OnMousePressed(const ui::MouseEvent& event) {
@@ -69,10 +69,10 @@ index 854cb78..1d250d6 100644
        AdjustMouseEventLocationForOmniboxView(event));
  }
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.h b/chrome/browser/ui/views/location_bar/location_bar_view.h
-index 7074ea7..3dcf50a 100644
+index abca1f9..4a9bf58 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.h
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.h
-@@ -335,6 +335,9 @@ class LocationBarView
+@@ -344,6 +344,9 @@ class LocationBarView
    // a pill centred on the toolbar between a copy-link button and the site
    // settings button.
    void SetAlerseCentered(bool centered);
@@ -83,10 +83,10 @@ index 7074ea7..3dcf50a 100644
    // panel.
    void SetAlerseCommandBar(bool command_bar);
 diff --git a/chrome/browser/ui/views/toolbar/toolbar_view.cc b/chrome/browser/ui/views/toolbar/toolbar_view.cc
-index d0d748a..ad9501e 100644
+index f65f85a..37c684e 100644
 --- a/chrome/browser/ui/views/toolbar/toolbar_view.cc
 +++ b/chrome/browser/ui/views/toolbar/toolbar_view.cc
-@@ -285,6 +285,13 @@ bool IsPositionInWindowCaptionForView(const views::View* view,
+@@ -287,6 +287,13 @@ bool IsPositionInWindowCaptionForView(const views::View* view,
          views::IsViewClass<ToolbarDivider>(child)) {
        return true;
      }

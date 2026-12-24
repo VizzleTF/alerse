@@ -1,8 +1,8 @@
 diff --git a/components/sync/service/sync_service_impl.cc b/components/sync/service/sync_service_impl.cc
-index 165393bc468..1f314ad0a17 100644
+index d5789b3..e9edccc 100644
 --- a/components/sync/service/sync_service_impl.cc
 +++ b/components/sync/service/sync_service_impl.cc
-@@ -1604,6 +1604,16 @@ void SyncServiceImpl::PassphraseTypeChanged(PassphraseType passphrase_type) {
+@@ -1586,6 +1586,16 @@ void SyncServiceImpl::PassphraseTypeChanged(PassphraseType passphrase_type) {
    }
  #endif
    sync_prefs_.SetCachedPassphraseType(passphrase_type);
@@ -19,7 +19,7 @@ index 165393bc468..1f314ad0a17 100644
  }
  
  std::optional<PassphraseType> SyncServiceImpl::GetPassphraseType() const {
-@@ -1914,7 +1924,17 @@ void SyncServiceImpl::ConfigureDataTypeManager(
+@@ -1896,7 +1906,17 @@ void SyncServiceImpl::ConfigureDataTypeManager(
    DCHECK(!configure_context.cache_guid.empty());
    DCHECK_NE(configure_context.reason, ConfigureReason::kUnknown);
  
@@ -39,7 +39,7 @@ index 165393bc468..1f314ad0a17 100644
    // Record in UMA whether we're configuring the full Sync feature or only the
    // transport. These values are persisted to logs. Entries should not be
 diff --git a/components/sync/service/sync_service_impl.h b/components/sync/service/sync_service_impl.h
-index 75f0d9815b8..7f491eaa4ac 100644
+index 7ed7d9d..0572521 100644
 --- a/components/sync/service/sync_service_impl.h
 +++ b/components/sync/service/sync_service_impl.h
 @@ -535,6 +535,9 @@ class SyncServiceImpl : public SyncService,

@@ -1,4 +1,5 @@
 diff --git a/chrome/browser/sync/session_sync_service_factory.cc b/chrome/browser/sync/session_sync_service_factory.cc
+index 59db876..20ccce2 100644
 --- a/chrome/browser/sync/session_sync_service_factory.cc
 +++ b/chrome/browser/sync/session_sync_service_factory.cc
 @@ -38,7 +38,10 @@
@@ -11,12 +12,13 @@ diff --git a/chrome/browser/sync/session_sync_service_factory.cc b/chrome/browse
 +  return url.is_valid() && !url.IsAboutBlank() &&
 +         !content::HasWebUIScheme(url) &&
           !url.SchemeIs(chrome::kChromeNativeScheme) && !url.SchemeIsFile() &&
-          !url.SchemeIs(dom_distiller::kDomDistillerScheme);
+          !url.SchemeIs(web_distiller::kWebDistillerScheme);
  }
 diff --git a/chrome/browser/ui/webui/history/foreign_session_handler.cc b/chrome/browser/ui/webui/history/foreign_session_handler.cc
+index 47f0a36..147d884 100644
 --- a/chrome/browser/ui/webui/history/foreign_session_handler.cc
 +++ b/chrome/browser/ui/webui/history/foreign_session_handler.cc
-@@ -68,7 +68,10 @@
+@@ -79,7 +79,10 @@ history::mojom::ForeignSessionTabPtr SessionTabToMojom(
    const ::sessions::SerializedNavigationEntry& current_navigation =
        tab.navigations.at(selected_index);
    GURL tab_url = current_navigation.virtual_url();

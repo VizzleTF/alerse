@@ -1,8 +1,8 @@
 diff --git a/chrome/app/chrome_command_ids.h b/chrome/app/chrome_command_ids.h
-index 5584366..55e97e0 100644
+index 5e7e06b..44185d7 100644
 --- a/chrome/app/chrome_command_ids.h
 +++ b/chrome/app/chrome_command_ids.h
-@@ -321,6 +321,11 @@
+@@ -322,6 +322,11 @@
  #define IDC_ALERSE_KEYBOARD_SHORTCUTS 40412
  // Alerse: turns the Chrome Web Store on or off (alerse_web_store.h).
  #define IDC_ALERSE_WEB_STORE 40413
@@ -15,7 +15,7 @@ index 5584366..55e97e0 100644
  // Spell-check
  #define IDC_SPELLCHECK_SUGGESTION_0     41000
 diff --git a/chrome/browser/renderer_context_menu/render_view_context_menu.cc b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
-index 83d10b7..c386e24 100644
+index 6ce6021..9202885 100644
 --- a/chrome/browser/renderer_context_menu/render_view_context_menu.cc
 +++ b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
 @@ -4,6 +4,8 @@
@@ -27,7 +27,7 @@ index 83d10b7..c386e24 100644
  #include <stddef.h>
  
  #include <algorithm>
-@@ -788,9 +790,36 @@ int CollapseCommandsForUMA(int id) {
+@@ -811,9 +813,36 @@ int CollapseCommandsForUMA(int id) {
      return IDC_OPEN_LINK_IN_PROFILE_FIRST;
    }
  
@@ -64,7 +64,7 @@ index 83d10b7..c386e24 100644
  // Returns UMA enum value for command specified by `id` or -1 if not found.
  int FindUMAEnumValueForCommand(int id, UmaEnumIdLookupType type) {
    if (RenderViewContextMenu::IsContentCustomCommandId(id)) {
-@@ -2775,7 +2804,8 @@ void RenderViewContextMenu::AppendPageItems() {
+@@ -2846,7 +2875,8 @@ void RenderViewContextMenu::AppendPageItems() {
    }
  
    if (CanTranslate(/*menu_logging=*/true)) {
@@ -74,7 +74,7 @@ index 83d10b7..c386e24 100644
      AppendTranslateItem();
    }
  }
-@@ -2892,6 +2922,10 @@ void RenderViewContextMenu::AppendTranslateItem() {
+@@ -2963,6 +2993,10 @@ void RenderViewContextMenu::AppendTranslateItem() {
    if (features::IsMenuSimplificationEnabled() && IsPasswordField()) {
      return;
    }
@@ -85,7 +85,7 @@ index 83d10b7..c386e24 100644
  
    menu_model_.AddItemWithIcon(
        IDC_CONTENT_CONTEXT_TRANSLATE,
-@@ -2902,6 +2936,64 @@ void RenderViewContextMenu::AppendTranslateItem() {
+@@ -2973,6 +3007,64 @@ void RenderViewContextMenu::AppendTranslateItem() {
                                       ui::kColorMenuIcon, kTabMenuIconSize));
  }
  
@@ -126,7 +126,7 @@ index 83d10b7..c386e24 100644
 +  ui::SimpleMenuModel& submenu = alerse_translate_submenu_model_;
 +  if (client->GetLanguageState().IsPageTranslated()) {
 +    submenu.AddItemWithStringId(IDC_ALERSE_TRANSLATE_REVERT,
-+                                IDS_TRANSLATE_BUBBLE_REVERT);
++                                IDS_ALERSE_TRANSLATE_REVERT);
 +    submenu.AddSeparator(ui::NORMAL_SEPARATOR);
 +  }
 +  for (int index : mine) {
@@ -150,7 +150,7 @@ index 83d10b7..c386e24 100644
  void RenderViewContextMenu::AppendTranslateOrPartialTranslateItem() {
  #if !BUILDFLAG(IS_CHROMEOS)
    if (search::DefaultSearchProviderIsGoogle(GetProfile())) {
-@@ -3562,6 +3654,19 @@ bool RenderViewContextMenu::IsCommandIdEnabled(int id) const {
+@@ -3648,6 +3740,19 @@ bool RenderViewContextMenu::IsCommandIdEnabled(int id) const {
      return params_.link_url.is_valid();
    }
  
@@ -170,7 +170,7 @@ index 83d10b7..c386e24 100644
    // On ChromeOS a dedicated OTR profile is used for captive portal signin to
    // protect user privacy. Since some policies prevent Incognito browsing,
    // disable options that trigger navigation in the context menu.
-@@ -3832,6 +3937,15 @@ bool RenderViewContextMenu::IsCommandIdChecked(int id) const {
+@@ -3920,6 +4025,15 @@ bool RenderViewContextMenu::IsCommandIdChecked(int id) const {
      return true;
    }
  
@@ -186,7 +186,7 @@ index 83d10b7..c386e24 100644
    // See if the video is set to looping.
    if (id == IDC_CONTENT_CONTEXT_LOOP) {
      return (params_.media_flags & ContextMenuData::kMediaLoop) != 0;
-@@ -3942,6 +4056,11 @@ void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {
+@@ -4030,6 +4144,11 @@ void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {
      return;
    }
  
@@ -197,8 +197,8 @@ index 83d10b7..c386e24 100644
 +
    switch (id) {
      case IDC_CONTENT_CONTEXT_OPENLINKNEWTAB: {
-       WindowOpenDisposition new_tab_disposition =
-@@ -5767,6 +5886,24 @@ void RenderViewContextMenu::ExecTranslate() {
+       ui::mojom::WindowOpenDisposition new_tab_disposition =
+@@ -5896,6 +6015,24 @@ void RenderViewContextMenu::ExecTranslate() {
                             /*triggered_from_menu=*/true);
  }
  
@@ -224,10 +224,10 @@ index 83d10b7..c386e24 100644
    std::string source_language;
    std::string target_language;
 diff --git a/chrome/browser/renderer_context_menu/render_view_context_menu.h b/chrome/browser/renderer_context_menu/render_view_context_menu.h
-index 545bcad..059ba69 100644
+index c306d7d..57ef280 100644
 --- a/chrome/browser/renderer_context_menu/render_view_context_menu.h
 +++ b/chrome/browser/renderer_context_menu/render_view_context_menu.h
-@@ -357,6 +357,7 @@ class RenderViewContextMenu
+@@ -358,6 +358,7 @@ class RenderViewContextMenu
    void AppendPrintItem();
    void AppendPartialTranslateItem();
    void AppendTranslateItem();
@@ -235,7 +235,7 @@ index 545bcad..059ba69 100644
    void AppendTranslateOrPartialTranslateItem();
    void AppendMediaRouterItem();
    void AppendReadAnythingItem();
-@@ -465,6 +466,7 @@ class RenderViewContextMenu
+@@ -467,6 +468,7 @@ class RenderViewContextMenu
    void ExecPrint();
    void ExecRouteMedia();
    void ExecTranslate();
@@ -243,7 +243,7 @@ index 545bcad..059ba69 100644
    void ExecPartialTranslate();
    void ExecLanguageSettings(int event_flags);
    void ExecProtocolHandlerSettings(int event_flags);
-@@ -558,6 +560,8 @@ class RenderViewContextMenu
+@@ -572,6 +574,8 @@ class RenderViewContextMenu
    GURL main_frame_url_;
  
    ui::SimpleMenuModel profile_link_submenu_model_;
@@ -253,7 +253,7 @@ index 545bcad..059ba69 100644
    bool multiple_profiles_open_;
  
 diff --git a/components/translate/core/browser/translate_manager.cc b/components/translate/core/browser/translate_manager.cc
-index 1bfd894..3d9bf71 100644
+index 790610d..8ec40de 100644
 --- a/components/translate/core/browser/translate_manager.cc
 +++ b/components/translate/core/browser/translate_manager.cc
 @@ -4,6 +4,8 @@
@@ -265,7 +265,7 @@ index 1bfd894..3d9bf71 100644
  #include <map>
  #include <memory>
  #include <string_view>
-@@ -200,7 +202,9 @@ bool TranslateManager::CanManuallyTranslateInternal(bool menu_logging,
+@@ -202,7 +204,9 @@ bool TranslateManager::CanManuallyTranslateInternal(bool menu_logging,
                                                      bool is_partial_translate) {
    bool can_translate = true;
  
@@ -276,7 +276,7 @@ index 1bfd894..3d9bf71 100644
      if (!menu_logging) {
        return false;
      }
-@@ -210,7 +214,7 @@ bool TranslateManager::CanManuallyTranslateInternal(bool menu_logging,
+@@ -212,7 +216,7 @@ bool TranslateManager::CanManuallyTranslateInternal(bool menu_logging,
      can_translate = false;
    }
  
@@ -285,7 +285,7 @@ index 1bfd894..3d9bf71 100644
        !::google_apis::HasAPIKeyConfigured()) {
      if (!menu_logging) {
        return false;
-@@ -280,7 +284,7 @@ bool TranslateManager::CanManuallyTranslateInternal(bool menu_logging,
+@@ -282,7 +286,7 @@ bool TranslateManager::CanManuallyTranslateInternal(bool menu_logging,
    const std::string target_lang = GetTargetLanguage(
        translate_prefs.get(), language_model_,
        TranslateDownloadManager::GetLanguageCode(source_language));
@@ -294,7 +294,7 @@ index 1bfd894..3d9bf71 100644
      if (!menu_logging) {
        return false;
      }
-@@ -968,8 +972,13 @@ void TranslateManager::FilterIsTranslatePossible(
+@@ -989,8 +993,13 @@ void TranslateManager::FilterIsTranslatePossible(
    }
  
    const base::CommandLine& command_line = *base::CommandLine::ForCurrentProcess();
@@ -311,7 +311,7 @@ index 1bfd894..3d9bf71 100644
      // the first place. Leave kOfferTranslateEnabled on, though, because that
      // settings syncs and we don't want to turn off translate everywhere else.
 diff --git a/components/translate/core/browser/translate_script.cc b/components/translate/core/browser/translate_script.cc
-index 981b97f..f5fab13 100644
+index 608832a..390bf2f 100644
 --- a/components/translate/core/browser/translate_script.cc
 +++ b/components/translate/core/browser/translate_script.cc
 @@ -4,6 +4,8 @@

@@ -1,7 +1,8 @@
 diff --git a/chrome/browser/resources/settings/search_page/search_engine_icon.ts b/chrome/browser/resources/settings/search_page/search_engine_icon.ts
+index 300dc49..2824f6c 100644
 --- a/chrome/browser/resources/settings/search_page/search_engine_icon.ts
 +++ b/chrome/browser/resources/settings/search_page/search_engine_icon.ts
-@@ -58,17 +58,9 @@
+@@ -58,17 +58,9 @@ export class SettingsSearchEngineIconElement extends CrLitElement {
    }
  
    protected getIconUrl_(): string {

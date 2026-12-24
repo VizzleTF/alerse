@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/session_crashed_bubble_view.cc b/chrome/browser/ui/views/session_crashed_bubble_view.cc
-index 3a0abc0d121..5e9165ef587 100644
+index fa9552d..4993dcf 100644
 --- a/chrome/browser/ui/views/session_crashed_bubble_view.cc
 +++ b/chrome/browser/ui/views/session_crashed_bubble_view.cc
-@@ -332,8 +332,16 @@ views::BubbleDialogDelegate* SessionCrashedBubbleView::ShowBubble(
+@@ -273,8 +273,16 @@ views::BubbleDialogDelegate* ShowBubbleImpl(BrowserWindowInterface* browser,
        ui::DialogModel::Button::Params().SetLabel(
            l10n_util::GetStringUTF16(IDS_SESSION_CRASHED_VIEW_RESTORE_BUTTON)));
  

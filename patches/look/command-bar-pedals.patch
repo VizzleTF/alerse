@@ -1,7 +1,8 @@
 diff --git a/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.cc b/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.cc
+index 0f5f5d9..93fd8ed 100644
 --- a/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.cc
 +++ b/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.cc
-@@ -222,8 +222,9 @@
+@@ -213,8 +213,9 @@ constexpr char kNotesSparkIconResourceName[] =
      "//resources/cr_components/searchbox/icons/notes_spark.svg";
  constexpr char kPageIconResourceName[] =
      "//resources/cr_components/searchbox/icons/page_cr23.svg";
@@ -9,13 +10,14 @@ diff --git a/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.c
  constexpr char kPedalsIconResourceName[] =
 -    "//resources/cr_components/searchbox/icons/chrome_product_cr23.svg";
 +    "//resources/cr_components/searchbox/icons/arrow_forward.svg";
+ constexpr char kPromptSuggestionIconResourceName[] =
+     "//resources/cr_components/searchbox/icons/prompt_suggestion.svg";
  constexpr char kSearchIconResourceName[] =
-     "//resources/cr_components/searchbox/icons/search_cr23.svg";
- constexpr char kSearchOldIconResourceName[] =
 diff --git a/components/omnibox/browser/autocomplete_result.cc b/components/omnibox/browser/autocomplete_result.cc
+index c9499d0..6700ffb 100644
 --- a/components/omnibox/browser/autocomplete_result.cc
 +++ b/components/omnibox/browser/autocomplete_result.cc
-@@ -1036,6 +1036,13 @@
+@@ -1079,6 +1079,13 @@ void AutocompleteResult::AttachPedalsToMatches(
  
      OmniboxPedal* const pedal =
          provider->FindReadyPedalMatch(input, match.contents);

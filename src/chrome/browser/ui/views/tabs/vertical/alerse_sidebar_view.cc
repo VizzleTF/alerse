@@ -2901,7 +2901,7 @@ void AlerseSidebarView::FillSplitChooser(
   model->ActivateTabAt(chooser_index);
   // Puts the tab where the chooser was, closes the chooser and shows the
   // tab in the split.
-  model->UpdateTabInSplit(pane, model->GetIndexOfTab(tab),
+  model->UpdateTabInSplit(pane->GetHandle(), tab->GetHandle(),
                           TabStripModel::SplitUpdateType::kReplace);
 }
 
@@ -5832,9 +5832,8 @@ void AlerseSidebarView::ExecuteCommand(int command_id, int event_flags) {
         if (opened && opened != shown && shown_index != TabStripModel::kNoTab &&
             opened_index != TabStripModel::kNoTab) {
           model->ActivateTabAt(shown_index);
-          model->ExecuteAddToNewSplitCommand(
-              model->GetIndexOfTab(opened),
-              split_tabs::SplitTabLayout::kSideBySide);
+          model->ExecuteContextMenuCommand(opened->GetHandle(),
+                                           TabStripModel::CommandAddToSplit);
         }
         break;
       }
@@ -5847,8 +5846,8 @@ void AlerseSidebarView::ExecuteCommand(int command_id, int event_flags) {
         if (tab == model->GetActiveTab()) {
           chrome::ExecuteCommand(browser_, IDC_NEW_SPLIT_TAB);
         } else {
-          model->ExecuteAddToNewSplitCommand(
-              index, split_tabs::SplitTabLayout::kSideBySide);
+          model->ExecuteContextMenuCommand(tab->GetHandle(),
+                                           TabStripModel::CommandAddToSplit);
         }
       }
       break;

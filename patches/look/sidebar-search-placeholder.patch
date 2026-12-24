@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-index 0666e2dee87..b8f608da259 100644
+index 6f28a6d..0ee8bd1 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-@@ -877,6 +877,11 @@ bool LocationBarView::IsAlerseCenteredIdle() const {
+@@ -917,6 +917,11 @@ bool LocationBarView::IsAlerseCenteredIdle() const {
    return alerse_centered_ && alerse_compact_ && !omnibox_view_->HasFocus();
  }
  
@@ -14,7 +14,7 @@ index 0666e2dee87..b8f608da259 100644
  SkColor LocationBarView::GetAlersePillColor() const {
    // A shade off the frame, as Arc for Windows' pill is.
    return color_utils::BlendTowardMaxContrast(
-@@ -945,6 +950,12 @@ void LocationBarView::OnPaintBackground(gfx::Canvas* canvas) {
+@@ -985,6 +990,12 @@ void LocationBarView::OnPaintBackground(gfx::Canvas* canvas) {
          vector_icons::kAlerseSearchIcon, 16,
          GetColorProvider()->GetColor(kColorOmniboxText));
      canvas->DrawImageInt(magnifier, 20 - 6, (height() - 16) / 2 + 1);
@@ -27,7 +27,7 @@ index 0666e2dee87..b8f608da259 100644
    }
    if (alerse_pill_bounds_.IsEmpty()) {
      return;
-@@ -1249,8 +1260,26 @@ void LocationBarView::Layout(PassKey) {
+@@ -1266,8 +1277,26 @@ void LocationBarView::Layout(PassKey) {
      alerse_site_button_->SetVisible(false);
    }
    alerse_pill_bounds_ = gfx::Rect();
@@ -55,10 +55,10 @@ index 0666e2dee87..b8f608da259 100644
      // Arc's command bar: a magnifier 20 px into the panel (OnPaintBackground)
      // and the address 51 px in; this row sits 6 px into the panel.
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.h b/chrome/browser/ui/views/location_bar/location_bar_view.h
-index 16840cd9eb2..7791daccbe7 100644
+index c106d05..468f8c7 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.h
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.h
-@@ -616,6 +616,9 @@ class LocationBarView
+@@ -632,6 +632,9 @@ class LocationBarView
    raw_ptr<views::ImageButton> alerse_site_button_ = nullptr;
    std::optional<gfx::FontList> alerse_default_font_;
    bool IsAlerseCenteredIdle() const;

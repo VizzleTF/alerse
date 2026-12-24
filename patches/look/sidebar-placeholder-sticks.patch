@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-index 691bb4c6581..36e753bdc4f 100644
+index 99b8c02..5bcc56c 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-@@ -892,6 +892,15 @@ bool LocationBarView::IsAlerseCenteredIdle() const {
+@@ -932,6 +932,15 @@ bool LocationBarView::IsAlerseCenteredIdle() const {
    return alerse_centered_ && alerse_compact_ && !omnibox_view_->HasFocus();
  }
  
@@ -18,7 +18,7 @@ index 691bb4c6581..36e753bdc4f 100644
  bool LocationBarView::IsAlerseSidebarSearch() const {
    return alerse_compact_ && !alerse_centered_ && !alerse_command_bar_ &&
           !omnibox_view_->HasFocus() && omnibox_view_->GetText().empty();
-@@ -1275,15 +1284,9 @@ void LocationBarView::Layout(PassKey) {
+@@ -1292,15 +1301,9 @@ void LocationBarView::Layout(PassKey) {
      alerse_site_button_->SetVisible(false);
    }
    alerse_pill_bounds_ = gfx::Rect();
@@ -38,10 +38,10 @@ index 691bb4c6581..36e753bdc4f 100644
    if (IsAlerseCenteredIdle()) {
      LayoutAlerseCentered();
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.h b/chrome/browser/ui/views/location_bar/location_bar_view.h
-index e741553ba85..df8ae097985 100644
+index 17c35e9..2e80241 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.h
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.h
-@@ -622,6 +622,13 @@ class LocationBarView
+@@ -638,6 +638,13 @@ class LocationBarView
    void LayoutAlerseCentered();
    void CopyAlerseAddress();
    void ShowAlerseSiteControls();
@@ -56,12 +56,12 @@ index e741553ba85..df8ae097985 100644
  
    // Views to show inline autocompletion when an IME is active.  In this case,
 diff --git a/chrome/browser/ui/views/omnibox/omnibox_view_views.cc b/chrome/browser/ui/views/omnibox/omnibox_view_views.cc
-index 5fe6c355457..0bbdfde807c 100644
+index 818a6dd..e7333cf 100644
 --- a/chrome/browser/ui/views/omnibox/omnibox_view_views.cc
 +++ b/chrome/browser/ui/views/omnibox/omnibox_view_views.cc
-@@ -438,6 +438,13 @@ void OmniboxViewViews::InstallPlaceholderText() {
+@@ -398,6 +398,13 @@ void OmniboxViewViews::InstallPlaceholderText() {
    std::optional<std::u16string> maybe_a11y_placeholder_text;
-   omnibox::ComputePlaceholderText(location_bar_view_, placeholder_text,
+   omnibox::ComputePlaceholderText(*controller(), placeholder_text,
                                    maybe_a11y_placeholder_text);
 +  if (location_bar_view_) {
 +    if (std::optional<std::u16string> alerse =

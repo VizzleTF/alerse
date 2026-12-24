@@ -1,3 +1,5 @@
+diff --git a/chrome/browser/resources/downloads/toolbar.css b/chrome/browser/resources/downloads/toolbar.css
+index e8e328c..028d22a 100644
 --- a/chrome/browser/resources/downloads/toolbar.css
 +++ b/chrome/browser/resources/downloads/toolbar.css
 @@ -20,6 +20,7 @@
@@ -9,9 +11,11 @@
 +.alerse-space {
    white-space: nowrap;
  }
+diff --git a/chrome/browser/resources/downloads/toolbar.html.ts b/chrome/browser/resources/downloads/toolbar.html.ts
+index 513e50b..fefa4ba 100644
 --- a/chrome/browser/resources/downloads/toolbar.html.ts
 +++ b/chrome/browser/resources/downloads/toolbar.html.ts
-@@ -15,6 +15,13 @@
+@@ -15,6 +15,13 @@ export function getHtml(this: DownloadsToolbarElement) {
    <cr-button id="clearAll" @click="${this.onClearAllClick_}">
      $i18n{clearAll}
    </cr-button>
@@ -25,9 +29,11 @@
  </cr-toolbar>
  <!--_html_template_end_-->`;
  }
+diff --git a/chrome/browser/resources/downloads/toolbar.ts b/chrome/browser/resources/downloads/toolbar.ts
+index 8085b3d..5b80c1b 100644
 --- a/chrome/browser/resources/downloads/toolbar.ts
 +++ b/chrome/browser/resources/downloads/toolbar.ts
-@@ -55,6 +55,14 @@
+@@ -55,6 +55,14 @@ export class DownloadsToolbarElement extends CrLitElement {
    accessor hasClearableDownloads: boolean = false;
    accessor spinnerActive: boolean = false;
    accessor items: MojomData[] = [];
@@ -42,9 +48,11 @@
  
    override updated(changedProperties: PropertyValues<this>) {
      super.updated(changedProperties);
+diff --git a/chrome/browser/resources/history/side_bar.html.ts b/chrome/browser/resources/history/side_bar.html.ts
+index fcea082..a44584e 100644
 --- a/chrome/browser/resources/history/side_bar.html.ts
 +++ b/chrome/browser/resources/history/side_bar.html.ts
-@@ -30,6 +30,14 @@
+@@ -30,6 +30,14 @@ export function getHtml(this: HistorySideBarElement) {
      <div class="cr-icon icon-external"></div>
      <cr-ripple></cr-ripple>
    </a>
@@ -59,9 +67,11 @@
  </cr-menu-selector>
  <div id="spacer"></div>
  <div id="footer" ?hidden="${!this.showFooter_}">
+diff --git a/chrome/browser/resources/history/side_bar.ts b/chrome/browser/resources/history/side_bar.ts
+index 13f9b4f..f19b96a 100644
 --- a/chrome/browser/resources/history/side_bar.ts
 +++ b/chrome/browser/resources/history/side_bar.ts
-@@ -111,6 +111,9 @@
+@@ -111,6 +111,9 @@ export class HistorySideBarElement extends CrLitElement {
    accessor selectedPage: string = '';
    accessor selectedTab: number = -1;
    protected accessor guestSession_ = loadTimeData.getBoolean('isGuestSession');
@@ -71,7 +81,7 @@
    protected accessor showFooter_: boolean = false;
    protected accessor showGoogleAccountFooter_: boolean = false;
    protected accessor showGMAOnly_: boolean = false;
-@@ -211,6 +214,12 @@
+@@ -211,6 +214,12 @@ export class HistorySideBarElement extends CrLitElement {
      e.preventDefault();
    }
  
@@ -84,9 +94,11 @@
    /**
     * Prevent clicks on sidebar items from navigating. These are only links for
     * accessibility purposes, taps are handled separately.
+diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_browser_proxy.ts b/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_browser_proxy.ts
+index dfc4a47..c34a4cc 100644
 --- a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_browser_proxy.ts
 +++ b/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_browser_proxy.ts
-@@ -72,8 +72,9 @@
+@@ -72,8 +72,9 @@ export interface ClearBrowsingDataBrowserProxy {
     *     indicates whether an additional dialog should be shown, informing the
     *     user about other forms of browsing history.
     */
@@ -98,7 +110,7 @@
  
    /**
     * Kick off counter updates and return initial state.
-@@ -98,9 +99,10 @@
+@@ -98,9 +99,10 @@ export interface ClearBrowsingDataBrowserProxy {
  
  export class ClearBrowsingDataBrowserProxyImpl implements
      ClearBrowsingDataBrowserProxy {
@@ -111,9 +123,11 @@
    }
  
    initialize() {
+diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.css b/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.css
+index d58e6e1..670de0f 100644
 --- a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.css
 +++ b/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.css
-@@ -108,3 +108,7 @@
+@@ -108,3 +108,7 @@ settings-clear-browsing-data-account-indicator {
    margin-inline-end: auto;
    overflow: hidden;
  }
@@ -121,9 +135,11 @@
 +#alerseAllSpaces {
 +  margin-block: 12px;
 +}
+diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.html.ts b/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.html.ts
+index 114dfb3..831e9f6 100644
 --- a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.html.ts
 +++ b/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.html.ts
-@@ -48,6 +48,11 @@
+@@ -48,6 +48,11 @@ export function getHtml(this: SettingsClearBrowsingDataDialogElement) {
            role="presentation">
        </cr-icon>
      </cr-button>
@@ -135,6 +151,8 @@
      <cr-link-row id="manageOtherGoogleDataRow"
          label="${this.computeOtherGoogleDataRowLabel_()}"
          sub-label="${this.computeOtherGoogleDataRowSubLabel_()}"
+diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.ts b/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.ts
+index 7b70451..8a2aa08 100644
 --- a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.ts
 +++ b/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_dialog.ts
 @@ -7,6 +7,7 @@
@@ -145,7 +163,7 @@
  import 'chrome://resources/cr_elements/cr_dialog/cr_dialog.js';
  import 'chrome://resources/cr_elements/cr_icon/cr_icon.js';
  import 'chrome://resources/cr_elements/cr_link_row/cr_link_row.js';
-@@ -22,6 +23,7 @@
+@@ -22,6 +23,7 @@ import type {SyncBrowserProxy, SyncStatus} from '/shared/settings/people_page/sy
  import {SyncBrowserProxyImpl} from '/shared/settings/people_page/sync_browser_proxy.js';
  import {PrefService} from '/shared/settings/prefs2/pref_service.js';
  import type {CrButtonElement} from 'chrome://resources/cr_elements/cr_button/cr_button.js';
@@ -153,7 +171,7 @@
  import type {CrDialogElement} from 'chrome://resources/cr_elements/cr_dialog/cr_dialog.js';
  import type {CrLinkRowElement} from 'chrome://resources/cr_elements/cr_link_row/cr_link_row.js';
  import {WebUiListenerMixinLit} from 'chrome://resources/cr_elements/web_ui_listener_mixin_lit.js';
-@@ -64,6 +66,7 @@
+@@ -64,6 +66,7 @@ function closeDialog(dialog: CrDialogElement, isLast: boolean) {
  
  export interface SettingsClearBrowsingDataDialogElement {
    $: {
@@ -161,7 +179,7 @@
      cancelButton: CrButtonElement,
      deleteButton: CrButtonElement,
      deleteBrowsingDataDialog: CrDialogElement,
-@@ -183,6 +186,9 @@
+@@ -183,6 +186,9 @@ export class SettingsClearBrowsingDataDialogElement extends
    }
  
    protected accessor dataTypesExpanded_: boolean = false;
@@ -171,7 +189,7 @@
    protected accessor deletingDataAlertString_: string = '';
    protected accessor isDeletionInProgress_: boolean = false;
    private accessor isNoDatatypeSelected_: boolean = false;
-@@ -418,7 +424,8 @@
+@@ -420,7 +426,8 @@ export class SettingsClearBrowsingDataDialogElement extends
  
      const {showHistoryNotice} =
          await this.clearBrowsingDataBrowserProxy_.clearBrowsingData(
@@ -181,17 +199,19 @@
      this.isDeletionInProgress_ = false;
      this.showHistoryDeletionDialog_ = showHistoryNotice;
      this.showDeletionConfirmationToast_(timePeriod);
+diff --git a/chrome/browser/ui/webui/downloads/downloads_ui.cc b/chrome/browser/ui/webui/downloads/downloads_ui.cc
+index 2ecabc7..739e91a 100644
 --- a/chrome/browser/ui/webui/downloads/downloads_ui.cc
 +++ b/chrome/browser/ui/webui/downloads/downloads_ui.cc
 @@ -22,6 +22,7 @@
- #include "chrome/browser/safe_browsing/advanced_protection_status_manager.h"
- #include "chrome/browser/safe_browsing/advanced_protection_status_manager_factory.h"
+ #include "chrome/browser/safe_browsing/advanced_protection/advanced_protection_status_manager.h"
+ #include "chrome/browser/safe_browsing/advanced_protection/advanced_protection_status_manager_factory.h"
  #include "chrome/browser/ui/tabs/alerse_space_registry.h"
 +#include "chrome/browser/ui/webui/alerse_space_pages_handler.h"
  #include "chrome/browser/ui/ui_features.h"
  #include "chrome/browser/ui/webui/downloads/downloads.mojom.h"
  #include "chrome/browser/ui/webui/downloads/downloads_dom_handler.h"
-@@ -204,6 +205,8 @@
+@@ -204,6 +205,8 @@ content::WebUIDataSource* CreateAndAddDownloadsUIHTMLSource(Profile* profile) {
                     IDS_ALERSE_IN_SPACE,
                     l10n_util::GetStringUTF16(IDS_DOWNLOAD_HISTORY_TITLE),
                     alerse::GetSpaceOfProfile(profile).name));
@@ -200,7 +220,7 @@
  
    source->AddLocalizedString(
        "dangerUncommonDesc",
-@@ -279,6 +282,8 @@
+@@ -279,6 +282,8 @@ DownloadsUI::DownloadsUI(content::WebUI* web_ui)
                          "Download.WebUi.LoadCompletedInMainFrame") {
    Profile* profile = Profile::FromWebUI(web_ui);
    web_ui->AddMessageHandler(std::make_unique<MetricsHandler>());
@@ -209,6 +229,8 @@
  
    // Set up the chrome://downloads/ source.
    content::WebUIDataSource* source = CreateAndAddDownloadsUIHTMLSource(profile);
+diff --git a/chrome/browser/ui/webui/history/history_ui.cc b/chrome/browser/ui/webui/history/history_ui.cc
+index 0600dad..d0a97f3 100644
 --- a/chrome/browser/ui/webui/history/history_ui.cc
 +++ b/chrome/browser/ui/webui/history/history_ui.cc
 @@ -23,6 +23,7 @@
@@ -219,7 +241,7 @@
  #include "chrome/browser/ui/ui_features.h"
  #include "chrome/browser/ui/webui/cr_components/history/history_util.h"
  #include "chrome/browser/ui/webui/history/browsing_history_handler.h"
-@@ -77,6 +78,7 @@
+@@ -76,6 +77,7 @@ content::WebUIDataSource* CreateAndAddHistoryUIHTMLSource(Profile* profile) {
        l10n_util::GetStringFUTF16(IDS_ALERSE_IN_SPACE,
                                   l10n_util::GetStringUTF16(IDS_HISTORY_TITLE),
                                   alerse::GetSpaceOfProfile(profile).name));
@@ -227,7 +249,7 @@
  
    static constexpr webui::LocalizedString kStrings[] = {
        // Localized strings (alphabetical order).
-@@ -206,6 +208,8 @@
+@@ -213,6 +215,8 @@ HistoryUI::HistoryUI(content::WebUI* web_ui)
  
    web_ui->AddMessageHandler(std::make_unique<webui::NavigationHandler>());
    web_ui->AddMessageHandler(std::make_unique<MetricsHandler>());
@@ -236,6 +258,8 @@
    web_ui->AddMessageHandler(
        std::make_unique<HistoryLoginHandler>(base::BindRepeating(
            &HistoryUI::UpdateDataSource, base::Unretained(this))));
+diff --git a/chrome/browser/ui/webui/settings/settings_clear_browsing_data_handler.cc b/chrome/browser/ui/webui/settings/settings_clear_browsing_data_handler.cc
+index 3bb0056..760a735 100644
 --- a/chrome/browser/ui/webui/settings/settings_clear_browsing_data_handler.cc
 +++ b/chrome/browser/ui/webui/settings/settings_clear_browsing_data_handler.cc
 @@ -14,6 +14,7 @@
@@ -254,7 +278,7 @@
  #include "chrome/browser/ui/toasts/api/toast_id.h"
  #include "chrome/browser/ui/toasts/toast_controller.h"
  #include "chrome/browser/ui/toasts/toast_features.h"
-@@ -181,8 +183,10 @@
+@@ -181,8 +183,10 @@ void ClearBrowsingDataHandler::HandleClearBrowsingDataForTest() {
  
  void ClearBrowsingDataHandler::HandleClearBrowsingData(
      const base::ListValue& args_list) {
@@ -266,7 +290,7 @@
  
    PrefService* prefs = profile_->GetPrefs();
    uint64_t remove_mask = 0;
-@@ -280,6 +284,23 @@
+@@ -280,6 +284,23 @@ void ClearBrowsingDataHandler::HandleClearBrowsingData(
    browsing_data::TimePeriod time_period =
        static_cast<browsing_data::TimePeriod>(period_selected);
  
@@ -290,9 +314,11 @@
    browsing_data_important_sites_util::Remove(
        remove_mask, origin_mask, time_period,
        content::BrowsingDataFilterBuilder::Create(
+diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
+index 61be9fe..4c66196 100644
 --- a/chrome/browser/ui/webui/settings/settings_ui.cc
 +++ b/chrome/browser/ui/webui/settings/settings_ui.cc
-@@ -505,6 +505,10 @@
+@@ -519,6 +519,10 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
        l10n_util::GetStringFUTF16(
            IDS_ALERSE_IN_SPACE,
            l10n_util::GetStringUTF16(IDS_SETTINGS_RESET_PROMPT_TITLE), space));

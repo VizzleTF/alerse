@@ -1,19 +1,8 @@
---- a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.cc
-+++ b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.cc
-@@ -303,7 +303,9 @@
-   source->AddBoolean("ntpNextDisablementEnabled",
-                      ntp_features::kNtpNextDisablementParam.Get());
-   source->AddBoolean("wallpaperSearchEnabled", wallpaper_search_enabled);
--  source->AddBoolean("toolbarCustomizationEnabled", !BUILDFLAG(IS_ANDROID));
-+  // Alerse: its sidebar and top bar show no pinned toolbar buttons, so the
-+  // switches would do nothing.
-+  source->AddBoolean("toolbarCustomizationEnabled", false);
-   source->AddBoolean(
-       "wallpaperSearchInspirationCardEnabled",
-       wallpaper_search_enabled &&
+diff --git a/chrome/browser/resources/side_panel/customize_chrome/app.ts b/chrome/browser/resources/side_panel/customize_chrome/app.ts
+index 4b37ad7..e90d7f7 100644
 --- a/chrome/browser/resources/side_panel/customize_chrome/app.ts
 +++ b/chrome/browser/resources/side_panel/customize_chrome/app.ts
-@@ -202,6 +202,10 @@
+@@ -200,6 +200,10 @@ export class AppElement extends AppElementBase {
      }
  
      if (section === CustomizeChromeSection.kToolbar) {
@@ -24,3 +13,18 @@
        this.openToolbarCustomizationPage();
        chrome.metricsPrivate.recordUserAction(
            'Actions.CustomizeToolbarSidePanel' +
+diff --git a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.cc b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.cc
+index b215bf7..1856204 100644
+--- a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.cc
++++ b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.cc
+@@ -303,7 +303,9 @@ CustomizeChromeUI::CustomizeChromeUI(content::WebUI* web_ui)
+   source->AddBoolean("ntpNextDisablementEnabled",
+                      ntp_features::kNtpNextDisablementParam.Get());
+   source->AddBoolean("wallpaperSearchEnabled", wallpaper_search_enabled);
+-  source->AddBoolean("toolbarCustomizationEnabled", !BUILDFLAG(IS_ANDROID));
++  // Alerse: its sidebar and top bar show no pinned toolbar buttons, so the
++  // switches would do nothing.
++  source->AddBoolean("toolbarCustomizationEnabled", false);
+   // Chrome Web Store themes are extension themes, which aren't supported on
+   // Android.
+   source->AddBoolean("chromeWebStoreThemesEnabled", !BUILDFLAG(IS_ANDROID));

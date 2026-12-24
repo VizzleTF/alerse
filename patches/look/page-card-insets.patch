@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
-index a5695e4..0360e80 100644
+index a006041..50a027c 100644
 --- a/chrome/browser/ui/views/frame/browser_view.cc
 +++ b/chrome/browser/ui/views/frame/browser_view.cc
-@@ -1259,6 +1259,9 @@ gfx::Rect BrowserView::GetFindBarBoundingBox() const {
+@@ -1261,6 +1261,9 @@ gfx::Rect BrowserView::GetFindBarBoundingBox() const {
    // Alerse: the find bar sits in the page's top right corner on every
    // platform, as Arc's pill does, never under the location bar.
  
@@ -13,10 +13,10 @@ index a5695e4..0360e80 100644
    return multi_contents_view_->GetMirroredRect(contents_bounds);
  }
 diff --git a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
-index 53bd8f4..65fed15 100644
+index e9554e8..be30391 100644
 --- a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
 +++ b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
-@@ -1259,7 +1259,8 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
+@@ -1269,7 +1269,8 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
  
    // Updating the top, left and right insets for contents container view when
    // in split view. This is dependent on a number of other browser states.
@@ -26,7 +26,7 @@ index 53bd8f4..65fed15 100644
      const bool include_top_inset =
          layout_data_->window_state == WindowState::kFullscreen ||
          infobar_visible;
-@@ -1280,6 +1281,21 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
+@@ -1290,6 +1291,21 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
  
      views().multi_contents_view->SetSplitViewInsets(contents_insets);
    }

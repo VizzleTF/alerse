@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/accelerator_table.cc b/chrome/browser/ui/accelerator_table.cc
-index b13efa7..d319420 100644
+index f155ad2..a7d7ffb 100644
 --- a/chrome/browser/ui/accelerator_table.cc
 +++ b/chrome/browser/ui/accelerator_table.cc
 @@ -79,7 +79,19 @@ constexpr AcceleratorMapping kAcceleratorMap[] = {

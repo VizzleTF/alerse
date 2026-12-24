@@ -1,5 +1,5 @@
 diff --git a/chrome/common/chrome_paths_mac.mm b/chrome/common/chrome_paths_mac.mm
-index 6829c9cb92c..ed1360554ed 100644
+index 6829c9c..cf81309 100644
 --- a/chrome/common/chrome_paths_mac.mm
 +++ b/chrome/common/chrome_paths_mac.mm
 @@ -3,7 +3,14 @@

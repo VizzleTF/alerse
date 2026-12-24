@@ -1,7 +1,8 @@
 diff --git a/chrome/browser/ui/views/session_restore_infobar/session_restore_infobar_delegate.cc b/chrome/browser/ui/views/session_restore_infobar/session_restore_infobar_delegate.cc
+index 441951a..052090f 100644
 --- a/chrome/browser/ui/views/session_restore_infobar/session_restore_infobar_delegate.cc
 +++ b/chrome/browser/ui/views/session_restore_infobar/session_restore_infobar_delegate.cc
-@@ -98,10 +98,8 @@
+@@ -100,10 +100,8 @@ SessionRestoreInfoBarDelegate::GetIdentifier() const {
  }
  
  const gfx::VectorIcon& SessionRestoreInfoBarDelegate::GetVectorIcon() const {

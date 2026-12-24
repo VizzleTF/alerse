@@ -1,19 +1,34 @@
---- a/chrome/browser/ui/browser_commands.h
-+++ b/chrome/browser/ui/browser_commands.h
-@@ -368,6 +368,10 @@
- bool CanCopyUrl(BrowserWindowInterface* browser);
- // Alerse: the active page whose address Copy URL takes, null for an empty
- // Space's hidden tab or a blank page, whose address means nothing.
-+// Alerse: copies the addresses of every picked tab, one a line, as Markdown
-+// links with `markdown`, and returns true; false, copying nothing, when one
-+// tab or none is picked.
-+bool AlerseCopyPickedUrls(BrowserWindowInterface* browser, bool markdown);
- content::WebContents* GetAlerseCopyableContents(
-     BrowserWindowInterface* browser);
- // Alerse: Arc's Copy URL as Markdown: "[Title](url)".
+diff --git a/chrome/browser/ui/browser_command_controller.cc b/chrome/browser/ui/browser_command_controller.cc
+index fc97b60..1f9904c 100644
+--- a/chrome/browser/ui/browser_command_controller.cc
++++ b/chrome/browser/ui/browser_command_controller.cc
+@@ -1564,13 +1564,20 @@ void BrowserCommandController::HandleCommandWithDisposition(
+       break;
+     // Hosted App commands
+     case IDC_COPY_URL:
+-      // Alerse: not an empty Space's or a blank page's address.
++      // Alerse: not an empty Space's or a blank page's address; every
++      // picked tab's when several are.
++      if (AlerseCopyPickedUrls(browser_, /*markdown=*/false)) {
++        break;
++      }
+       if (content::WebContents* contents =
+               GetAlerseCopyableContents(browser_)) {
+         CopyURL(browser_, contents);
+       }
+       break;
+     case IDC_ALERSE_COPY_URL_MARKDOWN:
++      if (AlerseCopyPickedUrls(browser_, /*markdown=*/true)) {
++        break;
++      }
+       if (content::WebContents* contents =
+               GetAlerseCopyableContents(browser_)) {
+         AlerseCopyUrlAsMarkdown(browser_, contents);
+diff --git a/chrome/browser/ui/browser_commands.cc b/chrome/browser/ui/browser_commands.cc
+index c5807c7..8211bff 100644
 --- a/chrome/browser/ui/browser_commands.cc
 +++ b/chrome/browser/ui/browser_commands.cc
-@@ -2990,6 +2990,37 @@
+@@ -2982,6 +2982,37 @@ void CopyURL(BrowserWindowInterface* browser,
  #endif
  }
  
@@ -51,27 +66,18 @@
  content::WebContents* GetAlerseCopyableContents(
      BrowserWindowInterface* browser) {
    content::WebContents* contents =
---- a/chrome/browser/ui/browser_command_controller.cc
-+++ b/chrome/browser/ui/browser_command_controller.cc
-@@ -1535,13 +1535,20 @@
-       break;
-     // Hosted App commands
-     case IDC_COPY_URL:
--      // Alerse: not an empty Space's or a blank page's address.
-+      // Alerse: not an empty Space's or a blank page's address; every
-+      // picked tab's when several are.
-+      if (AlerseCopyPickedUrls(browser_, /*markdown=*/false)) {
-+        break;
-+      }
-       if (content::WebContents* contents =
-               GetAlerseCopyableContents(browser_)) {
-         CopyURL(browser_, contents);
-       }
-       break;
-     case IDC_ALERSE_COPY_URL_MARKDOWN:
-+      if (AlerseCopyPickedUrls(browser_, /*markdown=*/true)) {
-+        break;
-+      }
-       if (content::WebContents* contents =
-               GetAlerseCopyableContents(browser_)) {
-         AlerseCopyUrlAsMarkdown(browser_, contents);
+diff --git a/chrome/browser/ui/browser_commands.h b/chrome/browser/ui/browser_commands.h
+index 6813869..2fcab21 100644
+--- a/chrome/browser/ui/browser_commands.h
++++ b/chrome/browser/ui/browser_commands.h
+@@ -375,6 +375,10 @@ void CopyURL(BrowserWindowInterface* browser,
+ bool CanCopyUrl(BrowserWindowInterface* browser);
+ // Alerse: the active page whose address Copy URL takes, null for an empty
+ // Space's hidden tab or a blank page, whose address means nothing.
++// Alerse: copies the addresses of every picked tab, one a line, as Markdown
++// links with `markdown`, and returns true; false, copying nothing, when one
++// tab or none is picked.
++bool AlerseCopyPickedUrls(BrowserWindowInterface* browser, bool markdown);
+ content::WebContents* GetAlerseCopyableContents(
+     BrowserWindowInterface* browser);
+ // Alerse: Arc's Copy URL as Markdown: "[Title](url)".

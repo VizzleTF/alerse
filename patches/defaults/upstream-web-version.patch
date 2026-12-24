@@ -1,5 +1,5 @@
 diff --git a/base/version_info/BUILD.gn b/base/version_info/BUILD.gn
-index 96937eddc05..3b53d92d845 100644
+index 96937ed..3b53d92 100644
 --- a/base/version_info/BUILD.gn
 +++ b/base/version_info/BUILD.gn
 @@ -45,4 +45,10 @@ process_version("generate_version_info") {
@@ -14,7 +14,7 @@ index 96937eddc05..3b53d92d845 100644
 +  ]
  }
 diff --git a/base/version_info/version_info_values.h.version b/base/version_info/version_info_values.h.version
-index e7a14529a99..d6afdc93fee 100644
+index e7a1452..d6afdc9 100644
 --- a/base/version_info/version_info_values.h.version
 +++ b/base/version_info/version_info_values.h.version
 @@ -10,6 +10,10 @@
@@ -29,7 +29,7 @@ index e7a14529a99..d6afdc93fee 100644
  #define LAST_CHANGE "@LASTCHANGE@"
  #define IS_OFFICIAL_BUILD @OFFICIAL_BUILD@
 diff --git a/components/embedder_support/user_agent_utils.cc b/components/embedder_support/user_agent_utils.cc
-index 091ced45e57..9a9894acb62 100644
+index 5606089..43eeb1a 100644
 --- a/components/embedder_support/user_agent_utils.cc
 +++ b/components/embedder_support/user_agent_utils.cc
 @@ -179,10 +179,11 @@ const blink::UserAgentBrandList GetUserAgentBrandList(
@@ -74,7 +74,7 @@ index 091ced45e57..9a9894acb62 100644
    metadata.model = BuildModelInfo();
    metadata.form_factors = GetFormFactorsClientHint(metadata, metadata.mobile);
 diff --git a/components/version_info/version_info_with_user_agent.cc b/components/version_info/version_info_with_user_agent.cc
-index 49bdf4acbde..add37544481 100644
+index 49bdf4a..add3754 100644
 --- a/components/version_info/version_info_with_user_agent.cc
 +++ b/components/version_info/version_info_with_user_agent.cc
 @@ -6,6 +6,8 @@
@@ -104,7 +104,7 @@ index 49bdf4acbde..add37544481 100644
  
  }  // namespace version_info
 diff --git a/components/version_info/version_info_with_user_agent.h b/components/version_info/version_info_with_user_agent.h
-index 4759f41ae17..5c458faf471 100644
+index 4759f41..5c458fa 100644
 --- a/components/version_info/version_info_with_user_agent.h
 +++ b/components/version_info/version_info_with_user_agent.h
 @@ -6,6 +6,7 @@

@@ -1,7 +1,8 @@
 diff --git a/chrome/browser/ui/webui/chrome_web_ui_controller_factory.cc b/chrome/browser/ui/webui/chrome_web_ui_controller_factory.cc
+index 15fad58..9145bc8 100644
 --- a/chrome/browser/ui/webui/chrome_web_ui_controller_factory.cc
 +++ b/chrome/browser/ui/webui/chrome_web_ui_controller_factory.cc
-@@ -425,6 +425,12 @@
+@@ -423,6 +423,12 @@ ChromeWebUIControllerFactory::GetFaviconResourceBytes(
          .LoadDataResourceBytesForScale(IDR_SETTINGS_FAVICON, scale_factor);
    }
  

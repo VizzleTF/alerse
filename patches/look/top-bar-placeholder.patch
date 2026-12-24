@@ -1,7 +1,8 @@
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/browser/ui/views/location_bar/location_bar_view.cc
+index 52001b7..2b27983 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-@@ -1117,6 +1117,13 @@
+@@ -1157,6 +1157,13 @@ bool LocationBarView::IsAlerseCenteredIdle() const {
  }
  
  std::optional<std::u16string> LocationBarView::GetAlersePlaceholder() const {

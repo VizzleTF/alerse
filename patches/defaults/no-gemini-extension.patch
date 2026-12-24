@@ -1,7 +1,8 @@
 diff --git a/chrome/browser/extensions/component_loader.cc b/chrome/browser/extensions/component_loader.cc
+index 0ef2f70..52a03e3 100644
 --- a/chrome/browser/extensions/component_loader.cc
 +++ b/chrome/browser/extensions/component_loader.cc
-@@ -560,10 +560,7 @@
+@@ -587,10 +587,7 @@ void ComponentLoader::AddNewTabPageExtension() {
  }
  
  void ComponentLoader::AddGlicExtension() {

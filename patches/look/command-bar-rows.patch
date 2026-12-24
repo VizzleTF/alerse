@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.cc b/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.cc
-index 628a001..0d6dab2 100644
+index 7e0b794..92f9bbc 100644
 --- a/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.cc
 +++ b/chrome/browser/ui/webui/cr_components/searchbox/searchbox_handler.cc
-@@ -1130,8 +1130,13 @@ SearchboxHandler::CreateAutocompleteMatch(
+@@ -1143,8 +1143,13 @@ SearchboxHandler::CreateAutocompleteMatch(
        }
        const OmniboxAction::LabelStrings& label_strings =
            action->GetLabelStrings();
@@ -18,10 +18,10 @@ index 628a001..0d6dab2 100644
            base::UTF16ToUTF8(label_strings.accessibility_hint)));
      }
 diff --git a/chrome/browser/ui/webui/searchbox/webui_omnibox_handler.cc b/chrome/browser/ui/webui/searchbox/webui_omnibox_handler.cc
-index cff95d2..abbe723 100644
+index 0b89549..ed01e4a 100644
 --- a/chrome/browser/ui/webui/searchbox/webui_omnibox_handler.cc
 +++ b/chrome/browser/ui/webui/searchbox/webui_omnibox_handler.cc
-@@ -203,6 +203,15 @@ WebuiOmniboxHandler::WebuiOmniboxHandler(
+@@ -208,6 +208,15 @@ WebuiOmniboxHandler::WebuiOmniboxHandler(
    if (base::FeatureList::IsEnabled(
            omnibox::kOmniboxWebUIPopupStabilizeStartupShow)) {
      OnResultChanged(controller_->autocomplete_controller(), false);
@@ -37,8 +37,8 @@ index cff95d2..abbe723 100644
    }
  }
  
-@@ -482,6 +491,13 @@ void WebuiOmniboxHandler::OverrideIconPaths(
-         searchbox_internal::kDockToRightIconResourceName;
+@@ -550,6 +559,13 @@ void WebuiOmniboxHandler::OverrideIconPaths(
+             : searchbox_internal::kDockToRightIconResourceName;
    }
    SearchboxHandler::OverrideIconPaths(match, mojom_match);
 +  // Alerse: the command bar shows a site's own icon, and a plain page where
@@ -259,10 +259,10 @@ index b73cd28..0e6c59b 100644
 +  background-color: rgb(93, 93, 93);
 +}
 diff --git a/ui/webui/resources/cr_components/searchbox/searchbox_match.css b/ui/webui/resources/cr_components/searchbox/searchbox_match.css
-index 00db64d..5657bcd 100644
+index 5371e94..46c4cf2 100644
 --- a/ui/webui/resources/cr_components/searchbox/searchbox_match.css
 +++ b/ui/webui/resources/cr_components/searchbox/searchbox_match.css
-@@ -521,3 +521,102 @@
+@@ -556,3 +556,102 @@
  :host([is-top-chrome-searchbox_]) #secondaryText:not(:empty)::before {
    content: ' — ';
  }
@@ -366,10 +366,10 @@ index 00db64d..5657bcd 100644
 +  }
 +}
 diff --git a/ui/webui/resources/cr_components/searchbox/searchbox_match.ts b/ui/webui/resources/cr_components/searchbox/searchbox_match.ts
-index 01cd8a1..2752558 100644
+index c6f19f0..c1fa460 100644
 --- a/ui/webui/resources/cr_components/searchbox/searchbox_match.ts
 +++ b/ui/webui/resources/cr_components/searchbox/searchbox_match.ts
-@@ -414,7 +414,7 @@ export class SearchboxMatchElement extends CrLitElement {
+@@ -415,7 +415,7 @@ export class SearchboxMatchElement extends CrLitElement {
  
    private computeSecondaryTextHtml_(): TrustedHTML {
      const secondaryText = this.match?.suggestTemplate.secondaryText;
@@ -378,7 +378,7 @@ index 01cd8a1..2752558 100644
        return window.trustedTypes!.emptyHTML;
      }
      return this.sanitizeInnerHtml_(
-@@ -556,9 +556,21 @@ export class SearchboxMatchElement extends CrLitElement {
+@@ -557,9 +557,21 @@ export class SearchboxMatchElement extends CrLitElement {
    }
  
    private getMatchSecondaryText_(): string {

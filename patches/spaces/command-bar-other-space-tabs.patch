@@ -18,20 +18,20 @@ index 90e72cf..79cbe7e 100644
      }
  
 diff --git a/chrome/browser/ui/navigator/browser_navigator.cc b/chrome/browser/ui/navigator/browser_navigator.cc
-index bae72fc..518a648 100644
+index a849a33..54f80b7 100644
 --- a/chrome/browser/ui/navigator/browser_navigator.cc
 +++ b/chrome/browser/ui/navigator/browser_navigator.cc
-@@ -42,6 +42,7 @@
+@@ -44,6 +44,7 @@
  #include "chrome/browser/ui/status_bubble.h"
  #include "chrome/browser/ui/tabs/alerse_link_router.h"
  #include "chrome/browser/ui/tabs/alerse_peek.h"
 +#include "chrome/browser/ui/tabs/alerse_window_stack.h"
- #include "chrome/browser/ui/tabs/features.h"
  #include "chrome/browser/ui/tabs/split_tab_metrics.h"
  #include "chrome/browser/ui/tabs/tab_enums.h"
-@@ -1171,6 +1172,14 @@ base::WeakPtr<content::NavigationHandle> NavigateImpl(
+ #include "chrome/browser/ui/tabs/tab_strip_model.h"
+@@ -1223,6 +1224,14 @@ base::WeakPtr<content::NavigationHandle> NavigateImpl(
      // If switching browsers, make sure it is shown.
-     if (params->disposition == WindowOpenDisposition::kSwitchToTab &&
+     if (params->disposition == ui::mojom::WindowOpenDisposition::kSwitchToTab &&
          params->browser != source_browser) {
 +      // Alerse: a tab of another Space is in that Space's window of a stack,
 +      // which shows in the place of the stack's shown member
@@ -45,7 +45,7 @@ index bae72fc..518a648 100644
      }
  
 diff --git a/chrome/browser/ui/navigator/browser_navigator_params_utils.cc b/chrome/browser/ui/navigator/browser_navigator_params_utils.cc
-index 3902113..4ec8876 100644
+index 2e36910..3a83f3a 100644
 --- a/chrome/browser/ui/navigator/browser_navigator_params_utils.cc
 +++ b/chrome/browser/ui/navigator/browser_navigator_params_utils.cc
 @@ -201,18 +201,35 @@ std::pair<BrowserWindowInterface*, int> GetIndexAndBrowserOfMatchingTab(

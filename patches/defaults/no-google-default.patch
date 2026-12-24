@@ -1,8 +1,8 @@
 diff --git a/chrome/app/chrome_command_ids.h b/chrome/app/chrome_command_ids.h
-index 2d2f943..5584366 100644
+index c36bfc4..5e7e06b 100644
 --- a/chrome/app/chrome_command_ids.h
 +++ b/chrome/app/chrome_command_ids.h
-@@ -319,6 +319,8 @@
+@@ -320,6 +320,8 @@
  #define IDC_ALERSE_BOOST_SITE 40411
  // Alerse: opens chrome://alerse-shortcuts (alerse_shortcuts.h).
  #define IDC_ALERSE_KEYBOARD_SHORTCUTS 40412
@@ -12,10 +12,10 @@ index 2d2f943..5584366 100644
  // Spell-check
  #define IDC_SPELLCHECK_SUGGESTION_0     41000
 diff --git a/chrome/browser/chrome_browser_main.cc b/chrome/browser/chrome_browser_main.cc
-index 892bd8e..05eb8fa 100644
+index 7964b13..8f0f774 100644
 --- a/chrome/browser/chrome_browser_main.cc
 +++ b/chrome/browser/chrome_browser_main.cc
-@@ -41,6 +41,8 @@
+@@ -42,6 +42,8 @@
  #include "chrome/browser/enterprise/chrome_browser_main_extra_parts_enterprise.h"
  #include "chrome/browser/first_run/bookmark_importer.h"
  #include "chrome/browser/first_run/first_run_features.h"
@@ -24,7 +24,7 @@ index 892bd8e..05eb8fa 100644
  #include "chrome/browser/gpu/chrome_browser_main_extra_parts_gpu.h"
  #include "chrome/browser/language/url_language_histogram_factory.h"
  #include "chrome/browser/lifetime/browser_shutdown.h"
-@@ -1349,6 +1351,19 @@ int ChromeBrowserMainParts::PreCreateThreadsImpl() {
+@@ -1372,6 +1374,19 @@ int ChromeBrowserMainParts::PreCreateThreadsImpl() {
        browser_creator_->AddFirstRunTabs(master_prefs_->new_tabs);
      }
    }
@@ -45,18 +45,18 @@ index 892bd8e..05eb8fa 100644
  
  #if BUILDFLAG(ENABLE_EXTENSIONS_CORE) &&                                   \
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index 8c21f46..94a7c89 100644
+index ac1976b..5998862 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -95,6 +95,7 @@
- #include "chrome/browser/ui/prefs/prefs_tab_helper.h"
+@@ -98,6 +98,7 @@
  #include "chrome/browser/ui/safety_hub/safety_hub_prefs.h"
+ #include "chrome/browser/ui/side_panel/side_panel_prefs.h"
  #include "chrome/browser/ui/tabs/alerse_link_routes.h"
 +#include "chrome/browser/ui/tabs/alerse_web_store.h"
  #include "chrome/browser/ui/tabs/organizer/organizer_prefs.h"
  #include "chrome/browser/ui/tabs/tab_strip_prefs.h"
  #include "chrome/browser/ui/toolbar/chrome_labs/chrome_labs_prefs.h"
-@@ -1743,6 +1744,8 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
+@@ -1809,6 +1810,8 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
    enterprise_util::RegisterLocalStatePrefs(registry);
    // Alerse: link routes are the browser's, shared by every Space.
    alerse::RegisterLinkRoutesLocalState(registry);
@@ -66,10 +66,10 @@ index 8c21f46..94a7c89 100644
    domain_reliability::RegisterPrefs(registry);
    embedder_support::OriginTrialPrefs::RegisterPrefs(registry);
 diff --git a/chrome/browser/ui/browser_command_controller.cc b/chrome/browser/ui/browser_command_controller.cc
-index 0484c27..6444839 100644
+index eb69b5b..bc0e914 100644
 --- a/chrome/browser/ui/browser_command_controller.cc
 +++ b/chrome/browser/ui/browser_command_controller.cc
-@@ -32,6 +32,7 @@
+@@ -33,6 +33,7 @@
  #include "chrome/browser/ui/tabs/alerse_peek.h"
  #include "chrome/browser/ui/tabs/alerse_space_command_hook.h"
  #include "chrome/browser/ui/tabs/alerse_split.h"
@@ -77,7 +77,7 @@ index 0484c27..6444839 100644
  #include "chrome/browser/bookmarks/bookmark_model_factory.h"
  #include "chrome/browser/browser_process.h"
  #include "chrome/browser/browsing_data/browsing_data_important_sites_util.h"
-@@ -1027,6 +1028,9 @@ void BrowserCommandController::HandleCommandWithDisposition(
+@@ -1029,6 +1030,9 @@ void BrowserCommandController::HandleCommandWithDisposition(
      case IDC_ALERSE_KEYBOARD_SHORTCUTS:
        ShowSingletonTab(browser_, GURL("chrome://alerse-shortcuts/"));
        break;
@@ -87,7 +87,7 @@ index 0484c27..6444839 100644
      // Alerse: the Space bar's commands, from the macOS menu bar.
      case IDC_ALERSE_NEW_SPACE:
      case IDC_ALERSE_NEXT_SPACE:
-@@ -2054,6 +2058,7 @@ void BrowserCommandController::InitCommandState() {
+@@ -2059,6 +2063,7 @@ void BrowserCommandController::InitCommandState() {
    command_updater_->UpdateCommandEnabled(IDC_SHOW_SYNC_SETTINGS, true);
    command_updater_->UpdateCommandEnabled(IDC_ALERSE_LINK_ROUTING, true);
    command_updater_->UpdateCommandEnabled(IDC_ALERSE_KEYBOARD_SHORTCUTS, true);
@@ -96,7 +96,7 @@ index 0484c27..6444839 100644
        IDC_ALERSE_IMPORT, !guest_session && !profile()->IsOffTheRecord());
    command_updater_->UpdateCommandEnabled(IDC_ALERSE_UPDATE, true);
 diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/cocoa/main_menu_builder.mm
-index 38726a9..8fab774 100644
+index beb9112..d3b899d 100644
 --- a/chrome/browser/ui/cocoa/main_menu_builder.mm
 +++ b/chrome/browser/ui/cocoa/main_menu_builder.mm
 @@ -726,6 +726,10 @@ NSMenuItem* BuildExtensionsMenu(NSApplication* nsapp,
@@ -111,7 +111,7 @@ index 38726a9..8fab774 100644
            .Build();
    // clang-format on
 diff --git a/chrome/browser/ui/views/frame/browser_native_widget_mac.mm b/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
-index 0b9a2b8..ba5984c 100644
+index dc8a5d0..cd2a5a2 100644
 --- a/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
 +++ b/chrome/browser/ui/views/frame/browser_native_widget_mac.mm
 @@ -23,6 +23,7 @@
@@ -134,7 +134,7 @@ index 0b9a2b8..ba5984c 100644
        PrefService* prefs = browser->GetProfile()->GetPrefs();
        result->new_toggle_state =
 diff --git a/components/regional_capabilities/regional_capabilities_service.cc b/components/regional_capabilities/regional_capabilities_service.cc
-index 5c6cd88..5572798 100644
+index f50e2ed..e809786 100644
 --- a/components/regional_capabilities/regional_capabilities_service.cc
 +++ b/components/regional_capabilities/regional_capabilities_service.cc
 @@ -422,6 +422,21 @@ RegionalCapabilitiesService::GetRegionalPrepopulatedEngines() {
@@ -160,10 +160,10 @@ index 5c6cd88..5572798 100644
  }
  
 diff --git a/components/search_engines/template_url_prepopulate_data.cc b/components/search_engines/template_url_prepopulate_data.cc
-index a25ad76..269d4aa 100644
+index a59731e..5afe433 100644
 --- a/components/search_engines/template_url_prepopulate_data.cc
 +++ b/components/search_engines/template_url_prepopulate_data.cc
-@@ -358,8 +358,10 @@ std::unique_ptr<TemplateURLData> GetPrepopulatedFallbackSearch(
+@@ -354,8 +354,10 @@ std::unique_ptr<TemplateURLData> GetPrepopulatedFallbackSearch(
      PrefService& prefs,
      const std::vector<raw_ptr<const PrepopulatedEngine>>&
          regional_prepopulated_engines) {

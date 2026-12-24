@@ -1042,7 +1042,8 @@ class SiteControlsView : public views::View,
     // Pinned ones first, in their order, then the rest by name.
     std::vector<ToolbarActionsModel::ActionId> ids;
     if (model && model->AreActionsInitialized()) {
-      ids = model->GetPinnedActionIds();
+      const auto pinned = model->GetPinnedActionIds();
+      ids.assign(pinned.begin(), pinned.end());
       std::vector<ToolbarActionsModel::ActionId> rest;
       for (const auto& id : model->GetAllActionIds()) {
         // Only ones with a model: the comparator below needs every name.

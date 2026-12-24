@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/browser_commands.cc b/chrome/browser/ui/browser_commands.cc
-index 09275cd..a9723e0 100644
+index 3e95574..3d7fc0e 100644
 --- a/chrome/browser/ui/browser_commands.cc
 +++ b/chrome/browser/ui/browser_commands.cc
-@@ -1508,7 +1508,9 @@ void CloseTab(BrowserWindowInterface* browser) {
+@@ -1501,7 +1501,9 @@ void CloseTab(BrowserWindowInterface* browser) {
    }
  #endif
  

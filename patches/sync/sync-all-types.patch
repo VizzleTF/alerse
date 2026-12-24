@@ -1,8 +1,8 @@
 diff --git a/components/history/core/browser/browsing_history_service.cc b/components/history/core/browser/browsing_history_service.cc
-index 2a119ee..af59cbe 100644
+index d4309fd..ac50558 100644
 --- a/components/history/core/browser/browsing_history_service.cc
 +++ b/components/history/core/browser/browsing_history_service.cc
-@@ -454,7 +454,9 @@ void BrowsingHistoryService::RemoveVisits(
+@@ -509,7 +509,9 @@ void BrowsingHistoryService::RemoveVisits(
      expire_args.restrict_app_id = entry.app_id;
  
      // TODO(dubroy): Figure out the proper way to handle an error here.
@@ -14,10 +14,10 @@ index 2a119ee..af59cbe 100644
      }
  
 diff --git a/components/history/core/browser/history_service.cc b/components/history/core/browser/history_service.cc
-index ba5b140..1ea8155 100644
+index 24acbc3..0d17f5a 100644
 --- a/components/history/core/browser/history_service.cc
 +++ b/components/history/core/browser/history_service.cc
-@@ -1759,10 +1759,10 @@ void HistoryService::DeleteLocalAndRemoteHistoryBetween(
+@@ -1813,10 +1813,10 @@ void HistoryService::DeleteLocalAndRemoteHistoryBetween(
      base::CancelableTaskTracker* tracker) {
    // TODO(crbug.com/41439580): This should be factored out into a separate class
    // that dispatches deletions to the proper places.
@@ -31,7 +31,7 @@ index ba5b140..1ea8155 100644
      // Attempt online deletion from the history server, but ignore the result.
      // Deletion directives ensure that the results will eventually be deleted.
      //
-@@ -1805,9 +1805,9 @@ void HistoryService::DeleteLocalAndRemoteUrl(WebHistoryService* web_history,
+@@ -1859,9 +1859,9 @@ void HistoryService::DeleteLocalAndRemoteUrl(WebHistoryService* web_history,
    DCHECK(url.is_valid());
    // TODO(crbug.com/41439580): This should be factored out into a separate class
    // that dispatches deletions to the proper places.
@@ -44,13 +44,13 @@ index ba5b140..1ea8155 100644
      // Deletion directives ensure that the results will eventually be deleted.
      net::PartialNetworkTrafficAnnotationTag partial_traffic_annotation =
 diff --git a/components/history/core/browser/sync/history_data_type_controller.cc b/components/history/core/browser/sync/history_data_type_controller.cc
-index fd2ff87..e992ab8 100644
+index 21640e7..9016275 100644
 --- a/components/history/core/browser/sync/history_data_type_controller.cc
 +++ b/components/history/core/browser/sync/history_data_type_controller.cc
-@@ -47,11 +47,13 @@ HistoryDataTypeController::HistoryDataTypeController(
-           /*delegate_for_transport_mode=*/
-           GetDelegateFromHistoryService(history_service,
-                                         /*for_transport_mode=*/true)),
+@@ -36,11 +36,13 @@ HistoryDataTypeController::HistoryDataTypeController(
+                          GetDelegateFromHistoryService(history_service),
+                          /*delegate_for_transport_mode=*/
+                          GetDelegateFromHistoryService(history_service)),
 +      // Alerse: there is no Google account whose enterprise status could
 +      // be checked, so history syncs for every sync chain.
        helper_(syncer::HISTORY,
@@ -62,7 +62,7 @@ index fd2ff87..e992ab8 100644
        history_service_(history_service) {
    sync_observation_.Observe(helper_.sync_service());
  }
-@@ -61,11 +63,8 @@ HistoryDataTypeController::~HistoryDataTypeController() = default;
+@@ -50,11 +52,8 @@ HistoryDataTypeController::~HistoryDataTypeController() = default;
  syncer::DataTypeController::PreconditionState
  HistoryDataTypeController::GetPreconditionState(
      const PreconditionContext& context) const {
@@ -77,13 +77,13 @@ index fd2ff87..e992ab8 100644
  }
  
 diff --git a/components/history/core/browser/sync/history_delete_directives_data_type_controller.cc b/components/history/core/browser/sync/history_delete_directives_data_type_controller.cc
-index 154bd84..fdd38f5 100644
+index cdb3597..a374129 100644
 --- a/components/history/core/browser/sync/history_delete_directives_data_type_controller.cc
 +++ b/components/history/core/browser/sync/history_delete_directives_data_type_controller.cc
-@@ -65,9 +65,8 @@ syncer::DataTypeController::PreconditionState
+@@ -52,9 +52,8 @@ syncer::DataTypeController::PreconditionState
  HistoryDeleteDirectivesDataTypeController::GetPreconditionState(
      const PreconditionContext& context) const {
-   DCHECK(CalledOnValidThread());
+   DCHECK(CalledOnValidSequence());
 -  if (helper_.sync_service()->GetUserSettings()->IsEncryptEverythingEnabled()) {
 -    return PreconditionState::kMustStopAndClearData;
 -  }

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-index 1f503af6099..30b234212f9 100644
+index 0a258d3..4bafb34 100644
 --- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
 +++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-@@ -347,7 +347,10 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
+@@ -319,7 +319,10 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
      host_size.set_height(kArcHeaderHeight);
      // The container starts 12 px into the strip; Arc's icons sit at x = 23,
      // 58 and 93 of the window.
@@ -15,7 +15,7 @@ index 1f503af6099..30b234212f9 100644
                                arc_downloads_button_.get()};
      for (size_t i = 0; i < std::size(buttons); ++i) {
 diff --git a/components/remote_cocoa/app_shim/browser_native_widget_window_mac.mm b/components/remote_cocoa/app_shim/browser_native_widget_window_mac.mm
-index e15fff2..721e030 100644
+index e15fff2..a4090fc 100644
 --- a/components/remote_cocoa/app_shim/browser_native_widget_window_mac.mm
 +++ b/components/remote_cocoa/app_shim/browser_native_widget_window_mac.mm
 @@ -25,6 +25,105 @@ const double kThinControllerHeight = 0.5;

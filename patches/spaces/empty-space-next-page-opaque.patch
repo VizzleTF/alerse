@@ -1,8 +1,8 @@
 diff --git a/content/browser/renderer_host/render_widget_host_view_base.cc b/content/browser/renderer_host/render_widget_host_view_base.cc
-index a705de6..e48fbcb 100644
+index 543d077..48c6b8f 100644
 --- a/content/browser/renderer_host/render_widget_host_view_base.cc
 +++ b/content/browser/renderer_host/render_widget_host_view_base.cc
-@@ -438,11 +438,18 @@ void RenderWidgetHostViewBase::CopyBackgroundColorIfPresentFrom(
+@@ -456,11 +456,18 @@ void RenderWidgetHostViewBase::CopyBackgroundColorIfPresentFrom(
        default_background_color_ == other_base.default_background_color_) {
      return;
    }

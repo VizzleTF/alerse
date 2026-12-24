@@ -646,4 +646,7 @@
 Moves: 40
 Removed for good: Gitea</ex></ph>
   </message>
+  <message name="IDS_ALERSE_TRANSLATE_REVERT" desc="Item of the Translate menu on a translated page: show the page in its original language again.">
+    Show original
+  </message>
 </grit-part>

@@ -1,6 +1,8 @@
+diff --git a/components/omnibox/browser/titled_url_match_utils.cc b/components/omnibox/browser/titled_url_match_utils.cc
+index adebfae..cdbd684 100644
 --- a/components/omnibox/browser/titled_url_match_utils.cc
 +++ b/components/omnibox/browser/titled_url_match_utils.cc
-@@ -79,10 +79,9 @@
+@@ -79,10 +79,9 @@ AutocompleteMatch TitledUrlMatchToAutocompleteMatch(
    const std::u16string formatted_url = url_formatter::FormatUrl(
        url, format_types, base::UnescapeRule::SPACES, nullptr, nullptr, nullptr);
  

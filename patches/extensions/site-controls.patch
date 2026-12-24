@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/extensions/BUILD.gn b/chrome/browser/ui/views/extensions/BUILD.gn
-index e26e7dc..65baa7f 100644
+index bd7c40c..5def2e0 100644
 --- a/chrome/browser/ui/views/extensions/BUILD.gn
 +++ b/chrome/browser/ui/views/extensions/BUILD.gn
-@@ -817,9 +817,25 @@ source_set("extensions_toolbar_button") {
+@@ -820,9 +820,25 @@ source_set("extensions_toolbar_button") {
  }
  
  source_set("extensions_toolbar_button_impl") {
@@ -31,7 +31,7 @@ index e26e7dc..65baa7f 100644
      ":extensions_menu_view",
      ":extensions_request_access_button",
 diff --git a/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc b/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
-index 562ecb1..f7a2641 100644
+index 117bde1..73c94ab 100644
 --- a/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
 +++ b/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
 @@ -11,12 +11,14 @@
@@ -123,7 +123,7 @@ index 917c20f..a82d828 100644
    bool GetExtensionsMenuShowing() const;
  
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-index 1b8d052..c28655b 100644
+index 0ee8bd1..99b8c02 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
 @@ -74,6 +74,8 @@
@@ -135,7 +135,7 @@ index 1b8d052..c28655b 100644
  #include "chrome/browser/ui/views/frame/browser_view.h"
  #include "chrome/browser/ui/views/location_bar/content_setting_image_view.h"
  #include "chrome/browser/ui/views/location_bar/location_bar_layout.h"
-@@ -827,15 +829,12 @@ void LocationBarView::SetAlerseCentered(bool centered) {
+@@ -874,15 +876,12 @@ void LocationBarView::SetAlerseCentered(bool centered) {
      copy->SetVisible(false);
      alerse_copy_button_ = AddChildView(std::move(copy));
      auto site = views::CreateVectorImageButtonWithNativeTheme(
@@ -155,7 +155,7 @@ index 1b8d052..c28655b 100644
      site->SetVisible(false);
      alerse_site_button_ = AddChildView(std::move(site));
    }
-@@ -866,6 +865,22 @@ bool LocationBarView::AlerseOpensNewTab() const {
+@@ -913,6 +912,22 @@ bool LocationBarView::AlerseOpensNewTab() const {
    return alerse_command_bar_ && alerse_new_tab_;
  }
  
@@ -179,10 +179,10 @@ index 1b8d052..c28655b 100644
    return alerse_centered_ && alerse_compact_ && !omnibox_view_->HasFocus();
  }
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.h b/chrome/browser/ui/views/location_bar/location_bar_view.h
-index f300489..609700e 100644
+index 468f8c7..17c35e9 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.h
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.h
-@@ -609,6 +609,7 @@ class LocationBarView
+@@ -637,6 +637,7 @@ class LocationBarView
    bool IsAlerseSidebarSearch() const;
    void LayoutAlerseCentered();
    void CopyAlerseAddress();

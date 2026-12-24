@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index 0e7d322..eb99725 100644
+index 82cbf93..ac1976b 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -208,6 +208,7 @@
+@@ -212,6 +212,7 @@
  #include "components/supervised_user/core/browser/supervised_user_preferences.h"
  #include "components/sync/base/account_pref_utils.h"
  #include "components/sync/base/pref_names.h"
@@ -10,7 +10,7 @@ index 0e7d322..eb99725 100644
  #include "components/sync/service/device_statistics_scheduler.h"
  #include "components/sync/service/glue/sync_transport_data_prefs.h"
  #include "components/sync/service/sync_prefs.h"
-@@ -1656,6 +1657,9 @@ std::string GetCountry() {
+@@ -1781,6 +1782,9 @@ std::string GetCountry() {
  }
  
  void RegisterLocalState(PrefRegistrySimple* registry) {
@@ -21,7 +21,7 @@ index 0e7d322..eb99725 100644
    // prefs en masse. See RegisterProfilePrefs for per-profile prefs. Please
    // keep this list alphabetized.
 diff --git a/chrome/browser/sync/sync_service_factory.cc b/chrome/browser/sync/sync_service_factory.cc
-index 89ad26c..f7c26c8 100644
+index 4ec2908..9e2c0d9 100644
 --- a/chrome/browser/sync/sync_service_factory.cc
 +++ b/chrome/browser/sync/sync_service_factory.cc
 @@ -423,6 +423,11 @@ std::unique_ptr<KeyedService> BuildSyncService(

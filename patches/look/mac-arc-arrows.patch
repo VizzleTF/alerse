@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-index a8ace0c..6624cb6 100644
+index de0edce..5179700 100644
 --- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
 +++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-@@ -154,23 +154,21 @@ class ArcMoreButton : public views::Button,
+@@ -153,23 +153,21 @@ class ArcMoreButton : public views::Button,
    void PaintButtonContents(gfx::Canvas* canvas) override {
      cc::PaintFlags flags;
      flags.setAntiAlias(true);
@@ -33,7 +33,7 @@ index a8ace0c..6624cb6 100644
        flags.setStyle(cc::PaintFlags::kStroke_Style);
        flags.setStrokeWidth(1.7f);
        flags.setStrokeCap(cc::PaintFlags::kRound_Cap);
-@@ -197,6 +195,54 @@ class ArcMoreButton : public views::Button,
+@@ -196,6 +194,54 @@ class ArcMoreButton : public views::Button,
  
  BEGIN_METADATA(ArcMoreButton)
  END_METADATA
@@ -88,7 +88,7 @@ index a8ace0c..6624cb6 100644
  #endif
  
  #if !BUILDFLAG(IS_MAC)
-@@ -375,6 +421,13 @@ VerticalTabStripTopContainer::VerticalTabStripTopContainer(
+@@ -374,6 +420,13 @@ VerticalTabStripTopContainer::VerticalTabStripTopContainer(
    // The toolbar's icons.
    const bool rounded = features::IsRoundedIconsEnabled();
    const NavButton nav_buttons[] = {
@@ -102,7 +102,7 @@ index a8ace0c..6624cb6 100644
        {IDC_BACK,
         rounded ? vector_icons::kArrowBackIcon
                 : vector_icons::kBackArrowChromeRefreshOldIcon,
-@@ -383,26 +436,25 @@ VerticalTabStripTopContainer::VerticalTabStripTopContainer(
+@@ -382,26 +435,25 @@ VerticalTabStripTopContainer::VerticalTabStripTopContainer(
         rounded ? vector_icons::kArrowForwardIcon
                 : vector_icons::kForwardArrowChromeRefreshOldIcon,
         IDS_ALERSE_FORWARD, &arc_forward_button_},
@@ -140,7 +140,7 @@ index a8ace0c..6624cb6 100644
  #if BUILDFLAG(IS_MAC)
      // Arc for macOS' pill: "Go back" with Cmd [ as keycaps, as the menu
 diff --git a/components/vector_icons/BUILD.gn b/components/vector_icons/BUILD.gn
-index e5bd276..fbe2ede 100644
+index 5d0b8cf..d3f0f22 100644
 --- a/components/vector_icons/BUILD.gn
 +++ b/components/vector_icons/BUILD.gn
 @@ -19,6 +19,8 @@ if (current_toolchain == default_toolchain) {

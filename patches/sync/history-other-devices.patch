@@ -1,6 +1,8 @@
+diff --git a/chrome/browser/ui/webui/history/history_identity_state_watcher.cc b/chrome/browser/ui/webui/history/history_identity_state_watcher.cc
+index 1ec051a..4a25a54 100644
 --- a/chrome/browser/ui/webui/history/history_identity_state_watcher.cc
 +++ b/chrome/browser/ui/webui/history/history_identity_state_watcher.cc
-@@ -37,6 +37,23 @@
+@@ -37,6 +37,23 @@ HistoryIdentityStateWatcher::~HistoryIdentityStateWatcher() = default;
  HistoryIdentityState HistoryIdentityStateWatcher::GetHistoryIdentityState()
      const {
    HistoryIdentityState identity_state;

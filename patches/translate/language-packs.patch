@@ -1,6 +1,8 @@
+diff --git a/chrome/BUILD.gn b/chrome/BUILD.gn
+index 1bfab3a..3a8a337 100644
 --- a/chrome/BUILD.gn
 +++ b/chrome/BUILD.gn
-@@ -1135,6 +1135,13 @@
+@@ -1166,6 +1166,13 @@ if (is_win) {
      public_deps = [ "//ui/gl:vulkan_loader_library_copy" ]
    }
  
@@ -14,7 +16,7 @@
    if (bundle_widevine_cdm) {
      bundle_data("widevine_cdm_library_binaries") {
        sources = [ "$root_out_dir/$widevine_cdm_path/libwidevinecdm.dylib" ]
-@@ -1357,6 +1364,9 @@
+@@ -1389,6 +1396,9 @@ if (is_win) {
      }
  
      bundle_deps += [ ":vulkan_loader_binaries" ]
@@ -24,9 +26,11 @@
  
      if (enable_separate_renderer_binary) {
        bundle_deps += [ ":chrome_renderer_library" ]
+diff --git a/chrome/browser/on_device_translation/BUILD.gn b/chrome/browser/on_device_translation/BUILD.gn
+index 1466b1b..9e5a171 100644
 --- a/chrome/browser/on_device_translation/BUILD.gn
 +++ b/chrome/browser/on_device_translation/BUILD.gn
-@@ -14,6 +14,7 @@
+@@ -14,6 +14,7 @@ source_set("on_device_translation") {
      "../component_updater/translate_kit_language_pack_component_installer.h",
      "installer_impl.cc",
      "installer_impl.h",
@@ -34,7 +38,7 @@
      "service_controller_manager_factory.cc",
      "service_controller_manager_factory.h",
      "translation_manager_impl.cc",
-@@ -39,6 +40,10 @@
+@@ -39,6 +40,10 @@ source_set("on_device_translation") {
      "//components/prefs",
      "//components/update_client",
      "//content/public/browser",
@@ -45,6 +49,8 @@
    ]
    if (is_chromeos) {
      deps += [ "//chromeos/ash/components/dbus/image_loader" ]
+diff --git a/chrome/browser/on_device_translation/installer_impl.cc b/chrome/browser/on_device_translation/installer_impl.cc
+index 59d6c13..60c1524 100644
 --- a/chrome/browser/on_device_translation/installer_impl.cc
 +++ b/chrome/browser/on_device_translation/installer_impl.cc
 @@ -13,6 +13,8 @@
@@ -56,7 +62,7 @@
  #include "chrome/browser/browser_process.h"
  #include "chrome/browser/component_updater/translate_kit_component_installer.h"
  #include "chrome/browser/component_updater/translate_kit_language_pack_component_installer.h"
-@@ -52,6 +54,10 @@
+@@ -52,6 +54,10 @@ base::FilePath GetTranslateKitLibraryPath(PrefService* prefs) {
    if (command_line->HasSwitch(kTranslateKitBinaryPath)) {
      return command_line->GetSwitchValuePath(kTranslateKitBinaryPath);
    }
@@ -67,7 +73,7 @@
    return GetFilePathFromGlobalPrefs(prefs, prefs::kTranslateKitBinaryPath);
  }
  
-@@ -325,6 +331,10 @@
+@@ -325,6 +331,10 @@ OnDeviceTranslationInstallerImpl::RegisteredLanguagePacks() const {
  }
  
  bool OnDeviceTranslationInstallerImpl::IsInit() const {
@@ -78,7 +84,7 @@
    if (base::CommandLine::ForCurrentProcess()->HasSwitch(
            kTranslateKitBinaryPath)) {
      return true;
-@@ -335,7 +345,9 @@
+@@ -335,7 +345,9 @@ bool OnDeviceTranslationInstallerImpl::IsInit() const {
  
  void OnDeviceTranslationInstallerImpl::Init(
      base::RepeatingClosure on_ready_callback) {
@@ -89,7 +95,7 @@
            kTranslateKitBinaryPath)) {
      on_ready_callback.Run();
      return;
-@@ -365,6 +377,44 @@
+@@ -365,6 +377,44 @@ void OnDeviceTranslationInstallerImpl::InstallLanguagePack(
      return;
    }
  
@@ -134,7 +140,7 @@
    // Calculate component IDs to track progress
    base::flat_set<std::string> component_ids = {
        crx_file::id_util::GenerateIdFromHash(
-@@ -388,6 +438,22 @@
+@@ -388,6 +438,22 @@ void OnDeviceTranslationInstallerImpl::InstallLanguagePack(
  
  void OnDeviceTranslationInstallerImpl::UnInstallLanguagePack(
      LanguagePackKey language_pack) {
@@ -157,9 +163,11 @@
    // Uninstalls the TranslateKit language pack component.
    component_updater::UninstallTranslateKitLanguagePackComponent(
        g_browser_process->component_updater(), g_browser_process->local_state(),
+diff --git a/chrome/browser/on_device_translation/installer_impl.h b/chrome/browser/on_device_translation/installer_impl.h
+index 8654ea4..c2649b9 100644
 --- a/chrome/browser/on_device_translation/installer_impl.h
 +++ b/chrome/browser/on_device_translation/installer_impl.h
-@@ -42,6 +42,8 @@
+@@ -42,6 +42,8 @@ class OnDeviceTranslationInstallerImpl : public OnDeviceTranslationInstaller {
    // command line flag `--translate-kit-packages` is not set.
    const std::optional<std::map<LanguagePackKey, base::FilePath>>
        language_packs_from_command_line_;
@@ -168,9 +176,11 @@
    base::WeakPtrFactory<OnDeviceTranslationInstallerImpl> weak_ptr_factory_{
        this};
  };
+diff --git a/chrome/installer/mini_installer/chrome.release b/chrome/installer/mini_installer/chrome.release
+index 33e8546..0b5cdb1 100644
 --- a/chrome/installer/mini_installer/chrome.release
 +++ b/chrome/installer/mini_installer/chrome.release
-@@ -22,6 +22,8 @@
+@@ -22,6 +22,8 @@ chrome.dll: %(VersionDir)s\
  chrome_100_percent.pak: %(VersionDir)s\
  chrome_child.dll: %(VersionDir)s\
  chrome_elf.dll: %(VersionDir)s\
@@ -179,9 +189,11 @@
  chrome_pwa_launcher.exe: %(VersionDir)s\
  chrome_renderer.dll: %(VersionDir)s\
  chrome_wer.dll: %(VersionDir)s\
+diff --git a/chrome/tools/build/win/FILES.cfg b/chrome/tools/build/win/FILES.cfg
+index 4ec098d..c8347f8 100644
 --- a/chrome/tools/build/win/FILES.cfg
 +++ b/chrome/tools/build/win/FILES.cfg
-@@ -68,6 +68,11 @@
+@@ -68,6 +68,11 @@ FILES = [
      'buildtype': ['official'],
      'filegroup': ['default', 'symsrc'],
    },
@@ -193,9 +205,11 @@
    {
      'filename': 'chrome_renderer.dll',
      'buildtype': ['official'],
+diff --git a/content/browser/sandbox_parameters_mac.mm b/content/browser/sandbox_parameters_mac.mm
+index d06e884..6c6c5e3 100644
 --- a/content/browser/sandbox_parameters_mac.mm
 +++ b/content/browser/sandbox_parameters_mac.mm
-@@ -279,10 +279,17 @@
+@@ -294,10 +294,17 @@ bool SetupSandboxParameters(sandbox::mojom::Sandbox sandbox_type,
      // Setup parameters for sandbox types handled by embedders below.
      case sandbox::mojom::Sandbox::kScreenAI:
      case sandbox::mojom::Sandbox::kSpeechRecognition:

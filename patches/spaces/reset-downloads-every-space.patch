@@ -1,3 +1,5 @@
+diff --git a/chrome/browser/download/bubble/download_bubble_ui_controller.cc b/chrome/browser/download/bubble/download_bubble_ui_controller.cc
+index 6bc0eae..47998cb 100644
 --- a/chrome/browser/download/bubble/download_bubble_ui_controller.cc
 +++ b/chrome/browser/download/bubble/download_bubble_ui_controller.cc
 @@ -4,6 +4,9 @@
@@ -24,7 +26,7 @@
  #include "chrome/browser/ui/tabs/tab_strip_model.h"
  #include "chrome/browser/ui/views/download/bubble/download_toolbar_ui_controller.h"
  #include "chrome/browser/ui/web_applications/app_browser_controller.h"
-@@ -215,6 +220,38 @@
+@@ -215,6 +220,38 @@ std::vector<DownloadUIModelPtr> DownloadBubbleUIController::GetDownloadUIModels(
    update_service_->GetAllModelsToDisplay(
        all_items, GetWebAppIdForBrowser(browser_),
        /*force_backfill_download_items=*/true);
@@ -63,7 +65,7 @@
    std::vector<DownloadUIModelPtr> items_to_return;
    for (auto& model : all_items) {
      if (!is_main_view && model->WasActionedOn()) {
-@@ -352,7 +389,9 @@
+@@ -352,7 +389,9 @@ void DownloadBubbleUIController::RetryDownload(
      DownloadCommands::Command command) {
    CHECK(command == DownloadCommands::RETRY, base::NotFatalUntil::M161);
    display_controller_->HideBubble();
@@ -74,9 +76,11 @@
    if (!download_manager) {
      return;
    }
+diff --git a/chrome/browser/resources/settings/reset_page/reset_browser_proxy.ts b/chrome/browser/resources/settings/reset_page/reset_browser_proxy.ts
+index ab06648..6f50c72 100644
 --- a/chrome/browser/resources/settings/reset_page/reset_browser_proxy.ts
 +++ b/chrome/browser/resources/settings/reset_page/reset_browser_proxy.ts
-@@ -13,8 +13,9 @@
+@@ -13,8 +13,9 @@ export interface ResetBrowserProxy {
     * @param requestOrigin The origin of the reset request.
     * @return A promise firing once resetting has completed.
     */
@@ -88,7 +92,7 @@
  
    /**
     * A method to be called when the reset profile dialog is hidden.
-@@ -50,9 +51,10 @@
+@@ -50,9 +51,10 @@ export interface ResetBrowserProxy {
  }
  
  export class ResetBrowserProxyImpl implements ResetBrowserProxy {
@@ -101,6 +105,8 @@
    }
  
    onHideResetProfileDialog() {
+diff --git a/chrome/browser/resources/settings/reset_page/reset_profile_dialog.css b/chrome/browser/resources/settings/reset_page/reset_profile_dialog.css
+index d8b360a..0196e1b 100644
 --- a/chrome/browser/resources/settings/reset_page/reset_profile_dialog.css
 +++ b/chrome/browser/resources/settings/reset_page/reset_profile_dialog.css
 @@ -18,3 +18,7 @@
@@ -111,12 +117,14 @@
 +#alerseAllSpaces {
 +  margin-block-start: 12px;
 +}
+diff --git a/chrome/browser/resources/settings/reset_page/reset_profile_dialog.html.ts b/chrome/browser/resources/settings/reset_page/reset_profile_dialog.html.ts
+index e4d3b49..7a2d9cc 100644
 --- a/chrome/browser/resources/settings/reset_page/reset_profile_dialog.html.ts
 +++ b/chrome/browser/resources/settings/reset_page/reset_profile_dialog.html.ts
-@@ -20,6 +20,11 @@
-     <a href="$i18nRaw{resetPageLearnMoreUrl}"
-         aria-label="$i18n{resetLearnMoreAccessibilityText}"
-         target="_blank">$i18n{learnMore}</a>
+@@ -19,6 +19,11 @@ export function getHtml(this: SettingsResetProfileDialogElement) {
+         aria-label="$i18n{resetLearnMoreAccessibilityText}" target="_blank">
+       $i18n{learnMore}
+     </a>
 +    <cr-checkbox id="alerseAllSpaces" checked
 +        ?hidden="${!this.alerseOtherSpaces_}"
 +        ?disabled="${this.clearingInProgress_}">
@@ -125,9 +133,11 @@
    </div>
    <div slot="button-container">
      <div class="spinner" ?hidden="${!this.clearingInProgress_}"></div>
+diff --git a/chrome/browser/resources/settings/reset_page/reset_profile_dialog.ts b/chrome/browser/resources/settings/reset_page/reset_profile_dialog.ts
+index 60326f0..e3d61f2 100644
 --- a/chrome/browser/resources/settings/reset_page/reset_profile_dialog.ts
 +++ b/chrome/browser/resources/settings/reset_page/reset_profile_dialog.ts
-@@ -32,6 +32,7 @@
+@@ -32,6 +32,7 @@ import {getHtml} from './reset_profile_dialog.html.js';
  
  export interface SettingsResetProfileDialogElement {
    $: {
@@ -135,7 +145,7 @@
      cancel: CrButtonElement,
      dialog: CrDialogElement,
      reset: CrButtonElement,
-@@ -64,6 +65,7 @@
+@@ -64,6 +65,7 @@ export class SettingsResetProfileDialogElement extends
        triggeredResetToolName_: {type: String},
        resetRequestOrigin_: {type: String},
        clearingInProgress_: {type: Boolean},
@@ -143,7 +153,7 @@
      };
    }
  
-@@ -71,6 +73,9 @@
+@@ -71,6 +73,9 @@ export class SettingsResetProfileDialogElement extends
    private accessor triggeredResetToolName_: string = '';
    private accessor resetRequestOrigin_: string = '';
    protected accessor clearingInProgress_: boolean = false;
@@ -153,7 +163,7 @@
    private browserProxy_: ResetBrowserProxy =
        ResetBrowserProxyImpl.getInstance();
  
-@@ -140,7 +145,8 @@
+@@ -140,7 +145,8 @@ export class SettingsResetProfileDialogElement extends
      this.clearingInProgress_ = true;
      this.browserProxy_
          .performResetProfileSettings(
@@ -163,6 +173,8 @@
          .then(() => {
            this.clearingInProgress_ = false;
            if (this.$.dialog.open) {
+diff --git a/chrome/browser/ui/views/download/bubble/download_bubble_row_view.cc b/chrome/browser/ui/views/download/bubble/download_bubble_row_view.cc
+index 288a747..8c5cbb3 100644
 --- a/chrome/browser/ui/views/download/bubble/download_bubble_row_view.cc
 +++ b/chrome/browser/ui/views/download/bubble/download_bubble_row_view.cc
 @@ -10,6 +10,7 @@
@@ -181,7 +193,7 @@
  #include "chrome/browser/ui/views/chrome_layout_provider.h"
  #include "chrome/browser/ui/views/download/bubble/download_bubble_navigation_handler.h"
  #include "chrome/browser/ui/views/download/bubble/download_bubble_row_list_view.h"
-@@ -936,8 +938,16 @@
+@@ -936,8 +938,16 @@ void DownloadBubbleRowView::ShowContextMenuForViewImpl(
  }
  
  void DownloadBubbleRowView::UpdateStatusText() {
@@ -200,6 +212,8 @@
  }
  
  bool DownloadBubbleRowView::AcceleratorPressed(
+diff --git a/chrome/browser/ui/webui/settings/reset_settings_handler.cc b/chrome/browser/ui/webui/settings/reset_settings_handler.cc
+index 3d000e6..313255e 100644
 --- a/chrome/browser/ui/webui/settings/reset_settings_handler.cc
 +++ b/chrome/browser/ui/webui/settings/reset_settings_handler.cc
 @@ -21,6 +21,8 @@
@@ -211,7 +225,7 @@
  #include "chrome/common/pref_names.h"
  #include "chrome/common/url_constants.h"
  #include "chrome/grit/generated_resources.h"
-@@ -150,13 +152,32 @@
+@@ -150,13 +152,32 @@ void ResetSettingsHandler::HandleResetProfileSettings(
      const base::ListValue& args) {
    AllowJavascript();
  
@@ -245,6 +259,8 @@
    ResetProfile(callback_id, send_settings, request_origin);
  }
  
+diff --git a/chrome/browser/ui/webui/settings/reset_settings_handler.h b/chrome/browser/ui/webui/settings/reset_settings_handler.h
+index 1fdac74..bcd9907 100644
 --- a/chrome/browser/ui/webui/settings/reset_settings_handler.h
 +++ b/chrome/browser/ui/webui/settings/reset_settings_handler.h
 @@ -7,6 +7,7 @@
@@ -255,7 +271,7 @@
  
  #include "base/memory/raw_ptr.h"
  #include "base/memory/weak_ptr.h"
-@@ -106,6 +107,9 @@
+@@ -106,6 +107,9 @@ class ResetSettingsHandler : public SettingsPageUIHandler {
  
    std::unique_ptr<ProfileResetter> resetter_;
  
@@ -265,9 +281,11 @@
    // Snapshot of settings before profile was reseted.
    std::unique_ptr<ResettableSettingsSnapshot> setting_snapshot_;
  
+diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
+index 4c66196..fbf64a8 100644
 --- a/chrome/browser/ui/webui/settings/settings_ui.cc
 +++ b/chrome/browser/ui/webui/settings/settings_ui.cc
-@@ -505,9 +505,12 @@
+@@ -519,9 +519,12 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
        l10n_util::GetStringFUTF16(
            IDS_ALERSE_IN_SPACE,
            l10n_util::GetStringUTF16(IDS_SETTINGS_RESET_PROMPT_TITLE), space));

@@ -1,14 +1,16 @@
+diff --git a/chrome/browser/ui/views/omnibox/omnibox_popup_presenter_base.cc b/chrome/browser/ui/views/omnibox/omnibox_popup_presenter_base.cc
+index 4460abf..bd2b742 100644
 --- a/chrome/browser/ui/views/omnibox/omnibox_popup_presenter_base.cc
 +++ b/chrome/browser/ui/views/omnibox/omnibox_popup_presenter_base.cc
-@@ -24,6 +24,7 @@
- #include "chrome/browser/ui/views/omnibox/omnibox_popup_presenter_delegate.h"
+@@ -30,6 +30,7 @@
  #include "chrome/browser/ui/views/omnibox/omnibox_popup_webui_content.h"
+ #include "chrome/browser/ui/views/omnibox/omnibox_popup_webui_pool_client.h"
  #include "chrome/browser/ui/views/omnibox/rounded_omnibox_results_frame.h"
 +#include "chrome/browser/ui/views/tabs/vertical/alerse_motion.h"
  #include "chrome/browser/ui/views/theme_copying_widget.h"
  #include "chrome/browser/ui/webui/omnibox_popup/omnibox_popup_ui.h"
  #include "chrome/browser/ui/webui/omnibox_popup/omnibox_popup_web_contents_helper.h"
-@@ -205,12 +206,24 @@
+@@ -230,12 +231,24 @@ void OmniboxPopupPresenterBase::OnVisualStateReady(
  void OmniboxPopupPresenterBase::ShowWidget(base::TimeTicks show_request_time) {
    is_open_ = true;
    OnWidgetPresentedChanged(false);
