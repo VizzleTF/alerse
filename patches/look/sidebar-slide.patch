@@ -1,7 +1,8 @@
 diff --git a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
+index be30391..38f7c92 100644
 --- a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
 +++ b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
-@@ -950,11 +950,26 @@
+@@ -963,11 +963,26 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
          last_vertical_tab_strip_width_ = vertical_tab_strip_width;
        }
  
@@ -30,9 +31,10 @@ diff --git a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_imp
                          vertical_tab_strip_animation.top_offset);
        // Alerse: Arc for macOS' hidden sidebar floats 5 pt in from the
 diff --git a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
+index 0b340ad..971f9ae 100644
 --- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
 +++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
-@@ -1353,6 +1353,25 @@
+@@ -1388,6 +1388,25 @@ void VerticalTabStripRegionView::UpdateAlerseFloatSlide(
      const float hidden = (1.0 - shown) * std::max(0, width() - 5);
      transform.Translate(base::i18n::IsRTL() ? hidden : -hidden, 0);
    }

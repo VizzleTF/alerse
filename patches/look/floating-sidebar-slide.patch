@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
-index b4e6edf..53bd8f4 100644
+index 6db9066..e9554e8 100644
 --- a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
 +++ b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
-@@ -917,10 +917,16 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
+@@ -930,10 +930,16 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
              horizontal_layout.vertical_tab_strip_width;
        }
  
@@ -20,7 +20,7 @@ index b4e6edf..53bd8f4 100644
  
        int vertical_tab_strip_width =
            horizontal_layout.vertical_tab_strip_width +
-@@ -953,11 +959,8 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
+@@ -966,11 +972,8 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
                          vertical_tab_strip_animation.top_offset);
        // Alerse: Arc for macOS' hidden sidebar floats 5 pt in from the
        // window's edges.
@@ -35,10 +35,10 @@ index b4e6edf..53bd8f4 100644
          vertical_tab_strip_bounds.set_height(
              std::max(0, vertical_tab_strip_bounds.height() - 2 * inset));
 diff --git a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
-index 40248d8..31717a3 100644
+index 81c7531..0b340ad 100644
 --- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
 +++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
-@@ -270,6 +270,7 @@ bool VerticalTabStripRegionView::IsAnimatingSize() const {
+@@ -269,6 +269,7 @@ bool VerticalTabStripRegionView::IsAnimatingSize() const {
  void VerticalTabStripRegionView::OnAnimationProgressed(
      const BrowserAnimationController* controller,
      BrowserAnimationUpdate status) {
@@ -46,7 +46,7 @@ index 40248d8..31717a3 100644
    switch (status) {
      case BrowserAnimationUpdate::kStarted: {
        const auto motion =
-@@ -960,6 +961,8 @@ void VerticalTabStripRegionView::OnCollapseStateChanged(
+@@ -969,6 +970,8 @@ void VerticalTabStripRegionView::OnCollapseStateChanged(
    if (tab_strip_view()) {
      tab_strip_view()->SetCollapsedState(collapsed);
    }
@@ -55,7 +55,7 @@ index 40248d8..31717a3 100644
    UpdateAlerseFloating();
  
    if ((state == tabs::VerticalTabStripCollapseState::kCollapsing) ||
-@@ -1068,10 +1071,32 @@ void VerticalTabStripRegionView::UpdateExpandOnHoverState(
+@@ -1102,10 +1105,32 @@ void VerticalTabStripRegionView::UpdateExpandOnHoverState(
      return;
    }
  
@@ -89,7 +89,7 @@ index 40248d8..31717a3 100644
         (GetFocusManager() && Contains(GetFocusManager()->GetFocusedView())));
  
    if (!should_expand) {
-@@ -1174,6 +1199,8 @@ void VerticalTabStripRegionView::ResetExpandOnHoverTimers() {
+@@ -1208,6 +1233,8 @@ void VerticalTabStripRegionView::ResetExpandOnHoverTimers() {
  }
  
  void VerticalTabStripRegionView::AnimateExpandOnHover(bool expand) {
@@ -98,7 +98,7 @@ index 40248d8..31717a3 100644
    is_expanded_on_hover_ = expand;
    UpdateAlerseFloating();
    ResetExpandOnHoverTimers();
-@@ -1294,7 +1321,41 @@ BEGIN_METADATA(VerticalTabStripRegionView)
+@@ -1329,7 +1356,41 @@ BEGIN_METADATA(VerticalTabStripRegionView)
  END_METADATA
  
  bool VerticalTabStripRegionView::IsAlerseFloating() const {
@@ -141,7 +141,7 @@ index 40248d8..31717a3 100644
  }
  
  void VerticalTabStripRegionView::UpdateAlerseFloating() {
-@@ -1309,8 +1370,11 @@ void VerticalTabStripRegionView::UpdateAlerseFloating() {
+@@ -1344,8 +1405,11 @@ void VerticalTabStripRegionView::UpdateAlerseFloating() {
    if (GetWidget()) {
  #if BUILDFLAG(IS_MAC)
      // Elsewhere the window controls stay in the top bar.
@@ -156,10 +156,10 @@ index 40248d8..31717a3 100644
      // What the sidebar shades off the frame then follows the floating
      // panel's darker #0D0D0D (alerse_frame_color.h), as Arc's glyphs do.
 diff --git a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
-index 47f1a60..af08437 100644
+index d34de2e..a48962e 100644
 --- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
 +++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
-@@ -218,6 +218,10 @@ class VerticalTabStripRegionView final
+@@ -221,6 +221,10 @@ class VerticalTabStripRegionView final
    // Alerse: shows the Arc sidebar, its header and the window controls only
    // while it is not hidden, or floats.
    void UpdateAlerseFloating();
@@ -170,7 +170,7 @@ index 47f1a60..af08437 100644
  
    void RegisterExpandOnHoverLock(VerticalTabStripExpandOnHoverLock* lock);
    void UnregisterExpandOnHoverLock(VerticalTabStripExpandOnHoverLock* lock);
-@@ -288,6 +292,11 @@ class VerticalTabStripRegionView final
+@@ -291,6 +295,11 @@ class VerticalTabStripRegionView final
    // Alerse: held while the active tab shows no page, when Arc for macOS
    // keeps its hidden sidebar floating.
    std::unique_ptr<ExpandOnHoverLock> alerse_blank_page_lock_;

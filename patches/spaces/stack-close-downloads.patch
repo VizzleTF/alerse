@@ -1,6 +1,8 @@
+diff --git a/chrome/browser/ui/unload_controller.cc b/chrome/browser/ui/unload_controller.cc
+index f04d04f..99a550f 100644
 --- a/chrome/browser/ui/unload_controller.cc
 +++ b/chrome/browser/ui/unload_controller.cc
-@@ -29,6 +29,7 @@
+@@ -30,6 +30,7 @@
  #include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
  #include "chrome/browser/ui/browser_window/public/desktop_browser_window_capabilities.h"
  #include "chrome/browser/ui/chrome_pages.h"
@@ -8,7 +10,7 @@
  #include "chrome/browser/ui/tabs/tab_enums.h"
  #include "chrome/browser/ui/tabs/tab_group_model.h"
  #include "chrome/browser/ui/tabs/tab_strip_model.h"
-@@ -80,6 +81,11 @@
+@@ -83,6 +84,11 @@ std::pair<bool, bool> IsLastWindow(const BrowserWindowInterface* browser) {
              other_browser->capabilities()->IsAttemptingToCloseBrowser()) {
            return true;
          }
@@ -20,7 +22,7 @@
  
          last_window = false;
  
-@@ -1001,6 +1007,11 @@
+@@ -1087,6 +1093,11 @@ UnloadController::OkToCloseWithInProgressDownloads(
      return DownloadCloseType::kOk;
    }
  

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/browser_frame_view_win.cc b/chrome/browser/ui/views/frame/browser_frame_view_win.cc
-index 1c2b3c6ca3c..60c102eea67 100644
+index 6228f98..d129a57 100644
 --- a/chrome/browser/ui/views/frame/browser_frame_view_win.cc
 +++ b/chrome/browser/ui/views/frame/browser_frame_view_win.cc
 @@ -48,6 +48,7 @@
@@ -68,7 +68,7 @@ index 1c2b3c6ca3c..60c102eea67 100644
      alerse_caption_timer_.Start(
          FROM_HERE, base::Milliseconds(100), this,
 diff --git a/chrome/browser/ui/views/frame/browser_frame_view_win.h b/chrome/browser/ui/views/frame/browser_frame_view_win.h
-index f6cf7f029a8..ee1ce3f6a66 100644
+index 4b97b84..a76db7d 100644
 --- a/chrome/browser/ui/views/frame/browser_frame_view_win.h
 +++ b/chrome/browser/ui/views/frame/browser_frame_view_win.h
 @@ -172,8 +172,8 @@ class BrowserFrameViewWin : public BrowserFrameView,

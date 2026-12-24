@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/color/chrome_color_mixers.cc b/chrome/browser/ui/color/chrome_color_mixers.cc
-index 42803f4..422d000 100644
+index c2e73aa..dafab25 100644
 --- a/chrome/browser/ui/color/chrome_color_mixers.cc
 +++ b/chrome/browser/ui/color/chrome_color_mixers.cc
-@@ -106,23 +106,52 @@ void AddChromeColorMixers(ui::ColorProvider* provider,
+@@ -83,23 +83,52 @@ void AddChromeColorMixers(ui::ColorProvider* provider,
      // Its top bar's icons are a dim grey whether enabled or not.
      mixer[kColorToolbarButtonIcon] = {SkColorSetRGB(0x52, 0x52, 0x52)};
      mixer[kColorToolbarButtonIconInactive] = {SkColorSetRGB(0x52, 0x52, 0x52)};

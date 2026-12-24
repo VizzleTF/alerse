@@ -1,7 +1,8 @@
 diff --git a/chrome/browser/resources/tab_search/split_view/app.ts b/chrome/browser/resources/tab_search/split_view/app.ts
+index 5b24278..7d734fa 100644
 --- a/chrome/browser/resources/tab_search/split_view/app.ts
 +++ b/chrome/browser/resources/tab_search/split_view/app.ts
-@@ -225,10 +225,8 @@
+@@ -228,10 +228,8 @@ export class SplitNewTabPageAppElement extends CrLitElement {
    }
  
    private sortTabs_() {
@@ -15,9 +16,10 @@ diff --git a/chrome/browser/resources/tab_search/split_view/app.ts b/chrome/brow
        const tabA = a.tab as Tab;
        const tabB = b.tab as Tab;
 diff --git a/chrome/browser/ui/browser_commands.cc b/chrome/browser/ui/browser_commands.cc
+index 3d7fc0e..c5807c7 100644
 --- a/chrome/browser/ui/browser_commands.cc
 +++ b/chrome/browser/ui/browser_commands.cc
-@@ -1834,9 +1834,10 @@
+@@ -1818,9 +1818,10 @@ void NewSplitTab(BrowserWindowInterface* browser,
    const int active_index = tab_strip_model->active_index();
    // In Incognito or Enterprise Isolated modes, we can't show the regular Split
    // View NTP so default to the regular NTP which renders special content.

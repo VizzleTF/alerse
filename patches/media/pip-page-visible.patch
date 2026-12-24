@@ -1,6 +1,8 @@
+diff --git a/content/browser/web_contents/web_contents_impl.cc b/content/browser/web_contents/web_contents_impl.cc
+index fefccbd..a4bc6b7 100644
 --- a/content/browser/web_contents/web_contents_impl.cc
 +++ b/content/browser/web_contents/web_contents_impl.cc
-@@ -5292,8 +5292,11 @@
+@@ -5346,8 +5346,11 @@ PageVisibilityState WebContentsImpl::CalculatePageVisibilityState(
    // "disable rendering" optimization, since it still needs to drive the video,
    // and possibly other elements on the page like canvas, to keep the picture in
    // picture window up to date.

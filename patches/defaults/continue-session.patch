@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/prefs/session_startup_pref.cc b/chrome/browser/prefs/session_startup_pref.cc
-index 72fc94f5160..0df47e3a830 100644
+index ebf99a6..269dfdd 100644
 --- a/chrome/browser/prefs/session_startup_pref.cc
 +++ b/chrome/browser/prefs/session_startup_pref.cc
 @@ -66,24 +66,9 @@ void SessionStartupPref::RegisterProfilePrefs(

@@ -1,7 +1,8 @@
 diff --git a/chrome/browser/ui/startup/startup_browser_creator_impl.cc b/chrome/browser/ui/startup/startup_browser_creator_impl.cc
+index 4e794ac..c383784 100644
 --- a/chrome/browser/ui/startup/startup_browser_creator_impl.cc
 +++ b/chrome/browser/ui/startup/startup_browser_creator_impl.cc
-@@ -672,7 +672,11 @@
+@@ -673,7 +673,11 @@ StartupBrowserCreatorImpl::DetermineStartupTabs(
        return {std::move(tabs), launch_result};
      }
  

@@ -39,7 +39,7 @@ index ea7b0dd..c767d4a 100644
    ]
  
 diff --git a/components/sync/service/sync_prefs.cc b/components/sync/service/sync_prefs.cc
-index b939820..381c11a 100644
+index 5dee77b..b027a70 100644
 --- a/components/sync/service/sync_prefs.cc
 +++ b/components/sync/service/sync_prefs.cc
 @@ -32,6 +32,7 @@
@@ -71,7 +71,7 @@ index b939820..381c11a 100644
  #if BUILDFLAG(ENABLE_DICE_SUPPORT)
    registry->RegisterBooleanPref(kAutofillPerAccountPrefMigrationDone, false);
 diff --git a/components/sync/service/sync_service_impl.cc b/components/sync/service/sync_service_impl.cc
-index 3f4d67c..623190a 100644
+index 1be14eb..d5789b3 100644
 --- a/components/sync/service/sync_service_impl.cc
 +++ b/components/sync/service/sync_service_impl.cc
 @@ -7,6 +7,7 @@
@@ -92,7 +92,7 @@ index 3f4d67c..623190a 100644
  #include "components/sync/base/data_type_histogram.h"
  #include "components/sync/base/features.h"
  #include "components/sync/base/stop_source.h"
-@@ -580,6 +584,26 @@ void SyncServiceImpl::TryStartImpl(
+@@ -579,6 +583,26 @@ void SyncServiceImpl::TryStartImpl(
    base::UmaHistogramTimes("Sync.EncryptorReceivedTime",
                            base::TimeTicks::Now() - try_start_time);
  
@@ -119,7 +119,7 @@ index 3f4d67c..623190a 100644
    crypto_.SetEncryptor(encryptor);
  
    if (!deferral_time.is_null()) {
-@@ -623,7 +647,7 @@ void SyncServiceImpl::TryStartImpl(
+@@ -622,7 +646,7 @@ void SyncServiceImpl::TryStartImpl(
  
    params.sync_manager_factory =
        std::make_unique<SyncManagerFactory>(network_connection_tracker_);
@@ -128,7 +128,7 @@ index 3f4d67c..623190a 100644
      params.engine_components_factory =
          EngineComponentsFactoryImpl::CreateForLocalSync(
              EngineSwitchesFromCommandLine(),
-@@ -631,7 +655,8 @@ void SyncServiceImpl::TryStartImpl(
+@@ -630,7 +654,8 @@ void SyncServiceImpl::TryStartImpl(
    } else {
      params.engine_components_factory =
          EngineComponentsFactoryImpl::CreateForServerSync(
@@ -138,7 +138,7 @@ index 3f4d67c..623190a 100644
              base::BindOnce(
                  create_http_post_provider_factory_override_for_test_.value_or(
                      create_http_post_provider_factory_),
-@@ -650,6 +675,64 @@ void SyncServiceImpl::TryStartImpl(
+@@ -649,6 +674,64 @@ void SyncServiceImpl::TryStartImpl(
    }
  
    engine_->Initialize(std::move(params));
@@ -203,7 +203,7 @@ index 3f4d67c..623190a 100644
  }
  
  void SyncServiceImpl::Shutdown() {
-@@ -746,6 +829,9 @@ std::unique_ptr<SyncEngine> SyncServiceImpl::ResetEngine(
+@@ -745,6 +828,9 @@ std::unique_ptr<SyncEngine> SyncServiceImpl::ResetEngine(
  
    engine_->Shutdown(shutdown_reason);
    std::unique_ptr<SyncEngine> engine_to_be_destroyed = std::move(engine_);
@@ -213,7 +213,7 @@ index 3f4d67c..623190a 100644
  
    // Clear various state.
    crypto_.Reset();
-@@ -967,6 +1053,7 @@ void SyncServiceImpl::NotifyObservers() {
+@@ -971,6 +1057,7 @@ void SyncServiceImpl::NotifyObservers() {
    if (is_shutting_down_) {
      return;
    }
@@ -221,7 +221,7 @@ index 3f4d67c..623190a 100644
    CHECK(observers_);
    SyncService::UserActionableError user_actionable_error =
        GetUserActionableError();
-@@ -1070,6 +1157,22 @@ void SyncServiceImpl::OnEngineInitialized(bool success,
+@@ -1074,6 +1161,22 @@ void SyncServiceImpl::OnEngineInitialized(bool success,
  
    crypto_.SetSyncEngine(GetAccountInfo(), engine_.get());
  
@@ -245,7 +245,7 @@ index 3f4d67c..623190a 100644
    tasks.swap(tasks_waiting_for_engine_initialization_);
    for (base::OnceClosure& task : tasks) {
 diff --git a/components/sync/service/sync_service_impl.h b/components/sync/service/sync_service_impl.h
-index 42ea6e3..1f5dd6e 100644
+index 06853a1..7ed7d9d 100644
 --- a/components/sync/service/sync_service_impl.h
 +++ b/components/sync/service/sync_service_impl.h
 @@ -23,6 +23,8 @@
@@ -269,7 +269,7 @@ index 42ea6e3..1f5dd6e 100644
    void TriggerRefresh(TriggerRefreshSource source,
                        const DataTypeSet& types) override;
    void DataTypePreconditionChanged(DataType type) override;
-@@ -518,6 +525,16 @@ class SyncServiceImpl : public SyncService,
+@@ -519,6 +526,16 @@ class SyncServiceImpl : public SyncService,
  
    bool is_shutting_down_ = false;
  

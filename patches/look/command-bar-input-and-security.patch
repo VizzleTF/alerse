@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-index 36e753bdc4f..b42353057cb 100644
+index 5bcc56c..a56336c 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-@@ -864,6 +864,20 @@ void LocationBarView::SetAlerseCommandBar(bool command_bar) {
+@@ -904,6 +904,20 @@ void LocationBarView::SetAlerseCommandBar(bool command_bar) {
      return;
    }
    alerse_command_bar_ = command_bar;
@@ -23,7 +23,7 @@ index 36e753bdc4f..b42353057cb 100644
    RefreshBackground();
    InvalidateLayout();
  }
-@@ -1109,7 +1123,14 @@ void LocationBarView::Layout(PassKey) {
+@@ -1126,7 +1140,14 @@ void LocationBarView::Layout(PassKey) {
          /*intra_item_padding=*/0, icon_left, selected_keyword_view_);
      selected_keyword_view_->SetKeyword(keyword);
    } else if (alerse_compact_ && !alerse_hovered_ &&
@@ -40,10 +40,10 @@ index 36e753bdc4f..b42353057cb 100644
    } else if (location_icon_view_->GetShowText() &&
               !ShouldChipOverrideLocationIcon()) {
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.h b/chrome/browser/ui/views/location_bar/location_bar_view.h
-index df8ae09..29cbcc2 100644
+index 2e80241..840a17b 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.h
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.h
-@@ -339,6 +339,7 @@ class LocationBarView
+@@ -345,6 +345,7 @@ class LocationBarView
    // Alerse: Arc's command bar opened to start a new tab.
    void SetAlerseNewTab(bool new_tab) { alerse_new_tab_ = new_tab; }
    bool AlerseOpensNewTab() const override;
@@ -51,7 +51,7 @@ index df8ae09..29cbcc2 100644
  
   private:
    FRIEND_TEST_ALL_PREFIXES(SecurityIndicatorTest, CheckIndicatorText);
-@@ -609,6 +610,8 @@ class LocationBarView
+@@ -625,6 +626,8 @@ class LocationBarView
    bool alerse_hovered_ = false;
    bool alerse_centered_ = false;
    bool alerse_command_bar_ = false;
@@ -61,7 +61,7 @@ index df8ae09..29cbcc2 100644
    // Where the centred address's pill is painted; empty unless it shows.
    gfx::Rect alerse_pill_bounds_;
 diff --git a/chrome/browser/ui/views/omnibox/omnibox_view_views.cc b/chrome/browser/ui/views/omnibox/omnibox_view_views.cc
-index 0bbdfde..746d11b 100644
+index e7333cf..9c3b9a7 100644
 --- a/chrome/browser/ui/views/omnibox/omnibox_view_views.cc
 +++ b/chrome/browser/ui/views/omnibox/omnibox_view_views.cc
 @@ -2173,6 +2173,10 @@ bool OmniboxViewViews::ShouldShowPlaceholderText() const {
@@ -74,7 +74,7 @@ index 0bbdfde..746d11b 100644
 +  }
  
    return omnibox::ShouldShowPlaceholderText(
-       location_bar_view_,
+       *controller(),
 @@ -2297,6 +2301,13 @@ bool OmniboxViewViews::HandleKeyEvent(views::Textfield* textfield,
        return true;
      }
@@ -89,15 +89,19 @@ index 0bbdfde..746d11b 100644
        return controller()->edit_model()->OnEscapeKeyPressed();
  
      case ui::VKEY_CONTROL:
-@@ -2697,8 +2708,10 @@ void OmniboxViewViews::PerformDrop(
+@@ -2722,9 +2733,12 @@ void OmniboxViewViews::PerformDrop(
  }
  
  void OmniboxViewViews::UpdatePlaceholderTextColor() {
+-  SetPlaceholderTextColorId(omnibox::ShouldUseDimPlaceholderColor(*controller())
+-                                ? kColorOmniboxForegroundDisabled
+-                                : kColorOmniboxText);
 +  // Alerse: Arc's command bar dims its placeholder.
-   SetPlaceholderTextColorId(
--      omnibox::ShouldUseDimPlaceholderColor(location_bar_view_)
-+      omnibox::ShouldUseDimPlaceholderColor(location_bar_view_) ||
++  SetPlaceholderTextColorId(
++      omnibox::ShouldUseDimPlaceholderColor(*controller()) ||
 +              (location_bar_view_ && location_bar_view_->IsAlerseCommandBar())
-           ? kColorOmniboxForegroundDisabled
-           : kColorOmniboxText);
++          ? kColorOmniboxForegroundDisabled
++          : kColorOmniboxText);
  }
+ 
+ BEGIN_METADATA(OmniboxViewViews)

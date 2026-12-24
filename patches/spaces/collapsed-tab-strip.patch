@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/common/tab_strip_view_layout.cc b/chrome/browser/ui/views/tabs/common/tab_strip_view_layout.cc
-index 2ce2e59..42b45dc 100644
+index 1ae9f26..2f06bcc 100644
 --- a/chrome/browser/ui/views/tabs/common/tab_strip_view_layout.cc
 +++ b/chrome/browser/ui/views/tabs/common/tab_strip_view_layout.cc
-@@ -300,6 +300,10 @@ views::ProposedLayout TabStripViewLayout::CalculateVerticalLayout(
+@@ -280,6 +280,10 @@ views::ProposedLayout TabStripViewLayout::CalculateVerticalLayout(
    const int region_vertical_padding = GetLayoutConstant(
        LayoutConstant::kVerticalTabStripCollapsedVerticalPadding);
  
@@ -13,7 +13,7 @@ index 2ce2e59..42b45dc 100644
    int y = 0;
  
    // Determine container preferred heights.
-@@ -349,9 +353,10 @@ views::ProposedLayout TabStripViewLayout::CalculateVerticalLayout(
+@@ -329,9 +333,10 @@ views::ProposedLayout TabStripViewLayout::CalculateVerticalLayout(
        region_horizontal_padding, y,
        pinned_tab_container_size_bounds.width().value(),
        pinned_container_height);
@@ -27,7 +27,7 @@ index 2ce2e59..42b45dc 100644
  
    if (pinned_container_bounds.height()) {
      y += pinned_container_bounds.height();
-@@ -390,9 +395,10 @@ views::ProposedLayout TabStripViewLayout::CalculateVerticalLayout(
+@@ -370,9 +375,10 @@ views::ProposedLayout TabStripViewLayout::CalculateVerticalLayout(
          std::max(std::min(unpinned_container_bounds.height(), remaining_height),
                   min_unpinned_height));
    }
@@ -42,10 +42,10 @@ index 2ce2e59..42b45dc 100644
    layouts.host_size = gfx::Size(size_bounds.width().value(),
                                  unpinned_container_bounds.bottom());
 diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-index eb26866..d6c85b4 100644
+index 209bfb5..0a258d3 100644
 --- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
 +++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-@@ -223,6 +223,10 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
+@@ -228,6 +228,10 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
         available_width < tabs::kVerticalTabStripCollapseSnapWidth ||
         is_collapsed)) {
      combo_button_orientation_ = views::LayoutOrientation::kVertical;
@@ -57,15 +57,15 @@ index eb26866..d6c85b4 100644
      // Alerse: the Arc header row only exists while expanded.
      for (views::View* arc_button :
 @@ -238,7 +242,7 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
-                                         /*visible=*/false);
+       }
      }
  
 -    if (collapse_button_) {
 +    if (show_collapse) {
        const gfx::Size pref_size = collapse_button_->GetPreferredSize();
-       const int baseline_height =
-           GetBaselineMinHeight(/*show_segmented_control=*/false);
-@@ -453,6 +457,13 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
+       const int baseline_height = GetBaselineMinHeight();
+       current_y = std::max(0, (baseline_height - pref_size.height()) / 2);
+@@ -431,6 +435,13 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
    return layout;
  }
  
@@ -80,10 +80,10 @@ index eb26866..d6c85b4 100644
      actions::ActionId action_id) {
    std::unique_ptr<TopContainerButton> container_button =
 diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h
-index 3a91b75..d7c494e 100644
+index beb1018..4967930 100644
 --- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h
 +++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h
-@@ -58,6 +58,8 @@ class VerticalTabStripTopContainer : public views::View,
+@@ -60,6 +60,8 @@ class VerticalTabStripTopContainer : public views::View,
        const views::SizeBounds& size_bounds) const override;
  
    // Creates a TopContainerButton (Collapse Button).

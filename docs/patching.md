@@ -159,6 +159,29 @@ ungoogled-chromium-macos was still on 157.0.8103.78 then, so macOS stays on the
 the macOS port releases 158. Changes for the Mac before then go to `chromium-157`
 too.
 
+### Chromium 159
+
+The series moved to 159.0.8154.112 on branch `chromium-159` (2026-12-24), for Windows
+and macOS together: ungoogled-chromium-windows and -macos both released it. What
+changed under the patches:
+
+- `VerticalTabStripFocusSwipeController` ignores swipes unless a tab group is
+  focused, which Alerse never has. `spaces/space-swipe.patch` skips that check while
+  the sidebar has a Space switcher, or swipes would silently stop changing Spaces.
+- `OmniboxPopupPresenterBase::GetPopupMinimumSize()` returned a reference to a
+  constant size. `look/sidebar-address-bar.patch` makes it return the size by value,
+  from `get_minimum_size()`, which keeps the popup's 560 px minimum; it now changes
+  `omnibox_popup_content_delegate.h` too.
+- The vertical tab strip's segmented control is gone, and the references to it in the
+  Arc header patches with it.
+- The sidebar's flyout constants are renamed (`kFlyoutShowMs` is `kShortExpandShowMs`).
+- `kCurrentDataVersion` is 219 (`look/search-engine.patch`): 218 is taken by Chromium.
+- Chromium turned the Topics API off itself, so its hunk is dropped.
+- `IDS_TRANSLATE_BUBBLE_REVERT` is gone; Alerse has its own `IDS_ALERSE_TRANSLATE_REVERT`.
+- In `src/`: `ToolbarActionsModel::GetPinnedActionIds()` returns a span,
+  `TabStripModel::UpdateTabInSplit()` takes tab handles, and
+  `ExecuteAddToNewSplitCommand()` is private, so the sidebar runs `CommandAddToSplit`.
+
 ## iOS patches
 
 ungoogled-chromium has no iOS build, so iOS has its own series, `patches/series-ios`,

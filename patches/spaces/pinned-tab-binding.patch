@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/sessions/session_service_base.cc b/chrome/browser/sessions/session_service_base.cc
-index ee887ad..95a6d34 100644
+index 59f610a..253ade1 100644
 --- a/chrome/browser/sessions/session_service_base.cc
 +++ b/chrome/browser/sessions/session_service_base.cc
 @@ -32,6 +32,7 @@
@@ -10,7 +10,7 @@ index ee887ad..95a6d34 100644
  #include "chrome/browser/ui/tabs/features.h"
  #include "chrome/browser/ui/tabs/saved_tab_groups/saved_tab_group_utils.h"
  #include "chrome/browser/ui/tabs/tab_group_model.h"
-@@ -675,6 +676,15 @@ void SessionServiceBase::BuildCommandsForTab(
+@@ -676,6 +677,15 @@ void SessionServiceBase::BuildCommandsForTab(
          sessions::CreatePinnedStateCommand(session_id, true));
    }
  
@@ -27,7 +27,7 @@ index ee887ad..95a6d34 100644
    content::SessionStorageNamespaceHandle* session_storage_namespace =
        tab->GetController().GetDefaultSessionStorageNamespace();
 diff --git a/chrome/browser/ui/browser_live_tab_context.cc b/chrome/browser/ui/browser_live_tab_context.cc
-index cc8786f..ed47eb4 100644
+index cfca5cf..208d03d 100644
 --- a/chrome/browser/ui/browser_live_tab_context.cc
 +++ b/chrome/browser/ui/browser_live_tab_context.cc
 @@ -34,6 +34,7 @@
@@ -38,7 +38,7 @@ index cc8786f..ed47eb4 100644
  #include "chrome/browser/ui/tabs/saved_tab_groups/saved_tab_group_utils.h"
  #include "chrome/browser/ui/tabs/tab_group_model.h"
  #include "chrome/browser/ui/tabs/tab_strip_model.h"
-@@ -207,6 +208,12 @@ std::map<std::string, std::string> BrowserLiveTabContext::GetExtraDataForTab(
+@@ -206,6 +207,12 @@ std::map<std::string, std::string> BrowserLiveTabContext::GetExtraDataForTab(
                &browser_.get())) {
      extra_data.merge(contextual_tasks_controller->GetTabRestoreData(tab));
    }

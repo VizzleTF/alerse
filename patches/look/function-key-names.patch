@@ -1,4 +1,5 @@
 diff --git a/ui/base/accelerators/accelerator.cc b/ui/base/accelerators/accelerator.cc
+index 3d8645b..c7fd59c 100644
 --- a/ui/base/accelerators/accelerator.cc
 +++ b/ui/base/accelerators/accelerator.cc
 @@ -13,6 +13,7 @@
@@ -9,7 +10,7 @@ diff --git a/ui/base/accelerators/accelerator.cc b/ui/base/accelerators/accelera
  #include "base/strings/string_util.h"
  #include "base/strings/utf_string_conversions.h"
  #include "build/build_config.h"
-@@ -387,6 +388,10 @@
+@@ -387,6 +388,10 @@ std::u16string Accelerator::KeyCodeToName() const {
        string_id = IDS_APP_MEDIA_STOP_KEY;
        break;
      default:

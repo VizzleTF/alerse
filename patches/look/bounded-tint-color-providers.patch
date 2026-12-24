@@ -1,5 +1,5 @@
 diff --git a/ui/color/color_provider_manager.cc b/ui/color/color_provider_manager.cc
-index 78cdb934666..319e00ccf0f 100644
+index 6ce4c74..54ea183 100644
 --- a/ui/color/color_provider_manager.cc
 +++ b/ui/color/color_provider_manager.cc
 @@ -87,6 +87,7 @@ void ColorProviderManager::ResetColorProviderCache() {
@@ -10,7 +10,7 @@ index 78cdb934666..319e00ccf0f 100644
  }
  
  void ColorProviderManager::AppendColorProviderInitializer(
-@@ -125,6 +126,17 @@ ColorProvider* ColorProviderManager::GetColorProviderFor(ColorProviderKey key) {
+@@ -126,6 +127,17 @@ ColorProvider* ColorProviderManager::GetColorProviderFor(
        });
      }
  
@@ -29,7 +29,7 @@ index 78cdb934666..319e00ccf0f 100644
      RecordColorProviderCacheSize(static_cast<int>(color_providers_.size()));
    }
 diff --git a/ui/color/color_provider_manager.h b/ui/color/color_provider_manager.h
-index 300c89806d4..42ad30dc560 100644
+index 347a963..56f8567 100644
 --- a/ui/color/color_provider_manager.h
 +++ b/ui/color/color_provider_manager.h
 @@ -6,6 +6,7 @@

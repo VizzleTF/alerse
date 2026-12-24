@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_focus_swipe_controller.cc b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_focus_swipe_controller.cc
-index 087dd2230f0..59a76a1e91f 100644
+index 2f35459..6122ec0 100644
 --- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_focus_swipe_controller.cc
 +++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_focus_swipe_controller.cc
 @@ -12,7 +12,15 @@
@@ -18,7 +18,29 @@ index 087dd2230f0..59a76a1e91f 100644
  
  VerticalTabStripFocusSwipeController::VerticalTabStripFocusSwipeController(
      VerticalTabStripRegionView* region_view)
-@@ -124,6 +132,9 @@ void VerticalTabStripFocusSwipeController::ProcessSwipeOffset(
+@@ -30,7 +38,9 @@ VerticalTabStripFocusSwipeController::~VerticalTabStripFocusSwipeController() {
+ void VerticalTabStripFocusSwipeController::OnMouseEvent(ui::MouseEvent* event) {
+   if (!base::FeatureList::IsEnabled(features::kTabGroupsFocusing) ||
+       region_view_->IsDragging() ||
+-      !region_view_->tab_strip_model()->GetFocusedGroup().has_value() ||
++      // Alerse: the swipe switches Spaces, which are no focused tab groups.
++      (!FindSpaceSwitcher(region_view_) &&
++       !region_view_->tab_strip_model()->GetFocusedGroup().has_value()) ||
+       !event->IsMouseWheelEvent()) {
+     return;
+   }
+@@ -44,7 +54,9 @@ void VerticalTabStripFocusSwipeController::OnScrollEvent(
+     ui::ScrollEvent* event) {
+   if (!base::FeatureList::IsEnabled(features::kTabGroupsFocusing) ||
+       region_view_->IsDragging() ||
+-      !region_view_->tab_strip_model()->GetFocusedGroup().has_value()) {
++      // Alerse: the swipe switches Spaces, which are no focused tab groups.
++      (!FindSpaceSwitcher(region_view_) &&
++       !region_view_->tab_strip_model()->GetFocusedGroup().has_value())) {
+     ResetGesture();
+     return;
+   }
+@@ -128,6 +140,9 @@ void VerticalTabStripFocusSwipeController::ProcessSwipeOffset(
    if (gesture_state_ == GestureState::kHorizontalSwipe) {
      event->SetHandled();
      event->StopPropagation();
@@ -28,7 +50,7 @@ index 087dd2230f0..59a76a1e91f 100644
  
      // Trigger exactly once per physical swipe gesture. Subsequent events in
      // the same touch are consumed until fingers lift or gesture times out.
-@@ -139,17 +150,104 @@ void VerticalTabStripFocusSwipeController::ProcessSwipeOffset(
+@@ -143,13 +158,101 @@ void VerticalTabStripFocusSwipeController::ProcessSwipeOffset(
    }
  }
  
@@ -121,20 +143,17 @@ index 087dd2230f0..59a76a1e91f 100644
 +}  // namespace
 +
  void VerticalTabStripFocusSwipeController::RotateTabGroupFocus(bool forward) {
-   if (!region_view_ || !region_view_->tab_strip_model()) {
-     return;
-   }
 +  // Alerse: through the Spaces as the switcher shows them, closed ones
 +  // included, which have no tab group to rotate to until they open.
 +  if (AlerseSpaceSwitcher* switcher = FindSpaceSwitcher(region_view_)) {
 +    switcher->RotateSpace(forward);
 +    return;
 +  }
- 
++
    region_view_->tab_strip_model()->RotateFocusedGroup(forward);
  }
 diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_focus_swipe_controller.h b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_focus_swipe_controller.h
-index 4a91fb53f8f..e227d4ec0e8 100644
+index 6ecc22f..0c65241 100644
 --- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_focus_swipe_controller.h
 +++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_focus_swipe_controller.h
 @@ -6,6 +6,7 @@

@@ -1,7 +1,8 @@
 diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/cocoa/main_menu_builder.mm
+index 595cc5f..4175caa 100644
 --- a/chrome/browser/ui/cocoa/main_menu_builder.mm
 +++ b/chrome/browser/ui/cocoa/main_menu_builder.mm
-@@ -168,8 +168,11 @@
+@@ -168,8 +168,11 @@ NSMenuItem* BuildAppMenu(NSApplication* nsapp,
                    .command_id(IDC_SET_BROWSER_AS_DEFAULT)
                    .remove_if(is_pwa),
                Item().is_separator(),
@@ -13,7 +14,7 @@ diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/co
                    .remove_if(is_pwa),
                // Alerse: Arc's Import from Another Browser... (its Spaces
                // too), and Update Available... once the update check found
-@@ -190,7 +193,7 @@
+@@ -190,7 +193,7 @@ NSMenuItem* BuildAppMenu(NSApplication* nsapp,
                    .string_format_1(product_name)
                    .tag(IDC_HIDE_APP)
                    .action(@selector(hide:)),
@@ -22,7 +23,7 @@ diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/co
                    .action(@selector(hideOtherApplications:))
                    .key_equivalent(@"h", NSEventModifierFlagCommand |
                                              NSEventModifierFlagOption),
-@@ -229,7 +232,8 @@
+@@ -229,7 +232,8 @@ NSMenuItem* BuildFileMenu(NSApplication* nsapp,
        Item(IDS_FILE_MENU_MAC)
            .tag(IDC_FILE_MENU)
            .submenu({
@@ -32,7 +33,7 @@ diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/co
                    .command_id(IDC_NEW_TAB)
                    .remove_if(is_pwa),
                Item(IDS_NEW_WINDOW_MAC)
-@@ -240,11 +244,18 @@
+@@ -240,11 +244,18 @@ NSMenuItem* BuildFileMenu(NSApplication* nsapp,
                Item(IDS_NEW_ISOLATED_WINDOW_MAC)
                    .command_id(IDC_NEW_ISOLATED_WINDOW)
                    .remove_if(is_pwa),
@@ -52,7 +53,7 @@ diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/co
                    .remove_if(is_pwa),
                // Alerse: Arc's Command-L opens its command bar.
                Item(IDS_ALERSE_MENU_OPEN_COMMAND_BAR)
-@@ -262,14 +273,12 @@
+@@ -262,14 +273,12 @@ NSMenuItem* BuildFileMenu(NSApplication* nsapp,
                Item(IDS_CLOSE_TAB_MAC)
                    .command_id(IDC_CLOSE_TAB)
                    .remove_if(is_pwa),
@@ -71,7 +72,7 @@ diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/co
                    .command_id(IDC_PRINT),
                Item(IDS_PRINT_USING_SYSTEM_DIALOG_MAC)
                    .command_id(IDC_BASIC_PRINT)
-@@ -305,6 +314,20 @@
+@@ -305,6 +314,20 @@ NSMenuItem* BuildEditMenu(NSApplication* nsapp,
                Item(IDS_COPY_MAC)
                    .tag(IDC_CONTENT_CONTEXT_COPY)
                    .action(@selector(copy:)),
@@ -92,7 +93,7 @@ diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/co
                Item(IDS_PASTE_MAC)
                    .tag(IDC_CONTENT_CONTEXT_PASTE)
                    .action(@selector(paste:)),
-@@ -322,19 +345,6 @@
+@@ -322,19 +345,6 @@ NSMenuItem* BuildEditMenu(NSApplication* nsapp,
                Item(IDS_EDIT_SELECT_ALL_MAC)
                    .tag(IDC_CONTENT_CONTEXT_SELECTALL)
                    .action(@selector(selectAll:)),
@@ -112,7 +113,7 @@ diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/co
                Item().is_separator(),
                Item(IDS_EDIT_FIND_SUBMENU_MAC)
                    .tag(IDC_FIND_MENU)
-@@ -422,8 +432,6 @@
+@@ -422,8 +432,6 @@ NSMenuItem* BuildViewMenu(NSApplication* nsapp,
                Item(IDS_ALERSE_MENU_HIDE_SIDEBAR)
                    .command_id(IDC_TOGGLE_VERTICAL_TABS_COLLAPSE)
                    .remove_if(is_pwa),
@@ -121,7 +122,7 @@ diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/co
                // Alerse: Arc's Collapse / Expand Pinned Tabs.
                Item(IDS_ALERSE_COLLAPSE_PINNED)
                    .command_id(IDC_ALERSE_TOGGLE_PINNED)
-@@ -451,14 +459,6 @@
+@@ -451,14 +459,6 @@ NSMenuItem* BuildViewMenu(NSApplication* nsapp,
                    .command_id(IDC_ALERSE_EXPAND_SPLIT)
                    .remove_if(is_pwa),
                Item().is_separator(),
@@ -136,7 +137,7 @@ diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/co
                Item(IDS_TEXT_DEFAULT_MAC)
                    .command_id(IDC_ZOOM_NORMAL),
                Item(IDS_TEXT_BIGGER_MAC)
-@@ -483,6 +483,13 @@
+@@ -483,6 +483,13 @@ NSMenuItem* BuildViewMenu(NSApplication* nsapp,
                        Item(IDS_ALLOW_JAVASCRIPT_APPLE_EVENTS_MAC)
                            .command_id(IDC_TOGGLE_JAVASCRIPT_APPLE_EVENTS),
                    }),
@@ -150,7 +151,7 @@ diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/co
          })
          .Build();
    // clang-format on
-@@ -500,9 +507,10 @@
+@@ -500,9 +507,10 @@ NSMenuItem* BuildHistoryMenu(NSApplication* nsapp,
        Item(IDS_ALERSE_ARCHIVE)
            .tag(IDC_HISTORY_MENU)
            .submenu({
@@ -163,7 +164,7 @@ diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/co
                    .command_id(IDC_FORWARD),
                Item().is_separator()
                    .tag(HistoryMenuBridge::kRecentlyClosedSeparator)
-@@ -521,7 +529,7 @@
+@@ -521,7 +529,7 @@ NSMenuItem* BuildHistoryMenu(NSApplication* nsapp,
                Item().is_separator()
                    .tag(HistoryMenuBridge::kShowFullSeparator)
                    .remove_if(is_pwa),
@@ -172,7 +173,7 @@ diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/co
                    .command_id(IDC_SHOW_HISTORY)
                    .sf_symbol(
                        @"clock.arrow.trianglehead.counterclockwise.rotate.90")
-@@ -590,24 +598,17 @@
+@@ -590,24 +598,17 @@ NSMenuItem* BuildWindowMenu(NSApplication* nsapp,
        Item(IDS_WINDOW_MENU_MAC)
            .tag(IDC_WINDOW_MENU)
            .submenu({
@@ -200,7 +201,7 @@ diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/co
                    .command_id(IDC_SHOW_DOWNLOADS)
                    .remove_if(is_pwa),
                Item().is_separator()
-@@ -642,11 +643,11 @@
+@@ -642,11 +643,11 @@ NSMenuItem* BuildTabMenu(NSApplication* nsapp,
        Item(IDS_ALERSE_MENU_TABS)
            .tag(IDC_TAB_MENU)
            .submenu({
@@ -214,7 +215,7 @@ diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/co
                    .command_id(IDC_ALERSE_NEW_FOLDER),
                Item().is_separator(),
                Item(IDS_ALERSE_MENU_NEXT_TAB)
-@@ -679,11 +680,12 @@
+@@ -679,11 +680,12 @@ NSMenuItem* BuildSpacesMenu(NSApplication* nsapp,
    NSMenuItem* item =
        Item(IDS_ALERSE_MENU_SPACES)
            .submenu({
@@ -229,7 +230,7 @@ diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/co
                    .command_id(IDC_ALERSE_RENAME_SPACE),
                Item().is_separator(),
                Item(IDS_ALERSE_MENU_NEXT_SPACE)
-@@ -785,6 +787,16 @@
+@@ -785,6 +787,16 @@ NSMenu* BuildMainMenu(NSApplication* nsapp,
    AcceleratorsCocoa::CreateForPWA(is_pwa);
  
    NSMenu* main_menu = [[NSMenu alloc] initWithTitle:@""];
@@ -246,7 +247,7 @@ diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/co
    for (auto* builder : {
             &BuildAppMenu,
             &BuildFileMenu,
-@@ -889,6 +901,14 @@
+@@ -889,6 +901,14 @@ NSMenuItem* MenuItemBuilder::Build() const {
        key_equivalent_flags = equivalent.modifierMask;
      }
    }
@@ -262,9 +263,10 @@ diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/co
    SEL action = !submenu_.has_value() ? action_ : nil;
  
 diff --git a/chrome/browser/ui/startup/startup_tab_provider.cc b/chrome/browser/ui/startup/startup_tab_provider.cc
+index 4e71f75..24b4ea4 100644
 --- a/chrome/browser/ui/startup/startup_tab_provider.cc
 +++ b/chrome/browser/ui/startup/startup_tab_provider.cc
-@@ -16,6 +16,10 @@
+@@ -18,6 +18,10 @@
  #include "base/strings/string_util.h"
  #include "base/threading/thread_restrictions.h"
  #include "build/build_config.h"
@@ -275,7 +277,7 @@ diff --git a/chrome/browser/ui/startup/startup_tab_provider.cc b/chrome/browser/
  #include "chrome/browser/first_run/first_run.h"
  #include "chrome/browser/prefs/session_startup_pref.h"
  #include "chrome/browser/profile_resetter/triggered_profile_resetter.h"
-@@ -71,6 +75,40 @@
+@@ -73,6 +77,40 @@
  
  namespace {
  
@@ -316,7 +318,7 @@ diff --git a/chrome/browser/ui/startup/startup_tab_provider.cc b/chrome/browser/
  // Attempts to find an existing, non-empty tabbed browser for this profile.
  bool ProfileHasOtherTabbedBrowser(Profile* profile) {
    bool found = false;
-@@ -152,7 +190,7 @@
+@@ -154,7 +192,7 @@ StartupTabs StartupTabProviderImpl::GetCommandLineTabs(
      Profile* profile) const {
    StartupTabs result;
  
@@ -325,7 +327,7 @@ diff --git a/chrome/browser/ui/startup/startup_tab_provider.cc b/chrome/browser/
      ParsedCommandLineTabArg parsed_arg =
          ParseTabFromCommandLineArg(arg, cur_dir, profile);
  
-@@ -173,7 +211,7 @@
+@@ -176,7 +214,7 @@ CommandLineTabsPresent StartupTabProviderImpl::HasCommandLineTabs(
      const base::CommandLine& command_line,
      const base::FilePath& cur_dir) const {
    bool is_unknown = false;
@@ -335,9 +337,10 @@ diff --git a/chrome/browser/ui/startup/startup_tab_provider.cc b/chrome/browser/
          ParseTabFromCommandLineArg(arg, cur_dir, /*maybe_profile=*/nullptr);
      if (parsed_arg.tab_parsed == CommandLineTabsPresent::kYes) {
 diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
+index 210e698..c3d4055 100644
 --- a/chrome/browser/ui/views/frame/browser_view.cc
 +++ b/chrome/browser/ui/views/frame/browser_view.cc
-@@ -121,6 +121,7 @@
+@@ -125,6 +125,7 @@
  #include "chrome/browser/ui/side_panel/side_panel_registry.h"
  #include "chrome/browser/ui/side_panel/side_panel_ui.h"
  #include "chrome/browser/ui/tabs/alert/tab_alert_controller.h"
@@ -345,7 +348,7 @@ diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/v
  #include "chrome/browser/ui/tabs/features.h"
  #include "chrome/browser/ui/tabs/organizer/organizer_panel_controller.h"
  #include "chrome/browser/ui/tabs/organizer/organizer_panel_utils.h"
-@@ -3724,6 +3725,13 @@
+@@ -3819,6 +3820,13 @@ bool BrowserView::CanActivate() const {
  }
  
  std::u16string BrowserView::GetWindowTitle() const {
@@ -360,6 +363,7 @@ diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/v
        WindowMetadataController::From(browser_.get())
            ->GetWindowTitleForCurrentTab(true /* include_app_name */);
 diff --git a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
+index 05d3891..81b706a 100644
 --- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
 +++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
 @@ -38,6 +38,7 @@
@@ -370,7 +374,7 @@ diff --git a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc b/c
  #include "chrome/browser/ui/views/frame/base_tab_strip_region_view.h"
  #include "chrome/browser/ui/views/frame/browser_view.h"
  #include "chrome/browser/ui/views/frame/custom_corners_background.h"
-@@ -1325,6 +1326,16 @@
+@@ -1337,6 +1338,16 @@ void VerticalTabStripRegionView::UpdateAlerseFloating() {
      alerse::SetWindowControlsHidden(GetWidget(), hidden && !floating,
                                        floating);
  #endif
@@ -388,9 +392,10 @@ diff --git a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc b/c
    InvalidateLayout();
    SchedulePaint();
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/browser/ui/views/location_bar/location_bar_view.cc
+index 5ed7151..5e8ab1c 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-@@ -914,9 +914,11 @@
+@@ -954,9 +954,11 @@ void LocationBarView::SetAlerseCommandBar(bool command_bar) {
    // Alerse: 15 pt in the compact one opened from the sidebar's field.
    const int kAlerseCommandBarFontSize =
        alerse_command_bar_compact_ ? 15 : 18;
@@ -404,7 +409,7 @@ diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/
                    : std::nullopt);
  #else
    constexpr int kAlerseCommandBarFontSize = 16;
-@@ -964,8 +966,17 @@
+@@ -1004,8 +1006,17 @@ void LocationBarView::SetAlerseCommandBar(bool command_bar) {
      alerse_command_bar_font_ = omnibox_view_->GetFontList();
      const gfx::FontList base =
          alerse_default_font_.value_or(*alerse_command_bar_font_);
@@ -422,7 +427,7 @@ diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/
    } else if (alerse_command_bar_font_) {
      omnibox_view_->SetFontList(*alerse_command_bar_font_);
      alerse_command_bar_font_.reset();
-@@ -1188,11 +1199,16 @@
+@@ -1249,11 +1260,16 @@ void LocationBarView::OnPaintBackground(gfx::Canvas* canvas) {
      // Arc's sidebar: a dim magnifier 12 px in, before "Search...".
  #if BUILDFLAG(IS_MAC)
      // Alerse: on macOS 10 pt in and a shade brighter than the text.
@@ -442,7 +447,7 @@ diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/
      canvas->DrawImageInt(magnifier, 10, (height() - 16) / 2);
  #else
      const gfx::ImageSkia magnifier = gfx::CreateVectorIcon(
-@@ -1563,7 +1579,7 @@
+@@ -1601,7 +1617,7 @@ void LocationBarView::Layout(PassKey) {
              : omnibox_view_->GetFontList());
      // Arc for macOS' input sits lower in its row: the compact one's 2 pt,
      // its (i) 3 pt; the centred one's (i) a point.
@@ -452,6 +457,7 @@ diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/
      // Its (i) is centred 33 pt from the panel's end.
      constexpr int kInfoEndInset = 33;
 diff --git a/chrome/browser/ui/window_sizer/window_sizer_mac.mm b/chrome/browser/ui/window_sizer/window_sizer_mac.mm
+index e5c8ff0..bd403c2 100644
 --- a/chrome/browser/ui/window_sizer/window_sizer_mac.mm
 +++ b/chrome/browser/ui/window_sizer/window_sizer_mac.mm
 @@ -12,7 +12,9 @@
@@ -466,9 +472,10 @@ diff --git a/chrome/browser/ui/window_sizer/window_sizer_mac.mm b/chrome/browser
  
  // static
 diff --git a/components/remote_cocoa/app_shim/browser_native_widget_window_mac.mm b/components/remote_cocoa/app_shim/browser_native_widget_window_mac.mm
+index d0a0b01..ebe3ec7 100644
 --- a/components/remote_cocoa/app_shim/browser_native_widget_window_mac.mm
 +++ b/components/remote_cocoa/app_shim/browser_native_widget_window_mac.mm
-@@ -36,6 +36,8 @@
+@@ -36,6 +36,8 @@ const double kThinControllerHeight = 0.5;
  // go through to them.
  @interface AlerseWindowControlsMask : NSView
  @property(nonatomic) BOOL hovered;
@@ -477,7 +484,7 @@ diff --git a/components/remote_cocoa/app_shim/browser_native_widget_window_mac.m
  - (void)update;
  @end
  
-@@ -164,9 +166,13 @@
+@@ -164,9 +166,13 @@ const double kThinControllerHeight = 0.5;
      NSRect face = b.type == NSWindowZoomButton
                        ? NSInsetRect(disc, 2.5, 1.5)
                        : NSInsetRect(disc, 1, 1);
@@ -494,7 +501,7 @@ diff --git a/components/remote_cocoa/app_shim/browser_native_widget_window_mac.m
                           alpha:1] setFill];
      [[NSBezierPath bezierPathWithOvalInRect:face] fill];
    }
-@@ -276,6 +282,7 @@
+@@ -276,6 +282,7 @@ WEAK_IMPORT_ATTRIBUTE
    }
    _alerseMask.frame = NSUnionRect(close.frame, zoom.frame);
    _alerseMask.hidden = _inFullScreen || close.hidden;
@@ -503,6 +510,7 @@ diff --git a/components/remote_cocoa/app_shim/browser_native_widget_window_mac.m
  }
  
 diff --git a/ui/gfx/harfbuzz_font_skia.cc b/ui/gfx/harfbuzz_font_skia.cc
+index 0dfe3d5..fb5749d 100644
 --- a/ui/gfx/harfbuzz_font_skia.cc
 +++ b/ui/gfx/harfbuzz_font_skia.cc
 @@ -7,8 +7,10 @@
@@ -524,7 +532,7 @@ diff --git a/ui/gfx/harfbuzz_font_skia.cc b/ui/gfx/harfbuzz_font_skia.cc
  #include "third_party/skia/include/core/SkData.h"
  #include "third_party/skia/include/core/SkFont.h"
  #include "third_party/skia/include/core/SkTypeface.h"
-@@ -335,6 +338,27 @@
+@@ -335,6 +338,27 @@ hb_font_t* CreateHarfBuzzFont(sk_sp<SkTypeface> skia_face,
    // views text at other sizes was wider or tighter than AppKit draws it.
    // Blink sets ptem the same way.
    hb_font_set_ptem(harfbuzz_font, text_size);

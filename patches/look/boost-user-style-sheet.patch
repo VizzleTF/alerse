@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/actor/execution_engine_unittest.cc b/chrome/browser/actor/execution_engine_unittest.cc
-index 682efbe..46752d3 100644
+index ef08083..97c2a37 100644
 --- a/chrome/browser/actor/execution_engine_unittest.cc
 +++ b/chrome/browser/actor/execution_engine_unittest.cc
-@@ -170,6 +170,7 @@ class FakeChromeRenderFrame : public chrome::mojom::ChromeRenderFrame {
+@@ -182,6 +182,7 @@ class FakeChromeRenderFrame : public chrome::mojom::ChromeRenderFrame {
    void GetMediaFeedURL(GetMediaFeedURLCallback callback) override {}
    void LoadBlockedPlugins(const std::string& identifier) override {}
    void SetShouldDeferMediaLoad(bool should_defer) override {}
@@ -11,7 +11,7 @@ index 682efbe..46752d3 100644
    void InitializeTool(actor::mojom::ToolInvocationPtr request,
                        InitializeToolCallback callback) override {
 diff --git a/chrome/browser/password_manager/actor_login/internal/actor_login_siwg_controller_unittest.cc b/chrome/browser/password_manager/actor_login/internal/actor_login_siwg_controller_unittest.cc
-index b9c4f56..ef5369a 100644
+index e8a3f22..5054725 100644
 --- a/chrome/browser/password_manager/actor_login/internal/actor_login_siwg_controller_unittest.cc
 +++ b/chrome/browser/password_manager/actor_login/internal/actor_login_siwg_controller_unittest.cc
 @@ -113,6 +113,7 @@ class MockChromeRenderFrame : public chrome::mojom::ChromeRenderFrame {

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/bookmarks/bookmark_editor.cc b/chrome/browser/ui/bookmarks/bookmark_editor.cc
-index bb0cb1d508a..4a8d170f44f 100644
+index 7980d85..32e74fb 100644
 --- a/chrome/browser/ui/bookmarks/bookmark_editor.cc
 +++ b/chrome/browser/ui/bookmarks/bookmark_editor.cc
 @@ -127,6 +127,10 @@ bool BookmarkEditor::EditDetails::CanChangeUrl() const {
@@ -14,7 +14,7 @@ index bb0cb1d508a..4a8d170f44f 100644
    switch (type) {
      case EditDetails::EXISTING_NODE:
 diff --git a/chrome/browser/ui/bookmarks/bookmark_editor.h b/chrome/browser/ui/bookmarks/bookmark_editor.h
-index 78362274209..3346edfd816 100644
+index 7836227..868cd8d 100644
 --- a/chrome/browser/ui/bookmarks/bookmark_editor.h
 +++ b/chrome/browser/ui/bookmarks/bookmark_editor.h
 @@ -139,6 +139,10 @@ class BookmarkEditor {

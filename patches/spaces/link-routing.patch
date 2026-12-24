@@ -1,53 +1,53 @@
 diff --git a/chrome/app/chrome_command_ids.h b/chrome/app/chrome_command_ids.h
-index c852620..cc0d86e 100644
+index 776689f..775bb0e 100644
 --- a/chrome/app/chrome_command_ids.h
 +++ b/chrome/app/chrome_command_ids.h
-@@ -284,6 +284,8 @@
- #define IDC_SHOW_TABS_FROM_OTHER_DEVICES_SIDE_PANEL 40304
+@@ -285,6 +285,8 @@
  #define IDC_CHROME_ENTERPRISE_RELEASE_NOTES 40305
  #define IDC_SHOW_TTC_MENU 40306
+ #define IDC_OPEN_OTHER_DEVICE_TAB 40307
 +// Alerse: opens chrome://alerse-links.
 +#define IDC_ALERSE_LINK_ROUTING 40390
  
  // Spell-check
  #define IDC_SPELLCHECK_SUGGESTION_0     41000
 diff --git a/chrome/app/generated_resources.grd b/chrome/app/generated_resources.grd
-index b9d0f60..c0ee79f 100644
+index 49ae288..ada3019 100644
 --- a/chrome/app/generated_resources.grd
 +++ b/chrome/app/generated_resources.grd
-@@ -1934,6 +1934,9 @@ are declared in tools/grit/grit_args.gni.
+@@ -1832,6 +1832,9 @@ are declared in tools/grit/grit_args.gni.
          <message name="IDS_SETTINGS" desc="The text label of the Settings menu item">
            Settin&amp;gs
          </message>
 +        <message name="IDS_ALERSE_LINK_ROUTING" desc="The text label of the menu item that opens the settings of which Space links from other apps open in">
 +          &amp;Link routing
 +        </message>
-         <message name="IDS_OPTIONS" desc="The text label of the Options menu item">
-           &amp;Options
+         <message name="IDS_HELP_PAGE" desc="The text label of the Help Center menu item">
+           H&amp;elp center
          </message>
-@@ -1986,6 +1989,9 @@ are declared in tools/grit/grit_args.gni.
+@@ -1875,6 +1878,9 @@ are declared in tools/grit/grit_args.gni.
          <message name="IDS_SETTINGS" desc="In Title Case: The text label of the Settings menu item">
            &amp;Settings
          </message>
 +        <message name="IDS_ALERSE_LINK_ROUTING" desc="In Title Case: The text label of the menu item that opens the settings of which Space links from other apps open in">
 +          &amp;Link Routing
 +        </message>
-         <message name="IDS_OPTIONS" desc="In Title Case: The text label of the Options menu item">
-           &amp;Options
+         <message name="IDS_HELP_PAGE" desc="The text label of the Help Center menu item">
+           H&amp;elp center
          </message>
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index df16f69..8dd1fe1 100644
+index 610d8f8..7eb7d0b 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -93,6 +93,7 @@
- #include "chrome/browser/ui/performance_controls/performance_controls_metrics.h"
+@@ -96,6 +96,7 @@
  #include "chrome/browser/ui/prefs/prefs_tab_helper.h"
  #include "chrome/browser/ui/safety_hub/safety_hub_prefs.h"
+ #include "chrome/browser/ui/side_panel/side_panel_prefs.h"
 +#include "chrome/browser/ui/tabs/alerse_link_routes.h"
  #include "chrome/browser/ui/tabs/organizer/organizer_prefs.h"
  #include "chrome/browser/ui/tabs/tab_strip_prefs.h"
  #include "chrome/browser/ui/toolbar/chrome_labs/chrome_labs_prefs.h"
-@@ -1734,6 +1735,8 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
+@@ -1800,6 +1801,8 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
    enterprise_connectors::RegisterLocalStatePrefs(registry);
    enterprise_groups::RegisterLocalStatePrefs(registry);
    enterprise_util::RegisterLocalStatePrefs(registry);
@@ -56,7 +56,7 @@ index df16f69..8dd1fe1 100644
    component_updater::RegisterPrefs(registry);
    domain_reliability::RegisterPrefs(registry);
    embedder_support::OriginTrialPrefs::RegisterPrefs(registry);
-@@ -2047,6 +2050,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+@@ -2109,6 +2112,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
    AccessibilityLabelsService::RegisterProfilePrefs(registry);
    registry->RegisterBooleanPref(prefs::kRendererAccessibilityEnabled, true);
    AccessibilityUIMessageHandler::RegisterProfilePrefs(registry);
@@ -65,10 +65,10 @@ index df16f69..8dd1fe1 100644
    ttc::AiOverlayDialogController::RegisterProfilePrefs(registry);
  #endif
 diff --git a/chrome/browser/ui/browser_command_controller.cc b/chrome/browser/ui/browser_command_controller.cc
-index 411550d..fed54cf 100644
+index 89a1731..0365440 100644
 --- a/chrome/browser/ui/browser_command_controller.cc
 +++ b/chrome/browser/ui/browser_command_controller.cc
-@@ -1008,6 +1008,9 @@ void BrowserCommandController::HandleCommandWithDisposition(
+@@ -1010,6 +1010,9 @@ void BrowserCommandController::HandleCommandWithDisposition(
      case IDC_SHOW_SYNC_SETTINGS:
        chrome::ShowSettingsSubPage(browser_, chrome::kSyncSetupSubPage);
        break;
@@ -87,18 +87,18 @@ index 411550d..fed54cf 100644
    command_updater_->UpdateCommandEnabled(IDC_TURN_ON_SYNC, true);
    command_updater_->UpdateCommandEnabled(IDC_SHOW_SIGNIN_WHEN_PAUSED, true);
 diff --git a/chrome/browser/ui/navigator/browser_navigator.cc b/chrome/browser/ui/navigator/browser_navigator.cc
-index d5d5691..2218469 100644
+index 3dd21b8..15acd1f 100644
 --- a/chrome/browser/ui/navigator/browser_navigator.cc
 +++ b/chrome/browser/ui/navigator/browser_navigator.cc
-@@ -40,6 +40,7 @@
+@@ -42,6 +42,7 @@
  #include "chrome/browser/ui/navigator/browser_navigator_params_utils.h"
  #include "chrome/browser/ui/singleton_tabs.h"
  #include "chrome/browser/ui/status_bubble.h"
 +#include "chrome/browser/ui/tabs/alerse_link_router.h"
- #include "chrome/browser/ui/tabs/features.h"
  #include "chrome/browser/ui/tabs/split_tab_metrics.h"
  #include "chrome/browser/ui/tabs/tab_enums.h"
-@@ -801,6 +802,12 @@ base::WeakPtr<content::NavigationHandle> NavigateImpl(
+ #include "chrome/browser/ui/tabs/tab_strip_model.h"
+@@ -810,6 +811,12 @@ base::WeakPtr<content::NavigationHandle> NavigateImpl(
      }
    }
  
@@ -112,10 +112,10 @@ index d5d5691..2218469 100644
    // target browser. This must happen before GetBrowserAndTabForDisposition()
    // has a chance to replace |params->browser| with another one, but after the
 diff --git a/chrome/browser/ui/toolbar/app_menu_model.cc b/chrome/browser/ui/toolbar/app_menu_model.cc
-index 45a4759..8e76605 100644
+index 7697d7a..056e242 100644
 --- a/chrome/browser/ui/toolbar/app_menu_model.cc
 +++ b/chrome/browser/ui/toolbar/app_menu_model.cc
-@@ -2357,6 +2357,10 @@ void AppMenuModel::Build() {
+@@ -2365,6 +2365,10 @@ void AppMenuModel::Build() {
        this, IDC_SHOW_SYNC_SETTINGS, IDS_SETTINGS_SYNC,
        features::IsRoundedIconsEnabled() ? vector_icons::kSyncIcon
                                          : kSyncRefreshOldIcon);
@@ -127,10 +127,10 @@ index 45a4759..8e76605 100644
    AddItemWithStringIdAndVectorIcon(
        this, IDC_OPTIONS, IDS_SETTINGS,
 diff --git a/chrome/browser/ui/webui/BUILD.gn b/chrome/browser/ui/webui/BUILD.gn
-index 2bf441f..4ff126b 100644
+index 5293c08..9cbc7d3 100644
 --- a/chrome/browser/ui/webui/BUILD.gn
 +++ b/chrome/browser/ui/webui/BUILD.gn
-@@ -42,6 +42,7 @@ source_set("configs") {
+@@ -43,6 +43,7 @@ source_set("configs") {
  
    deps = [
      ":gcm_internals_ui",
@@ -139,7 +139,7 @@ index 2bf441f..4ff126b 100644
      ":net_export_ui",
      ":ntp_tiles_internals_ui",
 diff --git a/chrome/browser/ui/webui/chrome_web_ui_configs.cc b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
-index 83293df..87142c6 100644
+index a0125de..8a998d7 100644
 --- a/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 +++ b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 @@ -9,6 +9,7 @@

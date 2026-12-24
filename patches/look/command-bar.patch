@@ -49,10 +49,10 @@ index 63df732..c85a12d 100644
 +  }
 +}
 diff --git a/chrome/browser/ui/color/chrome_color_mixers.cc b/chrome/browser/ui/color/chrome_color_mixers.cc
-index f0c205d..acae037 100644
+index cfb10b4..715aae0 100644
 --- a/chrome/browser/ui/color/chrome_color_mixers.cc
 +++ b/chrome/browser/ui/color/chrome_color_mixers.cc
-@@ -105,8 +105,18 @@ void AddChromeColorMixers(ui::ColorProvider* provider,
+@@ -84,8 +84,18 @@ void AddChromeColorMixers(ui::ColorProvider* provider,
      mixer[kColorToolbarButtonIcon] = {SkColorSetRGB(0x52, 0x52, 0x52)};
      mixer[kColorToolbarButtonIconInactive] = {SkColorSetRGB(0x52, 0x52, 0x52)};
      // Its address text and window controls.
@@ -73,10 +73,10 @@ index f0c205d..acae037 100644
      mixer[kColorNewTabPageBackground] = {SkColorSetRGB(0x27, 0x27, 0x27)};
    }
 diff --git a/chrome/browser/ui/location_bar/location_bar.cc b/chrome/browser/ui/location_bar/location_bar.cc
-index 643f9e1..7a8bd40 100644
+index 106f91d..d66af13 100644
 --- a/chrome/browser/ui/location_bar/location_bar.cc
 +++ b/chrome/browser/ui/location_bar/location_bar.cc
-@@ -42,6 +42,10 @@ void LocationBar::NotifyFocusChanged() {
+@@ -57,6 +57,10 @@ void LocationBar::NotifyFocusChanged() {
    observers_.Notify(&Observer::OnLocationBarFocusChanged);
  }
  
@@ -88,10 +88,10 @@ index 643f9e1..7a8bd40 100644
    return false;
  }
 diff --git a/chrome/browser/ui/location_bar/location_bar.h b/chrome/browser/ui/location_bar/location_bar.h
-index 1443d0b..5a8e735 100644
+index b95d0fe..c467b96 100644
 --- a/chrome/browser/ui/location_bar/location_bar.h
 +++ b/chrome/browser/ui/location_bar/location_bar.h
-@@ -181,6 +181,10 @@ class LocationBar {
+@@ -208,6 +208,10 @@ class LocationBar {
    // Returns the profile this is for.
    virtual Profile* GetProfile() = 0;
  
@@ -103,10 +103,10 @@ index 1443d0b..5a8e735 100644
    // the UI and has the subobjects all created.
    virtual bool IsInitialized() const = 0;
 diff --git a/chrome/browser/ui/omnibox/chrome_omnibox_client.cc b/chrome/browser/ui/omnibox/chrome_omnibox_client.cc
-index 196b469..a8e0c6e 100644
+index e4fa74b..d4f140d 100644
 --- a/chrome/browser/ui/omnibox/chrome_omnibox_client.cc
 +++ b/chrome/browser/ui/omnibox/chrome_omnibox_client.cc
-@@ -968,6 +968,12 @@ void ChromeOmniboxClient::OnAutocompleteAccept(
+@@ -967,6 +967,12 @@ void ChromeOmniboxClient::OnAutocompleteAccept(
                      {header.first, ": ", header.second, "\r\n"});
    }
  
@@ -120,7 +120,7 @@ index 196b469..a8e0c6e 100644
    // can slice metrics by it.
    GURL url = destination_url;
 diff --git a/chrome/browser/ui/omnibox/omnibox_controller.cc b/chrome/browser/ui/omnibox/omnibox_controller.cc
-index 645c02e..9418e7d 100644
+index a02d731..a31bf11 100644
 --- a/chrome/browser/ui/omnibox/omnibox_controller.cc
 +++ b/chrome/browser/ui/omnibox/omnibox_controller.cc
 @@ -45,6 +45,8 @@ OmniboxController::OmniboxController(
@@ -133,10 +133,10 @@ index 645c02e..9418e7d 100644
      autocomplete_controller_config.stop_timer_duration =
          autocomplete_stop_timer_duration.value();
 diff --git a/chrome/browser/ui/omnibox/omnibox_edit_model.cc b/chrome/browser/ui/omnibox/omnibox_edit_model.cc
-index 7af049b..2cd9cc6 100644
+index b08aa88..cb8d0bc 100644
 --- a/chrome/browser/ui/omnibox/omnibox_edit_model.cc
 +++ b/chrome/browser/ui/omnibox/omnibox_edit_model.cc
-@@ -2289,6 +2289,20 @@ void OmniboxEditModel::OnPopupResultChanged() {
+@@ -2345,6 +2345,20 @@ void OmniboxEditModel::OnPopupResultChanged() {
    TRACE_EVENT("omnibox", "OmniboxEditModel::OnPopupResultChanged");
    UpdatePopupSelectionOnResultChanged();
    observers_.NotifyAllowReentrancy(&Observer::OnContentsChanged);
@@ -157,7 +157,7 @@ index 7af049b..2cd9cc6 100644
  }
  
  const SkBitmap* OmniboxEditModel::GetPopupRichSuggestionBitmap(
-@@ -2629,8 +2643,8 @@ void OmniboxEditModel::OpenMatch(
+@@ -2675,8 +2689,8 @@ void OmniboxEditModel::OpenMatch(
    // originated while in keyword mode.  This is to support the keyword mode
    // starter pack's tab search (@tabs) feature, which should open all
    // suggestions in the existing open tab.
@@ -167,7 +167,7 @@ index 7af049b..2cd9cc6 100644
        match.type == omnibox::AutocompleteMatchType::kOpenTab;
    // Also switch the window disposition for tab switch actions. The action
    // itself will already open with SWITCH_TO_TAB disposition, but the change
-@@ -2746,6 +2760,14 @@ void OmniboxEditModel::OpenMatch(
+@@ -2791,6 +2805,14 @@ void OmniboxEditModel::OpenMatch(
        completed_length, elapsed_time_since_last_change_to_default_match,
        dropdown_ignored ? fake_single_entry_result : result, destination_url,
        is_incognito, input.IsZeroSuggest(), match.session);
@@ -183,7 +183,7 @@ index 7af049b..2cd9cc6 100644
           (log.elapsed_time_since_user_first_modified_omnibox >=
            log.elapsed_time_since_last_change_to_default_match))
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-index f4dad1a..df8eeb6 100644
+index 8d6995c..6f28a6d 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
 @@ -4,6 +4,8 @@
@@ -195,20 +195,18 @@ index f4dad1a..df8eeb6 100644
  #include "cc/paint/paint_flags.h"
  
  #include "base/strings/utf_string_conversions.h"
-@@ -264,8 +266,10 @@ LocationBarView::LocationBarView(BrowserWindowInterface* browser,
- 
-           // Show focus ring when the Omnibox is visibly focused and either the
-           // popup is closed or it's the full WebUI popup, which keeps the
--          // focused look (see `ShouldUsePopupOpenAppearance()`).
+@@ -279,7 +281,9 @@ LocationBarView::LocationBarView(BrowserWindowInterface* browser,
+               v->omnibox_popup_view_ && v->omnibox_popup_view_->popup_host() &&
+               v->omnibox_popup_view_->popup_host()
+                   ->CompletedFirstVisuallyNonEmptyPaint();
 -          return v->GetOmniboxController()->edit_model()->is_caret_visible() &&
-+          // focused look (see `ShouldUsePopupOpenAppearance()`). Alerse: not
-+          // in Arc's command bar, whose panel shows.
++          // Alerse: not in Arc's command bar, whose panel shows.
 +          return !v->alerse_command_bar_ &&
 +                 v->GetOmniboxController()->edit_model()->is_caret_visible() &&
-                  !v->ShouldUsePopupOpenAppearance();
+                  !v->ShouldUsePopupOpenAppearance() &&
+                  !full_popup_completed_first_paint;
          }));
-     views::FocusRing::Get(this)->SetOutsetFocusRingDisabled(true);
-@@ -849,6 +853,19 @@ void LocationBarView::SetAlerseCentered(bool centered) {
+@@ -896,6 +900,19 @@ void LocationBarView::SetAlerseCentered(bool centered) {
    InvalidateLayout();
  }
  
@@ -228,7 +226,7 @@ index f4dad1a..df8eeb6 100644
  bool LocationBarView::IsAlerseCenteredIdle() const {
    return alerse_centered_ && alerse_compact_ && !omnibox_view_->HasFocus();
  }
-@@ -915,6 +932,13 @@ void LocationBarView::LayoutAlerseCentered() {
+@@ -962,6 +979,13 @@ void LocationBarView::LayoutAlerseCentered() {
  
  void LocationBarView::OnPaintBackground(gfx::Canvas* canvas) {
    views::View::OnPaintBackground(canvas);
@@ -242,7 +240,7 @@ index f4dad1a..df8eeb6 100644
    if (alerse_pill_bounds_.IsEmpty()) {
      return;
    }
-@@ -1207,6 +1231,15 @@ void LocationBarView::Layout(PassKey) {
+@@ -1244,6 +1268,15 @@ void LocationBarView::Layout(PassKey) {
    alerse_pill_bounds_ = gfx::Rect();
    if (IsAlerseCenteredIdle()) {
      LayoutAlerseCentered();
@@ -258,7 +256,7 @@ index f4dad1a..df8eeb6 100644
    }
  
    LayoutSuperclass<View>(this);
-@@ -1624,6 +1657,10 @@ void LocationBarView::RefreshBackground() {
+@@ -1739,6 +1772,10 @@ void LocationBarView::RefreshBackground() {
      // Only the pill behind the address is painted (OnPaintBackground).
      background_color_ = GetAlersePillColor();
      SetBackground(nullptr);
@@ -269,7 +267,7 @@ index f4dad1a..df8eeb6 100644
    } else if (is_popup_mode_) {
      SetBackground(views::CreateSolidBackground(background_color_));
    } else {
-@@ -1636,10 +1673,19 @@ void LocationBarView::RefreshBackground() {
+@@ -1751,10 +1788,19 @@ void LocationBarView::RefreshBackground() {
    // Keep the views::Textfield in sync. It needs an opaque background to
    // correctly enable subpixel AA.
    omnibox_view_->SetBackgroundColor(background_color_);
@@ -291,10 +289,10 @@ index f4dad1a..df8eeb6 100644
    // The divider between indicators and request chips should have the same color
    // as the omnibox.
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.h b/chrome/browser/ui/views/location_bar/location_bar_view.h
-index ca72d38..c6e1e9b 100644
+index ab7a9f3..c106d05 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.h
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.h
-@@ -330,6 +330,12 @@ class LocationBarView
+@@ -339,6 +339,12 @@ class LocationBarView
    // a pill centred on the toolbar between a copy-link button and the site
    // settings button.
    void SetAlerseCentered(bool centered);
@@ -307,7 +305,7 @@ index ca72d38..c6e1e9b 100644
  
   private:
    FRIEND_TEST_ALL_PREFIXES(SecurityIndicatorTest, CheckIndicatorText);
-@@ -590,6 +596,8 @@ class LocationBarView
+@@ -618,6 +624,8 @@ class LocationBarView
    bool alerse_compact_ = false;
    bool alerse_hovered_ = false;
    bool alerse_centered_ = false;
@@ -317,7 +315,7 @@ index ca72d38..c6e1e9b 100644
    gfx::Rect alerse_pill_bounds_;
    raw_ptr<views::ImageButton> alerse_copy_button_ = nullptr;
 diff --git a/chrome/browser/ui/views/omnibox/rounded_omnibox_results_frame.cc b/chrome/browser/ui/views/omnibox/rounded_omnibox_results_frame.cc
-index 199b252..3278446 100644
+index 2873dfa..70060df 100644
 --- a/chrome/browser/ui/views/omnibox/rounded_omnibox_results_frame.cc
 +++ b/chrome/browser/ui/views/omnibox/rounded_omnibox_results_frame.cc
 @@ -4,6 +4,12 @@
@@ -333,7 +331,7 @@ index 199b252..3278446 100644
  #include <memory>
  #include <utility>
  
-@@ -42,6 +48,9 @@
+@@ -44,6 +50,9 @@
  
  namespace {
  
@@ -343,7 +341,7 @@ index 199b252..3278446 100644
  #if !defined(USE_AURA)
  
  struct WidgetEventPair {
-@@ -58,8 +67,9 @@ views::Widget* GetImmersiveFullscreenWidgetForEvent(
+@@ -60,8 +69,9 @@ views::Widget* GetImmersiveFullscreenWidgetForEvent(
        parent_widget->GetNativeWindow());
  
    // If the results window is not a child of the overlay widget we are not in
@@ -355,7 +353,7 @@ index 199b252..3278446 100644
      return nullptr;
    }
  
-@@ -234,9 +244,10 @@ RoundedOmniboxResultsFrame::RoundedOmniboxResultsFrame(
+@@ -236,9 +246,10 @@ RoundedOmniboxResultsFrame::RoundedOmniboxResultsFrame(
      views::View* contents,
      LocationBar* location_bar,
      bool forward_mouse_events)
@@ -369,7 +367,7 @@ index 199b252..3278446 100644
    auto* webui_content = GetOmniboxPopupWebUIBaseContent();
    // When the page paints the popup's shadow, this frame must not paint a
    // background, rounded corners or a shadow: the renderer draws all of them,
-@@ -363,8 +374,7 @@ void RoundedOmniboxResultsFrame::SetCutoutVisibility(bool visible) {
+@@ -367,8 +378,7 @@ void RoundedOmniboxResultsFrame::SetCutoutVisibility(bool visible) {
  }
  
  void RoundedOmniboxResultsFrame::SetElevation(int elevation) {
@@ -379,7 +377,7 @@ index 199b252..3278446 100644
    auto border = std::make_unique<views::BubbleBorder>(
        views::BubbleBorder::Arrow::NONE,
        elevation == 0 ? views::BubbleBorder::Shadow::NO_SHADOW
-@@ -386,11 +396,26 @@ void RoundedOmniboxResultsFrame::Layout(PassKey) {
+@@ -393,11 +403,26 @@ void RoundedOmniboxResultsFrame::Layout(PassKey) {
  
    if (top_background_->GetVisible()) {
      gfx::Rect top_bounds(contents_host_->GetContentsBounds());
@@ -407,7 +405,7 @@ index 199b252..3278446 100644
    // `contents_` is null once it has been extracted during widget teardown (see
    // `OmniboxPopupPresenterBase::OnWidgetClosed()`). The widget can still be
    // laid out by the compositor between that point and its actual destruction,
-@@ -409,7 +434,8 @@ void RoundedOmniboxResultsFrame::Layout(PassKey) {
+@@ -416,7 +441,8 @@ void RoundedOmniboxResultsFrame::Layout(PassKey) {
    results_bounds.Inset(GetContentInsets());
  
    // Align webview horizontal bounds and positioning with the outer view.
@@ -417,7 +415,7 @@ index 199b252..3278446 100644
    results_bounds.set_width(contents_host_->GetContentsBounds().width());
  
    auto* webui_content = GetOmniboxPopupWebUIBaseContent();
-@@ -435,6 +461,17 @@ void RoundedOmniboxResultsFrame::Layout(PassKey) {
+@@ -442,6 +468,17 @@ void RoundedOmniboxResultsFrame::Layout(PassKey) {
    contents_->SetBoundsRect(results_bounds);
  }
  
@@ -434,10 +432,10 @@ index 199b252..3278446 100644
 +
  void RoundedOmniboxResultsFrame::AddedToWidget() {
  #if defined(USE_AURA)
-   if (!forward_mouse_events_) {
-@@ -477,7 +514,18 @@ void RoundedOmniboxResultsFrame::OnMouseEvent(ui::MouseEvent* event) {
+   UpdateWindowTargeter();
+@@ -508,7 +545,18 @@ void RoundedOmniboxResultsFrame::OnMouseEvent(ui::MouseEvent* event) {
  // Insets used to position |contents_| within |contents_host_|.
- gfx::Insets RoundedOmniboxResultsFrame::GetContentInsets() {
+ gfx::Insets RoundedOmniboxResultsFrame::GetContentInsets() const {
    return gfx::Insets::TLBR(
 -      GetNonResultSectionHeight(top_background_->GetVisible()), 0, 0, 0);
 +      top_background_->GetVisible() ? GetCutoutHeight() : 0, 0, 0, 0);
@@ -456,7 +454,7 @@ index 199b252..3278446 100644
  
  BEGIN_METADATA(RoundedOmniboxResultsFrame)
 diff --git a/chrome/browser/ui/views/omnibox/rounded_omnibox_results_frame.h b/chrome/browser/ui/views/omnibox/rounded_omnibox_results_frame.h
-index 5e58137..50942a2 100644
+index 0b17f38..27a9b06 100644
 --- a/chrome/browser/ui/views/omnibox/rounded_omnibox_results_frame.h
 +++ b/chrome/browser/ui/views/omnibox/rounded_omnibox_results_frame.h
 @@ -67,6 +67,8 @@ class RoundedOmniboxResultsFrame : public views::View {
@@ -468,10 +466,10 @@ index 5e58137..50942a2 100644
  #if !defined(USE_AURA)
    void OnMouseMoved(const ui::MouseEvent& event) override;
    void OnMouseEvent(ui::MouseEvent* event) override;
-@@ -76,6 +78,10 @@ class RoundedOmniboxResultsFrame : public views::View {
-   void SetElevation(int elevation);
+@@ -88,6 +90,10 @@ class RoundedOmniboxResultsFrame : public views::View {
+ #endif  // USE_AURA
  
-   gfx::Insets GetContentInsets();
+   gfx::Insets GetContentInsets() const;
 +  // Alerse: the cutout as tall as the location bar, which is taller than
 +  // usual in Arc's command bar.
 +  int GetCutoutHeight() const;
@@ -614,7 +612,7 @@ index 7a2c444..47d40ed 100644
    }
  
 diff --git a/components/vector_icons/BUILD.gn b/components/vector_icons/BUILD.gn
-index ca6ea9e..e5bd276 100644
+index b0174b2..5d0b8cf 100644
 --- a/components/vector_icons/BUILD.gn
 +++ b/components/vector_icons/BUILD.gn
 @@ -20,6 +20,7 @@ if (current_toolchain == default_toolchain) {
@@ -626,10 +624,10 @@ index ca6ea9e..e5bd276 100644
        "alerse_tune.icon",
        "${branding_path_component}/product.icon",
 diff --git a/ui/webui/resources/cr_components/searchbox/searchbox_match.css b/ui/webui/resources/cr_components/searchbox/searchbox_match.css
-index ffb7f79..00db64d 100644
+index 95a95b4..5371e94 100644
 --- a/ui/webui/resources/cr_components/searchbox/searchbox_match.css
 +++ b/ui/webui/resources/cr_components/searchbox/searchbox_match.css
-@@ -477,3 +477,47 @@
+@@ -512,3 +512,47 @@
      background-color: HighlightText;
    }
  }

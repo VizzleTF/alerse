@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc b/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc
-index ffa698b..3a3c418 100644
+index 7e446d8..41fe444 100644
 --- a/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc
 +++ b/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc
-@@ -910,6 +910,21 @@ bool BrowserWebContentsDelegate::ShouldFocusLocationBarByDefault(
+@@ -994,6 +994,21 @@ bool BrowserWebContentsDelegate::ShouldFocusLocationBarByDefault(
    return search::NavEntryIsInstantNTP(source, entry);
  }
  
@@ -25,10 +25,10 @@ index ffa698b..3a3c418 100644
      content::WebContents* source) {
    // Focus only the active page when reloading after a crash, otherwise
 diff --git a/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.h b/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.h
-index 040961e..98ccaa9 100644
+index e472bcf..a30aeaf 100644
 --- a/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.h
 +++ b/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.h
-@@ -145,6 +145,10 @@ class BrowserWebContentsDelegate : public content::WebContentsDelegate {
+@@ -146,6 +146,10 @@ class BrowserWebContentsDelegate : public content::WebContentsDelegate {
                           bool proceed,
                           bool* proceed_to_fire_unload) override;
    bool ShouldFocusLocationBarByDefault(content::WebContents* source) override;
@@ -40,10 +40,10 @@ index 040961e..98ccaa9 100644
    void ShowRepostFormWarningDialog(content::WebContents* source) override;
    std::unique_ptr<content::EyeDropper> OpenEyeDropper(
 diff --git a/content/browser/web_contents/web_contents_impl.cc b/content/browser/web_contents/web_contents_impl.cc
-index a2704216f1c..04736adb1d7 100644
+index cc09f29..fefccbd 100644
 --- a/content/browser/web_contents/web_contents_impl.cc
 +++ b/content/browser/web_contents/web_contents_impl.cc
-@@ -8088,7 +8088,8 @@ void WebContentsImpl::ResumeLoadingCreatedWebContents() {
+@@ -8198,7 +8198,8 @@ void WebContentsImpl::ResumeLoadingCreatedWebContents() {
  bool WebContentsImpl::FocusLocationBarByDefault() {
    OPTIONAL_TRACE_EVENT0("content",
                          "WebContentsImpl::FocusLocationBarByDefault");
@@ -54,7 +54,7 @@ index a2704216f1c..04736adb1d7 100644
    }
  
 diff --git a/content/public/browser/web_contents_delegate.h b/content/public/browser/web_contents_delegate.h
-index 38efabfe5d4..22a2374aed3 100644
+index 7e0c703..3c3f543 100644
 --- a/content/public/browser/web_contents_delegate.h
 +++ b/content/public/browser/web_contents_delegate.h
 @@ -295,6 +295,12 @@ class CONTENT_EXPORT WebContentsDelegate {

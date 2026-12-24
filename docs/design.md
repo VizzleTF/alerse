@@ -2378,9 +2378,9 @@ Releases:
 | iPhone | [alerse-ios](https://github.com/VizzleTF/alerse-ios) (experimental) | Chromium's iOS app (`ios/chrome`) |
 
 Alerse follows ungoogled-chromium's releases, so it runs about one Chromium major
-version behind Chrome stable. The series on `main` is for Chromium 158; the branches
-`chromium-157` and `chromium-156` keep the older series. Windows is on 158, macOS
-on `chromium-157` until ungoogled-chromium-macos releases 158. macOS (pre-releases up to 0.1.13) is built from a 156 tree
+version behind Chrome stable. The series on `main` is for Chromium 159; the branches
+`chromium-157` and `chromium-156` keep older series. Windows and macOS are on 159.
+macOS (pre-releases up to 0.1.13) is built from a 156 tree
 kept by hand on the build Mac, and Linux (release 0.1.1) from the 156 series; both
 move to 157 when ungoogled-chromium-macos and ungoogled-chromium-portablelinux release
 it. alerse-linux pins an older core until then, as the series does not apply to 156. iOS pins
@@ -2570,7 +2570,7 @@ these changes:
 - No Google unless picked (`defaults/no-google-default.patch`, `alerse_web_store.h`).
   Without a pick in the welcome page, the search engine is DuckDuckGo: Chromium's
   fallback engine was Google, and DuckDuckGo, Brave Search, Startpage, Ecosia and Qwant
-  are now added to every region's list (`kCurrentDataVersion` 218 refreshes existing
+  are now added to every region's list (`kCurrentDataVersion` 219 refreshes existing
   profiles, whose engine changes to DuckDuckGo unless one was picked). Google, picked,
   has no preconnect or prefetch of its likely results; Search Engine in the logo menu
   picks another. The search engine settings download no engine icons (Chromium fetched

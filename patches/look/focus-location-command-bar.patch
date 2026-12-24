@@ -1,7 +1,8 @@
 diff --git a/chrome/browser/ui/browser_command_controller.cc b/chrome/browser/ui/browser_command_controller.cc
+index 3ae0b48..fc97b60 100644
 --- a/chrome/browser/ui/browser_command_controller.cc
 +++ b/chrome/browser/ui/browser_command_controller.cc
-@@ -1179,6 +1179,12 @@
+@@ -1204,6 +1204,12 @@ void BrowserCommandController::HandleCommandWithDisposition(
          break;
        }
        base::RecordAction(base::UserMetricsAction("Accel_Focus_Location"));

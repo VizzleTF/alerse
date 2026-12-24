@@ -1,8 +1,8 @@
 diff --git a/chrome/app/chrome_command_ids.h b/chrome/app/chrome_command_ids.h
-index b0c9433..2d2f943 100644
+index e485061..c36bfc4 100644
 --- a/chrome/app/chrome_command_ids.h
 +++ b/chrome/app/chrome_command_ids.h
-@@ -317,6 +317,8 @@
+@@ -318,6 +318,8 @@
  #define IDC_ALERSE_NEW_LITTLE_WINDOW 40410
  // Alerse: the Boost panel for the shown site (alerse_boost.h).
  #define IDC_ALERSE_BOOST_SITE 40411
@@ -12,7 +12,7 @@ index b0c9433..2d2f943 100644
  // Spell-check
  #define IDC_SPELLCHECK_SUGGESTION_0     41000
 diff --git a/chrome/browser/ui/accelerator_table.cc b/chrome/browser/ui/accelerator_table.cc
-index 78eebba..e0426c2 100644
+index 08b72bd..2c7790a 100644
 --- a/chrome/browser/ui/accelerator_table.cc
 +++ b/chrome/browser/ui/accelerator_table.cc
 @@ -4,6 +4,8 @@
@@ -24,7 +24,7 @@ index 78eebba..e0426c2 100644
  #include <stddef.h>
  
  #include <algorithm>
-@@ -470,7 +472,15 @@ std::vector<AcceleratorMapping> GetAcceleratorList() {
+@@ -462,7 +464,15 @@ std::vector<AcceleratorMapping> GetAcceleratorList() {
      }
    }
  
@@ -41,10 +41,10 @@ index 78eebba..e0426c2 100644
  
  void ClearAcceleratorListForTesting() {
 diff --git a/chrome/browser/ui/browser_command_controller.cc b/chrome/browser/ui/browser_command_controller.cc
-index f0ca54e..0484c27 100644
+index 8e8abbf..eb69b5b 100644
 --- a/chrome/browser/ui/browser_command_controller.cc
 +++ b/chrome/browser/ui/browser_command_controller.cc
-@@ -1024,6 +1024,9 @@ void BrowserCommandController::HandleCommandWithDisposition(
+@@ -1026,6 +1026,9 @@ void BrowserCommandController::HandleCommandWithDisposition(
      case IDC_ALERSE_LINK_ROUTING:
        ShowSingletonTab(browser_, GURL("chrome://alerse-links/"));
        break;
@@ -54,7 +54,7 @@ index f0ca54e..0484c27 100644
      // Alerse: the Space bar's commands, from the macOS menu bar.
      case IDC_ALERSE_NEW_SPACE:
      case IDC_ALERSE_NEXT_SPACE:
-@@ -2050,6 +2053,7 @@ void BrowserCommandController::InitCommandState() {
+@@ -2055,6 +2058,7 @@ void BrowserCommandController::InitCommandState() {
                                           !guest_session);
    command_updater_->UpdateCommandEnabled(IDC_SHOW_SYNC_SETTINGS, true);
    command_updater_->UpdateCommandEnabled(IDC_ALERSE_LINK_ROUTING, true);
@@ -63,10 +63,10 @@ index f0ca54e..0484c27 100644
        IDC_ALERSE_IMPORT, !guest_session && !profile()->IsOffTheRecord());
    command_updater_->UpdateCommandEnabled(IDC_ALERSE_UPDATE, true);
 diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
-index fb47dbe..81d6cae 100644
+index f4c902e..7abe00f 100644
 --- a/chrome/browser/ui/views/frame/browser_view.cc
 +++ b/chrome/browser/ui/views/frame/browser_view.cc
-@@ -123,6 +123,7 @@
+@@ -126,6 +126,7 @@
  #include "chrome/browser/ui/side_panel/side_panel_ui.h"
  #include "chrome/browser/ui/tabs/alert/tab_alert_controller.h"
  #include "chrome/browser/ui/tabs/alerse_menu_bar_hook.h"
@@ -74,7 +74,7 @@ index fb47dbe..81d6cae 100644
  #include "chrome/browser/ui/tabs/features.h"
  #include "chrome/browser/ui/tabs/organizer/organizer_panel_controller.h"
  #include "chrome/browser/ui/tabs/organizer/organizer_panel_utils.h"
-@@ -5768,6 +5769,20 @@ void BrowserView::LoadAccelerators() {
+@@ -5861,6 +5862,20 @@ void BrowserView::LoadAccelerators() {
        browser_->GetProfile()->IsOffTheRecord() &&
        browser_->GetProfile()->GetOTRProfileID().IsCaptivePortal();
  #endif
@@ -96,10 +96,10 @@ index fb47dbe..81d6cae 100644
    for (const auto& entry : accelerator_list) {
      // In app mode, only allow accelerators of allowlisted commands to pass
 diff --git a/chrome/browser/ui/views/frame/browser_view.h b/chrome/browser/ui/views/frame/browser_view.h
-index 44c6e47..5fac942 100644
+index 2794e05..ec12622 100644
 --- a/chrome/browser/ui/views/frame/browser_view.h
 +++ b/chrome/browser/ui/views/frame/browser_view.h
-@@ -1270,6 +1270,10 @@ class BrowserView : public BrowserWindow,
+@@ -1279,6 +1279,10 @@ class BrowserView : public BrowserWindow,
    // A mapping between accelerators and command IDs.
    std::map<ui::Accelerator, int> accelerator_table_;
  
@@ -111,10 +111,10 @@ index 44c6e47..5fac942 100644
    bool initialized_ = false;
  
 diff --git a/chrome/browser/ui/webui/BUILD.gn b/chrome/browser/ui/webui/BUILD.gn
-index fdd6525..0e9559b 100644
+index d9aefa4..4aedcf4 100644
 --- a/chrome/browser/ui/webui/BUILD.gn
 +++ b/chrome/browser/ui/webui/BUILD.gn
-@@ -44,6 +44,7 @@ source_set("configs") {
+@@ -45,6 +45,7 @@ source_set("configs") {
      ":gcm_internals_ui",
      "//chrome/browser/ui/webui/alerse_import",
      "//chrome/browser/ui/webui/alerse_links",
@@ -123,7 +123,7 @@ index fdd6525..0e9559b 100644
      "//chrome/browser/ui/webui/alerse_boost",
      "//chrome/browser/ui/webui/alerse_webkit",
 diff --git a/chrome/browser/ui/webui/chrome_web_ui_configs.cc b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
-index 1da9f64..259c6f9 100644
+index 50bf9b5..e08bb02 100644
 --- a/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 +++ b/chrome/browser/ui/webui/chrome_web_ui_configs.cc
 @@ -14,6 +14,7 @@

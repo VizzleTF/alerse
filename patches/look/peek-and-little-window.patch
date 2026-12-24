@@ -1,8 +1,8 @@
 diff --git a/chrome/app/chrome_command_ids.h b/chrome/app/chrome_command_ids.h
-index 4101c55..9c7835b 100644
+index 18604c9..df1fadc 100644
 --- a/chrome/app/chrome_command_ids.h
 +++ b/chrome/app/chrome_command_ids.h
-@@ -313,6 +313,8 @@
+@@ -314,6 +314,8 @@
  // Reveal Tab in Sidebar.
  #define IDC_ALERSE_COPY_URL_QUOTE 40408
  #define IDC_ALERSE_REVEAL_TAB 40409
@@ -12,7 +12,7 @@ index 4101c55..9c7835b 100644
  // Spell-check
  #define IDC_SPELLCHECK_SUGGESTION_0     41000
 diff --git a/chrome/browser/app_controller_mac.mm b/chrome/browser/app_controller_mac.mm
-index 9c1092f..71ec30e 100644
+index 8a67753..dd7882a 100644
 --- a/chrome/browser/app_controller_mac.mm
 +++ b/chrome/browser/app_controller_mac.mm
 @@ -104,6 +104,7 @@
@@ -23,7 +23,7 @@ index 9c1092f..71ec30e 100644
  #include "chrome/browser/ui/tabs/tab_enums.h"
  #include "chrome/browser/ui/tabs/tab_strip_model.h"
  #include "chrome/browser/ui/tabs/vertical_tab_strip_state_controller.h"
-@@ -2653,12 +2654,18 @@ void OpenStartupTabsInBrowserWithProfile(const StartupTabs& tabs,
+@@ -2656,12 +2657,18 @@ void OpenStartupTabsInBrowserWithProfile(const StartupTabs& tabs,
        ProfileBrowserCollection::GetForProfile(profile)->FindTabbedBrowser();
    int startupIndex = TabStripModel::kNoTab;
    content::WebContents* startupContent = nullptr;
@@ -42,7 +42,7 @@ index 9c1092f..71ec30e 100644
    } else if (!browser) {
      // if no browser window exists then create one with no tabs to be filled in.
      browser = CreateBrowserWindow(BrowserWindowCreateParams(profile, true));
-@@ -2674,6 +2681,8 @@ void OpenStartupTabsInBrowserWithProfile(const StartupTabs& tabs,
+@@ -2677,6 +2684,8 @@ void OpenStartupTabsInBrowserWithProfile(const StartupTabs& tabs,
        first_run::IsChromeFirstRun() ? chrome::startup::IsFirstRun::kYes
                                      : chrome::startup::IsFirstRun::kNo;
    StartupBrowserCreatorImpl launch(base::FilePath(), dummy, first_run);
@@ -52,7 +52,7 @@ index 9c1092f..71ec30e 100644
                             tabs, StartupBrowserCreatorImpl::TabOverWrite::kNo);
  
 diff --git a/chrome/browser/chrome_content_browser_client_navigation_throttles.cc b/chrome/browser/chrome_content_browser_client_navigation_throttles.cc
-index 82ce2fd..b3d1e45 100644
+index b8c21c3..d230607 100644
 --- a/chrome/browser/chrome_content_browser_client_navigation_throttles.cc
 +++ b/chrome/browser/chrome_content_browser_client_navigation_throttles.cc
 @@ -46,6 +46,7 @@
@@ -63,7 +63,7 @@ index 82ce2fd..b3d1e45 100644
  #include "chrome/browser/ui/webui/alerse_webkit/alerse_protected_video.h"
  #include "chrome/common/chrome_features.h"
  #include "chrome/common/chrome_switches.h"
-@@ -304,6 +305,8 @@ void CreateAndAddChromeThrottlesForNavigation(
+@@ -313,6 +314,8 @@ void CreateAndAddChromeThrottlesForNavigation(
      // Alerse: a streaming site with protected video opens in
      // chrome://alerse-webkit, which plays it in WebKit on macOS.
      alerse::MaybeAddProtectedVideoThrottle(registry);
@@ -86,7 +86,7 @@ index 510f1b3..93ac4be 100644
        {true,  false, false, true,  kVK_ANSI_R,            IDC_SHOW_READING_MODE_KEYBOARD},
      });
 diff --git a/chrome/browser/ui/accelerator_table.cc b/chrome/browser/ui/accelerator_table.cc
-index d319420..78eebba 100644
+index a7d7ffb..08b72bd 100644
 --- a/chrome/browser/ui/accelerator_table.cc
 +++ b/chrome/browser/ui/accelerator_table.cc
 @@ -145,6 +145,11 @@ constexpr AcceleratorMapping kAcceleratorMap[] = {
@@ -102,10 +102,10 @@ index d319420..78eebba 100644
       IDC_RESTORE_TAB},
  
 diff --git a/chrome/browser/ui/browser_command_controller.cc b/chrome/browser/ui/browser_command_controller.cc
-index a0b8f27..0e6ecac 100644
+index 1f9904c..9a86b43 100644
 --- a/chrome/browser/ui/browser_command_controller.cc
 +++ b/chrome/browser/ui/browser_command_controller.cc
-@@ -28,6 +28,7 @@
+@@ -29,6 +29,7 @@
  #include "chrome/browser/actor/ui/actor_overlay_web_view.h"
  #include "chrome/browser/alerse_update/alerse_update_checker.h"
  #include "chrome/browser/ui/tabs/alerse_command_bar_hook.h"
@@ -113,7 +113,7 @@ index a0b8f27..0e6ecac 100644
  #include "chrome/browser/ui/tabs/alerse_space_command_hook.h"
  #include "chrome/browser/ui/tabs/alerse_split.h"
  #include "chrome/browser/bookmarks/bookmark_model_factory.h"
-@@ -1045,6 +1046,12 @@ void BrowserCommandController::HandleCommandWithDisposition(
+@@ -1047,6 +1048,12 @@ void BrowserCommandController::HandleCommandWithDisposition(
      case IDC_ALERSE_IMPORT:
        ShowSingletonTab(browser_, GURL("chrome://alerse-import/"));
        break;
@@ -126,7 +126,7 @@ index a0b8f27..0e6ecac 100644
      // Alerse: the page of the newer release the update check found.
      case IDC_ALERSE_UPDATE: {
        const std::string update =
-@@ -2041,6 +2048,8 @@ void BrowserCommandController::InitCommandState() {
+@@ -2046,6 +2053,8 @@ void BrowserCommandController::InitCommandState() {
    command_updater_->UpdateCommandEnabled(
        IDC_ALERSE_IMPORT, !guest_session && !profile()->IsOffTheRecord());
    command_updater_->UpdateCommandEnabled(IDC_ALERSE_UPDATE, true);
@@ -136,7 +136,7 @@ index a0b8f27..0e6ecac 100644
         {IDC_ALERSE_NEW_SPACE, IDC_ALERSE_NEXT_SPACE,
          IDC_ALERSE_PREVIOUS_SPACE, IDC_ALERSE_RENAME_SPACE,
 diff --git a/chrome/browser/ui/cocoa/main_menu_builder.mm b/chrome/browser/ui/cocoa/main_menu_builder.mm
-index 191b923..38726a9 100644
+index 4175caa..beb9112 100644
 --- a/chrome/browser/ui/cocoa/main_menu_builder.mm
 +++ b/chrome/browser/ui/cocoa/main_menu_builder.mm
 @@ -241,6 +241,10 @@ NSMenuItem* BuildFileMenu(NSApplication* nsapp,
@@ -151,18 +151,18 @@ index 191b923..38726a9 100644
                    .command_id(IDC_NEW_ISOLATED_WINDOW)
                    .remove_if(is_pwa),
 diff --git a/chrome/browser/ui/navigator/browser_navigator.cc b/chrome/browser/ui/navigator/browser_navigator.cc
-index 2218469..bae72fc 100644
+index 15acd1f..a849a33 100644
 --- a/chrome/browser/ui/navigator/browser_navigator.cc
 +++ b/chrome/browser/ui/navigator/browser_navigator.cc
-@@ -41,6 +41,7 @@
+@@ -43,6 +43,7 @@
  #include "chrome/browser/ui/singleton_tabs.h"
  #include "chrome/browser/ui/status_bubble.h"
  #include "chrome/browser/ui/tabs/alerse_link_router.h"
 +#include "chrome/browser/ui/tabs/alerse_peek.h"
- #include "chrome/browser/ui/tabs/features.h"
  #include "chrome/browser/ui/tabs/split_tab_metrics.h"
  #include "chrome/browser/ui/tabs/tab_enums.h"
-@@ -807,6 +808,12 @@ base::WeakPtr<content::NavigationHandle> NavigateImpl(
+ #include "chrome/browser/ui/tabs/tab_strip_model.h"
+@@ -816,6 +817,12 @@ base::WeakPtr<content::NavigationHandle> NavigateImpl(
    if (alerse::RouteLinkToSpace(*params)) {
      return nullptr;
    }
@@ -176,10 +176,10 @@ index 2218469..bae72fc 100644
    // If no source WebContents was specified, we use the selected one from the
    // target browser. This must happen before GetBrowserAndTabForDisposition()
 diff --git a/chrome/browser/ui/startup/startup_browser_creator_impl.cc b/chrome/browser/ui/startup/startup_browser_creator_impl.cc
-index 6b030c1..3dbcba9 100644
+index 76fae29..4e794ac 100644
 --- a/chrome/browser/ui/startup/startup_browser_creator_impl.cc
 +++ b/chrome/browser/ui/startup/startup_browser_creator_impl.cc
-@@ -49,6 +49,7 @@
+@@ -51,6 +51,7 @@
  #include "chrome/browser/ui/startup/startup_tab.h"
  #include "chrome/browser/ui/startup/startup_tab_provider.h"
  #include "chrome/browser/ui/startup/startup_types.h"
@@ -187,7 +187,7 @@ index 6b030c1..3dbcba9 100644
  #include "chrome/browser/ui/tabs/shared_tab_group_version_upgrade_modal.h"
  #include "chrome/browser/ui/tabs/tab_enums.h"
  #include "chrome/browser/ui/tabs/tab_strip_model.h"
-@@ -367,6 +368,15 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
+@@ -370,6 +371,15 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
    CHECK(profile_);
  
    bool first_tab = true;
@@ -203,15 +203,15 @@ index 6b030c1..3dbcba9 100644
    bool process_headless_commands = headless::ShouldProcessHeadlessCommands();
    custom_handlers::ProtocolHandlerRegistry* registry =
        ProtocolHandlerRegistryFactory::GetForBrowserContext(profile_);
-@@ -428,6 +438,7 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
-       params.disposition = WindowOpenDisposition::kCurrentTab;
+@@ -431,6 +441,7 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
+       params.disposition = ui::mojom::WindowOpenDisposition::kCurrentTab;
        params.tabstrip_add_types = ADD_NONE;
        first_tab = false;
 +      alerse_navigated_here = true;
        Navigate(&params);
        continue;
      }
-@@ -480,6 +491,11 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
+@@ -484,6 +495,11 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
      base::nix::SetActivationToken(startup_id);
    }
  #endif
@@ -223,7 +223,7 @@ index 6b030c1..3dbcba9 100644
    if (open_in_background && !create_new_browser) {
      // A no-op for an already-visible window, which is the common case here;
      // this only matters for a window that is currently hidden.
-@@ -494,6 +510,12 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
+@@ -498,6 +514,12 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
  void StartupBrowserCreatorImpl::DetermineURLsAndLaunch(
      chrome::startup::IsProcessStartup process_startup,
      bool restore_tabbed_browser) {
@@ -237,10 +237,10 @@ index 6b030c1..3dbcba9 100644
    bool is_post_crash_launch = HasPendingUncleanExit(profile_);
  
 diff --git a/chrome/browser/ui/views/tabs/vertical/BUILD.gn b/chrome/browser/ui/views/tabs/vertical/BUILD.gn
-index 78421aa..b3437b7 100644
+index c95883f..97197d1 100644
 --- a/chrome/browser/ui/views/tabs/vertical/BUILD.gn
 +++ b/chrome/browser/ui/views/tabs/vertical/BUILD.gn
-@@ -48,6 +48,7 @@ source_set("impl") {
+@@ -47,6 +47,7 @@ source_set("impl") {
    sources = [
      "alerse_app_menu.cc",
      "alerse_mini_player.cc",

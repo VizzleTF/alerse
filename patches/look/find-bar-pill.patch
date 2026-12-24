@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/find_bar_host.cc b/chrome/browser/ui/views/find_bar_host.cc
-index e20e096..41600b6 100644
+index bd058a1..55965b1 100644
 --- a/chrome/browser/ui/views/find_bar_host.cc
 +++ b/chrome/browser/ui/views/find_bar_host.cc
 @@ -4,6 +4,8 @@
@@ -45,7 +45,7 @@ index e20e096..41600b6 100644
    } else {
      if (animation_->IsClosing()) {
        // If we're in the middle of a close animation, skip immediately to the
-@@ -724,6 +735,8 @@ void FindBarHost::AnimationProgressed(const gfx::Animation* animation) {
+@@ -735,6 +746,8 @@ void FindBarHost::AnimationProgressed(const gfx::Animation* animation) {
  
    // This call makes sure |view_| appears in the right location, the size and
    // shape is correct and that it slides in the right direction.
@@ -55,21 +55,21 @@ index e20e096..41600b6 100644
  }
  
 diff --git a/chrome/browser/ui/views/find_bar_view.cc b/chrome/browser/ui/views/find_bar_view.cc
-index 76387a0..d169443 100644
+index 4f00679..e924c2f 100644
 --- a/chrome/browser/ui/views/find_bar_view.cc
 +++ b/chrome/browser/ui/views/find_bar_view.cc
-@@ -22,6 +22,7 @@
- #include "chrome/browser/ui/find_bar/find_bar_state.h"
+@@ -23,6 +23,7 @@
  #include "chrome/browser/ui/find_bar/find_bar_state_factory.h"
+ #include "chrome/browser/ui/ui_features.h"
  #include "chrome/browser/ui/view_ids.h"
 +#include "chrome/browser/ui/views/alerse_find_bar.h"
  #include "chrome/browser/ui/views/chrome_layout_provider.h"
  #include "chrome/browser/ui/views/find_bar_host.h"
  #include "chrome/browser/ui/views/frame/browser_view.h"
-@@ -358,6 +359,11 @@ FindBarView::FindBarView(FindBarHost* host) {
-   SetCommonButtonAttributes(find_previous_button_);
-   SetCommonButtonAttributes(find_next_button_);
-   SetCommonButtonAttributes(close_button_);
+@@ -390,6 +391,11 @@ FindBarView::FindBarView(FindBarHost* host) {
+   SetCommonButtonAttributes(close_button_, features::IsRoundedIconsEnabled()
+                                                ? kCloseSmallIcon
+                                                : kCloseChromeRefreshOldIcon);
 +  // Alerse: Arc's pill in place of Chromium's toast.
 +  alerse::StyleFindPill(
 +      this, static_cast<views::BoxLayoutView*>(find_text_->parent()),
@@ -78,7 +78,7 @@ index 76387a0..d169443 100644
  }
  
  FindBarView::~FindBarView() = default;
-@@ -374,6 +380,9 @@ void FindBarView::SetFindTextAndSelectedRange(
+@@ -406,6 +412,9 @@ void FindBarView::SetFindTextAndSelectedRange(
    find_text_->SetText(find_text);
    find_text_->SetSelectedRange(selected_range);
    last_searched_text_ = find_text;
@@ -88,7 +88,7 @@ index 76387a0..d169443 100644
  }
  
  std::u16string_view FindBarView::GetFindText() const {
-@@ -475,6 +484,8 @@ gfx::Size FindBarView::CalculatePreferredSize(
+@@ -535,6 +544,8 @@ gfx::Size FindBarView::CalculatePreferredSize(
    // up part of the space for the input textfield. This prevents the overall
    // width from changing every time the match count text changes.
    size.set_width(size.width() - match_count_text_->GetPreferredSize().width());
@@ -97,7 +97,7 @@ index 76387a0..d169443 100644
    return size;
  }
  
-@@ -541,6 +552,9 @@ bool FindBarView::HandleMouseEvent(views::Textfield* sender,
+@@ -596,6 +607,9 @@ bool FindBarView::HandleMouseEvent(views::Textfield* sender,
  }
  
  void FindBarView::OnAfterUserAction(views::Textfield* sender) {
@@ -107,10 +107,10 @@ index 76387a0..d169443 100644
    // The composition text wouldn't be what the user is really looking for.
    // We delay the search until the user commits the composition text.
    if (!sender->IsIMEComposing() && sender->GetText() != last_searched_text_) {
-@@ -646,6 +660,9 @@ void FindBarView::UpdateMatchCountAppearance(bool no_match) {
-   bool enable_buttons = !find_text_->GetText().empty() && !no_match;
-   find_previous_button_->SetEnabled(enable_buttons);
+@@ -703,6 +717,9 @@ void FindBarView::UpdateMatchCountAppearance(bool no_match) {
    find_next_button_->SetEnabled(enable_buttons);
+   find_previous_outside_viewport_button_->SetEnabled(enable_buttons);
+   find_next_outside_viewport_button_->SetEnabled(enable_buttons);
 +  // Alerse: a result may bring the text (the find pasteboard on macOS).
 +  alerse::UpdateFindPill(find_text_, match_count_text_, find_previous_button_,
 +                         find_next_button_);
@@ -118,10 +118,10 @@ index 76387a0..d169443 100644
  
  BEGIN_METADATA(FindBarView)
 diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
-index 0360e80..ea53d7e 100644
+index 50a027c..844434f 100644
 --- a/chrome/browser/ui/views/frame/browser_view.cc
 +++ b/chrome/browser/ui/views/frame/browser_view.cc
-@@ -1262,7 +1262,9 @@ gfx::Rect BrowserView::GetFindBarBoundingBox() const {
+@@ -1264,7 +1264,9 @@ gfx::Rect BrowserView::GetFindBarBoundingBox() const {
    // Alerse: inside the page card: the find bar started above the card's top
    // edge, over the frame around it.
    contents_bounds.Inset(multi_contents_view_->alerse_page_insets());

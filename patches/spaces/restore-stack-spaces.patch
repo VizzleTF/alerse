@@ -1,3 +1,5 @@
+diff --git a/chrome/browser/sessions/session_restore.cc b/chrome/browser/sessions/session_restore.cc
+index ab6ec9f..a7e9984 100644
 --- a/chrome/browser/sessions/session_restore.cc
 +++ b/chrome/browser/sessions/session_restore.cc
 @@ -14,6 +14,7 @@
@@ -7,8 +9,8 @@
 +#include <tuple>
  #include <utility>
  
- #include "base/command_line.h"
-@@ -74,6 +75,7 @@
+ #include "base/check.h"
+@@ -76,6 +77,7 @@
  #include "chrome/browser/ui/startup/startup_browser_creator.h"
  #include "chrome/browser/ui/startup/startup_tab.h"
  #include "chrome/browser/ui/startup/startup_types.h"
@@ -16,7 +18,7 @@
  #include "chrome/browser/ui/tabs/saved_tab_groups/saved_tab_group_utils.h"
  #include "chrome/browser/ui/tabs/tab_enums.h"
  #include "chrome/browser/ui/tabs/tab_group_model.h"
-@@ -851,28 +853,38 @@
+@@ -856,28 +858,38 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
      }
  #endif  //  BUILDFLAG(IS_CHROMEOS)
  
@@ -65,7 +67,7 @@
            (window->type != sessions::SessionWindow::TYPE_NORMAL ||
             (!is_first_window &&
              std::ranges::all_of(
-@@ -897,9 +909,11 @@
+@@ -909,9 +921,11 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
          counts->app_windows++;
        }
  
@@ -80,7 +82,7 @@
          // The first set of tabs is added to the existing browser.
          browser = browser_;
        } else {
-@@ -919,6 +933,16 @@
+@@ -931,6 +945,16 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
              window->workspace, window->visible_on_all_workspaces, show_state,
              window->app_name, window->user_title, window->extra_data,
              window->window_id.id());
@@ -97,7 +99,7 @@
  
  #if BUILDFLAG(IS_CHROMEOS)
          aura::Window* browser_window = browser->GetWindow()->GetNativeWindow();
-@@ -939,7 +963,11 @@
+@@ -951,7 +975,11 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
        // 2. Track TYPE_NORMAL browsers.
        if (is_normal_window) {
          has_normal_browser = true;
@@ -110,7 +112,7 @@
          WindowMetadataController::From(browser)->SetWindowUserTitle(
              window->user_title);
        }
-@@ -954,15 +982,15 @@
+@@ -966,15 +994,15 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
            browser->GetTabStripModel()->GetActiveWebContents();
        int initial_tab_count = browser->GetTabStripModel()->count();
        // Alerse: a Space's window opens on a blank tab while its session is
@@ -132,7 +134,7 @@
        if (close_active_tab) {
          --initial_tab_count;
        }
-@@ -1030,8 +1058,10 @@
+@@ -1042,8 +1070,10 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
        CHECK(browser->GetTabStripModel()->GetActiveWebContents());
      }
  
@@ -145,7 +147,7 @@
        last_normal_browser = browser_to_activate;
      }
  
-@@ -1043,11 +1073,15 @@
+@@ -1055,11 +1085,15 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
      ash::BootTimesRecorder::Get()->AddLoginTimeMarker(
          "SessionRestore-CreatingTabs-End", false);
  #endif
@@ -164,7 +166,7 @@
  
      // If last_normal_browser is NULL and startup_tabs_ is non-empty,
      // FinishedTabCreation will create a new TabbedBrowser and add the urls to
-@@ -1452,7 +1486,10 @@
+@@ -1480,7 +1514,10 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
        return;
      }
  
@@ -176,6 +178,8 @@
      BrowserInitState::From(browser)->set_is_session_restore(false);
    }
  
+diff --git a/chrome/browser/sessions/session_service_base.cc b/chrome/browser/sessions/session_service_base.cc
+index 253ade1..c518088 100644
 --- a/chrome/browser/sessions/session_service_base.cc
 +++ b/chrome/browser/sessions/session_service_base.cc
 @@ -33,6 +33,7 @@
@@ -186,7 +190,7 @@
  #include "chrome/browser/ui/tabs/features.h"
  #include "chrome/browser/ui/tabs/saved_tab_groups/saved_tab_group_utils.h"
  #include "chrome/browser/ui/tabs/tab_group_model.h"
-@@ -800,6 +801,15 @@
+@@ -804,6 +805,15 @@ void SessionServiceBase::BuildCommandsForBrowser(
              base::NumberToString(controller->GetUncollapsedWidth())));
    }
  

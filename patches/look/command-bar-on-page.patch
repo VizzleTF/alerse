@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/omnibox/omnibox_edit_model.cc b/chrome/browser/ui/omnibox/omnibox_edit_model.cc
-index 3b2e483..abb1969 100644
+index cb8d0bc..8044aef 100644
 --- a/chrome/browser/ui/omnibox/omnibox_edit_model.cc
 +++ b/chrome/browser/ui/omnibox/omnibox_edit_model.cc
-@@ -2277,11 +2277,20 @@ void OmniboxEditModel::OnPopupResultChanged() {
+@@ -2349,11 +2349,20 @@ void OmniboxEditModel::OnPopupResultChanged() {
    // tab or else a sidebar item, and Return opens it. Told after the rows,
    // which the popup redraws.
    const AutocompleteResult& result = autocomplete_controller()->result();
@@ -28,10 +28,10 @@ index 3b2e483..abb1969 100644
      popup_selection_.line = 0;
      observers_.Notify(&Observer::OnSelectionChanged, old_selection,
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-index 6ff3923..13ebcf6 100644
+index 0fc0496..52001b7 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-@@ -841,9 +841,11 @@ void LocationBarView::SetAlerseCompact(bool compact) {
+@@ -881,9 +881,11 @@ void LocationBarView::SetAlerseCompact(bool compact) {
    }
    UpdateAlerseAlignment();
    InvalidateLayout();
@@ -44,7 +44,7 @@ index 6ff3923..13ebcf6 100644
    }
  }
  
-@@ -968,6 +970,9 @@ void LocationBarView::SetAlerseCommandBar(bool command_bar) {
+@@ -1008,6 +1010,9 @@ void LocationBarView::SetAlerseCommandBar(bool command_bar) {
      omnibox_view_->set_placeholder_font_list(*alerse_command_bar_font_);
      alerse_command_bar_font_.reset();
    }
@@ -54,7 +54,7 @@ index 6ff3923..13ebcf6 100644
    RefreshBackground();
    InvalidateLayout();
  }
-@@ -1074,6 +1079,19 @@ void LocationBarView::PaintAlerseKeywordHint(gfx::Canvas* canvas) {
+@@ -1114,6 +1119,19 @@ void LocationBarView::PaintAlerseKeywordHint(gfx::Canvas* canvas) {
  
  ui::ImageModel LocationBarView::GetAlerseCommandBarIcon() {
    OmniboxEditModel* model = GetOmniboxController()->edit_model();
@@ -74,7 +74,7 @@ index 6ff3923..13ebcf6 100644
    if (!model->user_input_in_progress() || omnibox_view_->GetText().empty()) {
      return ui::ImageModel();
    }
-@@ -1113,6 +1131,19 @@ std::optional<std::u16string> LocationBarView::GetAlersePlaceholder() const {
+@@ -1153,6 +1171,19 @@ std::optional<std::u16string> LocationBarView::GetAlersePlaceholder() const {
    return alerse_command_bar_ ? std::u16string() : l10n_util::GetStringUTF16(IDS_ALERSE_SIDEBAR_PLACEHOLDER);
  }
  
@@ -95,10 +95,10 @@ index 6ff3923..13ebcf6 100644
    return alerse_compact_ && !alerse_centered_ && !alerse_command_bar_ &&
           !omnibox_view_->HasFocus() && omnibox_view_->GetText().empty();
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.h b/chrome/browser/ui/views/location_bar/location_bar_view.h
-index 4f11665..69e548b 100644
+index 9b255f8..abca1f9 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.h
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.h
-@@ -345,6 +345,9 @@ class LocationBarView
+@@ -351,6 +351,9 @@ class LocationBarView
    void SetAlerseNewTab(bool new_tab) { alerse_new_tab_ = new_tab; }
    bool AlerseOpensNewTab() const override;
    bool IsAlerseCommandBar() const { return alerse_command_bar_; }
@@ -109,10 +109,10 @@ index 4f11665..69e548b 100644
    bool IsAlerseCompact() const { return alerse_compact_; }
    // Alerse: Arc for macOS' compact command bar, opened by clicking the
 diff --git a/chrome/browser/ui/views/omnibox/omnibox_view_views.cc b/chrome/browser/ui/views/omnibox/omnibox_view_views.cc
-index 1449848..c0a1354 100644
+index c2aec18..a74db12 100644
 --- a/chrome/browser/ui/views/omnibox/omnibox_view_views.cc
 +++ b/chrome/browser/ui/views/omnibox/omnibox_view_views.cc
-@@ -1450,6 +1450,13 @@ void OmniboxViewViews::SetEmphasis(bool emphasize, const gfx::Range& range) {
+@@ -1436,6 +1436,13 @@ void OmniboxViewViews::SetEmphasis(bool emphasize, const gfx::Range& range) {
            GetColorProvider()->GetColor(kColorOmniboxResultsBackground))) {
      color = SkColorSetRGB(0xE4, 0xE5, 0xE8);
    }
@@ -127,10 +127,10 @@ index 1449848..c0a1354 100644
      ApplyColor(color, range);
    } else {
 diff --git a/components/omnibox/browser/autocomplete_result.cc b/components/omnibox/browser/autocomplete_result.cc
-index cdf0fa5..74ec3c0 100644
+index 3d652e5..c9499d0 100644
 --- a/components/omnibox/browser/autocomplete_result.cc
 +++ b/components/omnibox/browser/autocomplete_result.cc
-@@ -470,6 +470,10 @@ void AutocompleteResult::SortAndCull(
+@@ -501,6 +501,10 @@ void AutocompleteResult::SortAndCull(
      max_url_suggestions = zps_suggestion_limit_config.max_url_suggestions;
      max_suggestions = zps_suggestion_limit_config.max_suggestions;
    }
@@ -142,7 +142,7 @@ index cdf0fa5..74ec3c0 100644
    // If at zero suggest or `kGroupingFrameworkForNonZPS` is enabled and the
    // current input & platform are supported, delegate to the framework.
 diff --git a/components/omnibox/browser/contextual_search_provider.cc b/components/omnibox/browser/contextual_search_provider.cc
-index 99f401a..afb805a 100644
+index 456fa07..586154a 100644
 --- a/components/omnibox/browser/contextual_search_provider.cc
 +++ b/components/omnibox/browser/contextual_search_provider.cc
 @@ -260,6 +260,13 @@ void ContextualSearchProvider::Start(const AutocompleteInput& input,

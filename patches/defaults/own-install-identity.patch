@@ -1,5 +1,5 @@
 diff --git a/chrome/common/chrome_paths_linux.cc b/chrome/common/chrome_paths_linux.cc
-index 5575c049b22..7809b48287f 100644
+index e8dd514..6c95729 100644
 --- a/chrome/common/chrome_paths_linux.cc
 +++ b/chrome/common/chrome_paths_linux.cc
 @@ -8,6 +8,7 @@
@@ -85,7 +85,7 @@ index 5575c049b22..7809b48287f 100644
  namespace {
  
  const char kDownloadsDir[] = "Downloads";
-@@ -95,9 +157,50 @@ bool GetDefaultUserDataDirectory(base::FilePath* result) {
+@@ -96,10 +158,51 @@ bool GetDefaultUserDataDirectory(base::FilePath* result) {
  #elif BUILDFLAG(GOOGLE_CHROME_BRANDING)
    std::string data_dir_basename = "google-chrome";
  #else
@@ -94,6 +94,7 @@ index 5575c049b22..7809b48287f 100644
 +  // as Alerse was called up to 0.1.7).
 +  std::string data_dir_basename = "alerse";
  #endif
+   // LINT.ThenChange(//chrome/installer/linux/snap/build.py:ConfigDirName)
    *result = config_dir.Append(data_dir_basename + GetChannelSuffixForDataDir());
 +#if !BUILDFLAG(GOOGLE_CHROME_BRANDING)
 +  // Alerse: Alerse takes over the profile of the browser it was before:
@@ -138,7 +139,7 @@ index 5575c049b22..7809b48287f 100644
  }
  
 diff --git a/chrome/install_static/chromium_install_modes.h b/chrome/install_static/chromium_install_modes.h
-index a6d969df56d..61deb634eed 100644
+index a6d969d..5bff778 100644
 --- a/chrome/install_static/chromium_install_modes.h
 +++ b/chrome/install_static/chromium_install_modes.h
 @@ -21,7 +21,9 @@ inline constexpr wchar_t kCompanyPathName[] = L"";
@@ -190,10 +191,10 @@ index a6d969df56d..61deb634eed 100644
                             0x6DB4,
                             0x4D6B,
 diff --git a/chrome/install_static/user_data_dir.cc b/chrome/install_static/user_data_dir.cc
-index 6b231841bf6..bab70225029 100644
+index e86bb6f..8eaeff2 100644
 --- a/chrome/install_static/user_data_dir.cc
 +++ b/chrome/install_static/user_data_dir.cc
-@@ -76,6 +76,95 @@ bool GetUserDataDirectoryUsingProcessCommandLine(
+@@ -79,6 +79,95 @@ bool GetUserDataDirectoryUsingProcessCommandLine(
  // TODO(ananta)
  // http://crbug.com/604923
  // Unify this with the Browser Distribution code.
@@ -289,7 +290,7 @@ index 6b231841bf6..bab70225029 100644
  bool GetDefaultUserDataDirectory(const InstallConstants& mode,
                                   std::wstring* result) {
    // This environment variable should be set on Windows Vista and later
-@@ -100,6 +189,7 @@ bool GetDefaultUserDataDirectory(const InstallConstants& mode,
+@@ -103,6 +192,7 @@ bool GetDefaultUserDataDirectory(const InstallConstants& mode,
    AppendChromeInstallSubDirectory(mode, true /* include_suffix */, result);
    result->push_back(L'\\');
    result->append(L"User Data");

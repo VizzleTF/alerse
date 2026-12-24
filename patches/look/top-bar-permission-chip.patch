@@ -1,6 +1,8 @@
+diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/browser/ui/views/location_bar/location_bar_view.cc
+index 2b27983..8072894 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-@@ -1186,8 +1186,16 @@
+@@ -1226,8 +1226,16 @@ void LocationBarView::LayoutAlerseCentered() {
    const std::u16string text = omnibox_view_->GetText().empty()
                                    ? std::u16string(kPlaceholder)
                                    : omnibox_view_->GetText();
@@ -19,7 +21,7 @@
    const int text_width = std::min(
        gfx::GetStringWidth(text, omnibox_view_->GetFontList()) + 1,
        max_text_width);
-@@ -1214,6 +1224,13 @@
+@@ -1254,6 +1262,13 @@ void LocationBarView::LayoutAlerseCentered() {
    alerse_site_button_->SetBounds(alerse_pill_bounds_.right() + kGap,
                                     icon_y, kIconSize, kIconSize);
    alerse_site_button_->SetVisible(true);

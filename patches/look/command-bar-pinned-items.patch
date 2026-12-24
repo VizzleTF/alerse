@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/omnibox/chrome_omnibox_client.cc b/chrome/browser/ui/omnibox/chrome_omnibox_client.cc
-index a8e0c6e..d7600bd 100644
+index d4f140d..a4d00c3 100644
 --- a/chrome/browser/ui/omnibox/chrome_omnibox_client.cc
 +++ b/chrome/browser/ui/omnibox/chrome_omnibox_client.cc
-@@ -132,6 +132,9 @@
+@@ -131,6 +131,9 @@
  #include "ui/gfx/vector_icon_types.h"
  #include "url/gurl.h"
  
@@ -12,7 +12,7 @@ index a8e0c6e..d7600bd 100644
  #if BUILDFLAG(ENABLE_EXTENSIONS)
  #include "chrome/browser/ui/extensions/settings_api_bubble_helpers.h"
  
-@@ -974,6 +977,16 @@ void ChromeOmniboxClient::OnAutocompleteAccept(
+@@ -973,6 +976,16 @@ void ChromeOmniboxClient::OnAutocompleteAccept(
      disposition = WindowOpenDisposition::kNewForegroundTab;
    }
  

@@ -1,6 +1,8 @@
+diff --git a/chrome/browser/ui/views/frame/contents_container_outline.cc b/chrome/browser/ui/views/frame/contents_container_outline.cc
+index d4cf506..5c99c1a 100644
 --- a/chrome/browser/ui/views/frame/contents_container_outline.cc
 +++ b/chrome/browser/ui/views/frame/contents_container_outline.cc
-@@ -140,7 +140,9 @@
+@@ -140,7 +140,9 @@ void ContentsContainerOutline::OnPaint(gfx::Canvas* canvas) {
  
    // Get the mini toolbar size if it's visible.
    gfx::SizeF mini_toolbar_size;
@@ -11,9 +13,11 @@
    if (!hide_mini_toolbar) {
      CHECK(mini_toolbar_.get());
      mini_toolbar_size = gfx::SizeF(mini_toolbar_->size());
+diff --git a/chrome/browser/ui/views/frame/contents_container_view.cc b/chrome/browser/ui/views/frame/contents_container_view.cc
+index cfa6cf6..952dcb6 100644
 --- a/chrome/browser/ui/views/frame/contents_container_view.cc
 +++ b/chrome/browser/ui/views/frame/contents_container_view.cc
-@@ -236,6 +236,8 @@
+@@ -233,6 +233,8 @@ void ContentsContainerView::UpdateBorderAndOverlay(bool is_in_split,
      // Mini toolbar should only be visible for the inactive contents
      // container view or both depending on configuration.
      mini_toolbar_->UpdateState(is_active, is_highlighted);

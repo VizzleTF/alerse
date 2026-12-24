@@ -1,6 +1,8 @@
+diff --git a/chrome/browser/sessions/session_restore.cc b/chrome/browser/sessions/session_restore.cc
+index f2b3806..ab6ec9f 100644
 --- a/chrome/browser/sessions/session_restore.cc
 +++ b/chrome/browser/sessions/session_restore.cc
-@@ -868,11 +868,22 @@
+@@ -873,11 +873,22 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
        //    created browser.
        BrowserWindowInterface* browser = nullptr;
        const bool is_first_window = window.get() == windows->begin()->get();
@@ -27,7 +29,7 @@
          continue;
        }
        const bool is_normal_window =
-@@ -886,8 +897,9 @@
+@@ -898,8 +909,9 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
          counts->app_windows++;
        }
  

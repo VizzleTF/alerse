@@ -1,7 +1,8 @@
 diff --git a/chrome/browser/ui/views/renderer_context_menu/render_view_context_menu_views.cc b/chrome/browser/ui/views/renderer_context_menu/render_view_context_menu_views.cc
+index 63e1a2a..b9d5e42 100644
 --- a/chrome/browser/ui/views/renderer_context_menu/render_view_context_menu_views.cc
 +++ b/chrome/browser/ui/views/renderer_context_menu/render_view_context_menu_views.cc
-@@ -218,7 +218,9 @@
+@@ -218,7 +218,9 @@ bool RenderViewContextMenuViews::GetAcceleratorForCommandId(
  
      case IDC_CONTENT_CONTEXT_SAVEPLUGINAS:
      case IDC_SAVE_PAGE:

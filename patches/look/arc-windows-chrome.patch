@@ -1,16 +1,17 @@
 diff --git a/chrome/browser/ui/color/chrome_color_mixers.cc b/chrome/browser/ui/color/chrome_color_mixers.cc
-index 8432f49..f0c205d 100644
+index 721cb58..cfb10b4 100644
 --- a/chrome/browser/ui/color/chrome_color_mixers.cc
 +++ b/chrome/browser/ui/color/chrome_color_mixers.cc
-@@ -10,6 +10,7 @@
- #include "base/containers/fixed_flat_map.h"
+@@ -9,6 +9,8 @@
+ 
  #include "base/functional/bind.h"
  #include "base/no_destructor.h"
 +#include "build/build_config.h"
- #include "chrome/browser/ui/color/chrome_color_id.h"
++#include "chrome/browser/ui/color/chrome_color_id.h"
  #include "chrome/browser/ui/color/chrome_color_mixer.h"
  #include "chrome/browser/ui/color/chrome_color_provider_utils.h"
-@@ -19,6 +20,12 @@
+ #include "chrome/browser/ui/color/material_chrome_color_mixer.h"
+@@ -17,6 +19,12 @@
  #include "chrome/browser/ui/color/material_side_panel_color_mixer.h"
  #include "chrome/browser/ui/color/material_tab_strip_color_mixer.h"
  #include "chrome/browser/ui/color/native_chrome_color_mixer.h"
@@ -23,7 +24,7 @@ index 8432f49..f0c205d 100644
  #include "chrome/browser/ui/color/new_tab_page_color_mixer.h"
  #include "chrome/browser/ui/color/omnibox_color_mixer.h"
  #include "chrome/browser/ui/color/product_specifications_color_mixer.h"
-@@ -88,6 +95,23 @@ void AddChromeColorMixers(ui::ColorProvider* provider,
+@@ -66,6 +74,23 @@ void AddChromeColorMixers(ui::ColorProvider* provider,
    // Must be the last one in order to override other mixer colors.
    AddNativeChromeColorMixer(provider, key);
  
@@ -48,10 +49,10 @@ index 8432f49..f0c205d 100644
      key.custom_theme->AddColorMixers(provider, key);
    }
 diff --git a/chrome/browser/ui/layout_constants.cc b/chrome/browser/ui/layout_constants.cc
-index a1364eb..8a048ff 100644
+index 471461d..35956c6 100644
 --- a/chrome/browser/ui/layout_constants.cc
 +++ b/chrome/browser/ui/layout_constants.cc
-@@ -132,6 +132,12 @@ int GetLayoutConstant(LayoutConstant constant) {
+@@ -136,6 +136,12 @@ int GetLayoutConstant(LayoutConstant constant) {
      case LayoutConstant::kToolbarButtonHeight:
        return touch_ui ? 48 : 28;
      case LayoutConstant::kToolbarButtonIconSize:
@@ -65,7 +66,7 @@ index a1364eb..8a048ff 100644
                        : kDefaultIconSizeChromeRefresh;
      case LayoutConstant::kToolbarDividerCornerRadius:
 diff --git a/chrome/browser/ui/views/frame/browser_frame_view_win.cc b/chrome/browser/ui/views/frame/browser_frame_view_win.cc
-index f8fd079..904b5e0 100644
+index d129a57..404d550 100644
 --- a/chrome/browser/ui/views/frame/browser_frame_view_win.cc
 +++ b/chrome/browser/ui/views/frame/browser_frame_view_win.cc
 @@ -796,8 +796,13 @@ void BrowserFrameViewWin::LayoutCaptionButtons() {
@@ -91,10 +92,10 @@ index f8fd079..904b5e0 100644
           !GetBrowserView()->IsWindowControlsOverlayEnabled();
  }
 diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
-index 9cb194c..e8e9928 100644
+index df8097d..23a0023 100644
 --- a/chrome/browser/ui/views/frame/browser_view.cc
 +++ b/chrome/browser/ui/views/frame/browser_view.cc
-@@ -3136,9 +3136,13 @@ bool BrowserView::IsToolbarVisible() const {
+@@ -3184,9 +3184,13 @@ bool BrowserView::IsToolbarVisible() const {
    }
  #endif
  
@@ -109,10 +110,10 @@ index 9cb194c..e8e9928 100644
    // It's possible to reach here before we've been notified of being added to a
    // widget, so |toolbar_| is still null.  Return false in this case so callers
 diff --git a/chrome/browser/ui/views/frame/browser_view.h b/chrome/browser/ui/views/frame/browser_view.h
-index 62cfbe6..44c6e47 100644
+index 46ce1da..2794e05 100644
 --- a/chrome/browser/ui/views/frame/browser_view.h
 +++ b/chrome/browser/ui/views/frame/browser_view.h
-@@ -348,8 +348,8 @@ class BrowserView : public BrowserWindow,
+@@ -355,8 +355,8 @@ class BrowserView : public BrowserWindow,
  
    // Returns whether the vertical tabstrip is collapsed.
    bool IsVerticalTabStripCollapsed() const;
@@ -124,7 +125,7 @@ index 62cfbe6..44c6e47 100644
    // Alerse: the Arc sidebar's stand-ins for the hidden toolbar's app menu
    // and downloads buttons, for bubbles to anchor to; null unless drawn.
 diff --git a/chrome/browser/ui/views/frame/contents_container_view.cc b/chrome/browser/ui/views/frame/contents_container_view.cc
-index 413b2f6..41d28a7 100644
+index a478082..cfa6cf6 100644
 --- a/chrome/browser/ui/views/frame/contents_container_view.cc
 +++ b/chrome/browser/ui/views/frame/contents_container_view.cc
 @@ -4,6 +4,16 @@
@@ -187,10 +188,10 @@ index e3ae9d1..97a1859 100644
    views::View* GetToastAnchorView() { return toast_anchor_view_; }
  
 diff --git a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
-index 0081fba..f7b137b 100644
+index 93a2a69..cf856a1 100644
 --- a/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
 +++ b/chrome/browser/ui/views/frame/layout/browser_view_tabbed_layout_impl.cc
-@@ -69,6 +69,9 @@ namespace {
+@@ -70,6 +70,9 @@ namespace {
  // Minimum area next to caption buttons to use as a grab handle.
  constexpr int kVerticalTabsGrabHandleSize = 40;
  
@@ -200,7 +201,7 @@ index 0081fba..f7b137b 100644
  // Maximum portion of the window a "size-restricted" contents-height side panel
  // can take up. This is not the only limit on side panel size.
  constexpr float kMaxContentsHeightSidePanelFraction = 2.f / 3.f;
-@@ -319,6 +322,13 @@ BrowserViewTabbedLayoutImpl::CalculateSeparatorInfo() const {
+@@ -323,6 +326,13 @@ BrowserViewTabbedLayoutImpl::CalculateSeparatorInfo() const {
            info.shadow_box && would_have_separator;
        break;
    }
@@ -214,7 +215,7 @@ index 0081fba..f7b137b 100644
  
    return info;
  }
-@@ -706,6 +716,11 @@ BrowserViewTabbedLayoutImpl::CalculateVerticalTabStripAnimation() {
+@@ -710,6 +720,11 @@ BrowserViewTabbedLayoutImpl::CalculateVerticalTabStripAnimation() {
  }
  
  int BrowserViewTabbedLayoutImpl::GetMinimumGrabHandlePadding() const {
@@ -455,7 +456,7 @@ index b3449dd..a039c6f 100644
    MultiContentsView(BrowserView* browser_view,
                      std::unique_ptr<MultiContentsViewDelegate> delegate);
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-index dafa78f..f4dad1a 100644
+index 6a5161f..8d6995c 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
 @@ -4,6 +4,18 @@
@@ -477,7 +478,7 @@ index dafa78f..f4dad1a 100644
  #include <algorithm>
  #include <memory>
  #include <ranges>
-@@ -785,10 +797,136 @@ void LocationBarView::SetAlerseCompact(bool compact) {
+@@ -832,10 +844,136 @@ void LocationBarView::SetAlerseCompact(bool compact) {
      return;
    }
    alerse_compact_ = compact;
@@ -614,7 +615,7 @@ index dafa78f..f4dad1a 100644
  void LocationBarView::UpdateAlerseAlignment() {
    if (omnibox_view_) {
      omnibox_view_->SetHorizontalAlignment(
-@@ -920,7 +1058,10 @@ void LocationBarView::Layout(PassKey) {
+@@ -957,7 +1095,10 @@ void LocationBarView::Layout(PassKey) {
  
    if (alerse_compact_) {
      if (page_action_container_) {
@@ -626,7 +627,7 @@ index dafa78f..f4dad1a 100644
      }
    } else if (features::IsPageActionsElevatedToolbarEnabled()) {
      if (page_action_container_ && page_action_container_->GetVisible()) {
-@@ -1059,6 +1200,15 @@ void LocationBarView::Layout(PassKey) {
+@@ -1096,6 +1237,15 @@ void LocationBarView::Layout(PassKey) {
      position_view(omnibox_additional_text_view_, omnibox_additional_text_width);
    }
  
@@ -642,7 +643,7 @@ index dafa78f..f4dad1a 100644
    LayoutSuperclass<View>(this);
  }
  
-@@ -1470,7 +1620,11 @@ void LocationBarView::RefreshBackground() {
+@@ -1585,7 +1735,11 @@ void LocationBarView::RefreshBackground() {
      border_color = color_provider->GetColor(kColorLocationBarBorderOnMismatch);
    }
  
@@ -655,7 +656,7 @@ index dafa78f..f4dad1a 100644
      SetBackground(views::CreateSolidBackground(background_color_));
    } else {
      SetBackground(CreateRoundRectBackground(
-@@ -1482,6 +1636,10 @@ void LocationBarView::RefreshBackground() {
+@@ -1597,6 +1751,10 @@ void LocationBarView::RefreshBackground() {
    // Keep the views::Textfield in sync. It needs an opaque background to
    // correctly enable subpixel AA.
    omnibox_view_->SetBackgroundColor(background_color_);
@@ -666,7 +667,7 @@ index dafa78f..f4dad1a 100644
  
    // The divider between indicators and request chips should have the same color
    // as the omnibox.
-@@ -2172,6 +2330,10 @@ const LocationBarModel* LocationBarView::GetLocationBarModel() const {
+@@ -2331,6 +2489,10 @@ const LocationBarModel* LocationBarView::GetLocationBarModel() const {
  
  void LocationBarView::OnOmniboxFocused() {
    UpdateAlerseAlignment();
@@ -677,7 +678,7 @@ index dafa78f..f4dad1a 100644
    if (views::FocusRing::Get(this)) {
      views::FocusRing::Get(this)->Refresh();
    }
-@@ -2197,6 +2359,10 @@ void LocationBarView::OpenOmniboxPopup(bool query_zps) {
+@@ -2367,6 +2529,10 @@ void LocationBarView::OpenOmniboxPopup(bool query_zps) {
  
  void LocationBarView::OnOmniboxBlurred() {
    UpdateAlerseAlignment();
@@ -689,10 +690,10 @@ index dafa78f..f4dad1a 100644
      views::FocusRing::Get(this)->Refresh();
    }
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.h b/chrome/browser/ui/views/location_bar/location_bar_view.h
-index 9fb864f..ca72d38 100644
+index 09508fe..ab7a9f3 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.h
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.h
-@@ -326,6 +326,10 @@ class LocationBarView
+@@ -335,6 +335,10 @@ class LocationBarView
    void SetAlerseHovered(bool hovered);
    // The site sits centered in the compact location bar until it is edited.
    void UpdateAlerseAlignment();
@@ -703,7 +704,7 @@ index 9fb864f..ca72d38 100644
  
   private:
    FRIEND_TEST_ALL_PREFIXES(SecurityIndicatorTest, CheckIndicatorText);
-@@ -450,6 +454,7 @@ class LocationBarView
+@@ -470,6 +474,7 @@ class LocationBarView
    void VisibilityChanged(views::View* starting_from, bool is_visible) override;
    void OnFocus() override;
    void OnPaintBorder(gfx::Canvas* canvas) override;
@@ -711,7 +712,7 @@ index 9fb864f..ca72d38 100644
    // LocationBarView directs mouse button events from
    // |omnibox_additional_text_view_| to |omnibox_view_| so that e.g., clicking
    // the former will focus the latter.
-@@ -584,6 +589,16 @@ class LocationBarView
+@@ -612,6 +617,16 @@ class LocationBarView
    raw_ptr<LocationIconView> location_icon_view_ = nullptr;
    bool alerse_compact_ = false;
    bool alerse_hovered_ = false;
@@ -729,10 +730,10 @@ index 9fb864f..ca72d38 100644
    // Views to show inline autocompletion when an IME is active.  In this case,
    // we shouldn't change the text or selection inside the OmniboxView itself,
 diff --git a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-index c7b8642..125f92d 100644
+index 713fa36..f80f8d4 100644
 --- a/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
 +++ b/chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.cc
-@@ -39,6 +39,7 @@
+@@ -38,6 +38,7 @@
  #include "ui/color/color_id.h"
  #include "ui/compositor/layer.h"
  #include "ui/gfx/canvas.h"
@@ -740,7 +741,7 @@ index c7b8642..125f92d 100644
  #include "ui/views/accessibility/view_accessibility.h"
  #include "ui/views/actions/action_view_controller.h"
  #include "ui/views/animation/ink_drop.h"
-@@ -64,15 +65,33 @@ namespace {
+@@ -63,15 +64,33 @@ namespace {
  // icons, the gap after the window controls, and the hover corner radius.
  constexpr int kArcHeaderHeight = 32;
  constexpr int kArcHeaderButtonSize = 28;
@@ -774,7 +775,7 @@ index c7b8642..125f92d 100644
  // One look for every Arc header button: hover and press show as a rounded
  // square tinted with the icon color.
  void StyleArcHeaderButton(views::Button* button) {
-@@ -113,7 +132,11 @@ class ArcLogoButton : public views::Button {
+@@ -112,7 +131,11 @@ class ArcLogoButton : public views::Button {
      flags.setStyle(cc::PaintFlags::kStroke_Style);
      flags.setStrokeWidth(1.4f);
      flags.setStrokeCap(cc::PaintFlags::kRound_Cap);
@@ -786,7 +787,7 @@ index c7b8642..125f92d 100644
      canvas->DrawPath(arch.detach(), flags);
      canvas->DrawPath(swoosh.detach(), flags);
    }
-@@ -122,6 +145,34 @@ class ArcLogoButton : public views::Button {
+@@ -121,6 +144,34 @@ class ArcLogoButton : public views::Button {
  BEGIN_METADATA(ArcLogoButton)
  END_METADATA
  
@@ -821,7 +822,7 @@ index c7b8642..125f92d 100644
  }  // namespace
  
  VerticalTabStripTopContainer::VerticalTabStripTopContainer(
-@@ -143,24 +194,32 @@ VerticalTabStripTopContainer::VerticalTabStripTopContainer(
+@@ -142,24 +193,32 @@ VerticalTabStripTopContainer::VerticalTabStripTopContainer(
  
    arc_logo_button_ = AddChildView(std::make_unique<ArcLogoButton>(
        base::BindRepeating(&chrome::ShowAppMenu, base::Unretained(browser_))));
@@ -866,7 +867,7 @@ index c7b8642..125f92d 100644
    StyleArcHeaderButton(downloads.get());
    downloads->SetTooltipText(l10n_util::GetStringUTF16(IDS_ALERSE_DOWNLOADS));
    downloads->GetViewAccessibility().SetName(l10n_util::GetStringUTF16(IDS_ALERSE_DOWNLOADS));
-@@ -406,8 +465,11 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
+@@ -405,8 +464,11 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
    } else if (arc_logo_button_) {
      // Alerse: Arc's header row: logo (app menu), sidebar toggle, downloads.
      combo_button_orientation_ = views::LayoutOrientation::kHorizontal;
@@ -879,7 +880,7 @@ index c7b8642..125f92d 100644
      views::View* const rows[2][3] = {
          {arc_logo_button_.get(), arc_sidebar_button_.get(),
           arc_downloads_button_.get()},
-@@ -422,13 +484,17 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
+@@ -421,13 +483,17 @@ views::ProposedLayout VerticalTabStripTopContainer::CalculateProposedLayout(
            continue;
          }
          layout.child_layouts.emplace_back(
@@ -898,8 +899,8 @@ index c7b8642..125f92d 100644
 +                                        : row_center[1] + kArcHeaderPitch / 2);
      for (views::View* chromium_button :
           {static_cast<views::View*>(collapse_button_.get()),
-           static_cast<views::View*>(combo_button_.get()),
-@@ -568,6 +634,11 @@ VerticalTabStripTopContainer::GetArcHeaderGrid() const {
+           static_cast<views::View*>(combo_button_.get())}) {
+@@ -546,6 +612,11 @@ VerticalTabStripTopContainer::GetArcHeaderGrid() const {
        grid.first_row_x = grid.second_row_x = std::max(0, edge.x());
        grid.first_row_center = std::max(kArcHeaderButtonSize / 2, edge.y());
      }
@@ -912,10 +913,10 @@ index c7b8642..125f92d 100644
    }
    grid.first_row_x = caption_button_width_ + kArcHeaderCaptionGap;
 diff --git a/chrome/browser/ui/views/toolbar/app_menu.cc b/chrome/browser/ui/views/toolbar/app_menu.cc
-index 2f509ec..5223123 100644
+index 3dc7f12..6f2d498 100644
 --- a/chrome/browser/ui/views/toolbar/app_menu.cc
 +++ b/chrome/browser/ui/views/toolbar/app_menu.cc
-@@ -1049,9 +1049,21 @@ void AppMenu::RunMenu(views::MenuButtonController* host,
+@@ -1065,9 +1065,21 @@ void AppMenu::RunMenu(views::MenuButtonController* host,
    UMA_HISTOGRAM_ENUMERATION("WrenchMenu.MenuAction", MENU_ACTION_MENU_OPENED,
                              LIMIT_MENU_ACTION);
  
@@ -941,7 +942,7 @@ index 2f509ec..5223123 100644
                            /*corners=*/std::nullopt,
                            "Chrome.AppMenu.MenuHostInitToNextFramePresented");
 diff --git a/chrome/browser/ui/views/toolbar/back_forward_button.cc b/chrome/browser/ui/views/toolbar/back_forward_button.cc
-index a1fe0c2..f32b5ec 100644
+index a0e2338..35eb52c 100644
 --- a/chrome/browser/ui/views/toolbar/back_forward_button.cc
 +++ b/chrome/browser/ui/views/toolbar/back_forward_button.cc
 @@ -46,12 +46,18 @@ BackForwardButton::BackForwardButton(Direction direction,
@@ -982,10 +983,10 @@ index a1fe0c2..f32b5ec 100644
      GetViewAccessibility().SetName(
          l10n_util::GetStringUTF16(IDS_ACCNAME_FORWARD));
 diff --git a/chrome/browser/ui/views/toolbar/reload_button.cc b/chrome/browser/ui/views/toolbar/reload_button.cc
-index a421de3..1dcbdf3 100644
+index e86bf2f..a5a5c9c 100644
 --- a/chrome/browser/ui/views/toolbar/reload_button.cc
 +++ b/chrome/browser/ui/views/toolbar/reload_button.cc
-@@ -66,12 +66,18 @@ ReloadButton::ReloadButton(
+@@ -65,12 +65,18 @@ ReloadButton::ReloadButton(Profile* profile,
        metrics_recorder_(
            profile ? std::make_unique<WaapUIMetricsRecorder>(profile) : nullptr),
        command_updater_(command_updater),
@@ -1005,10 +1006,10 @@ index a421de3..1dcbdf3 100644
                       ? kCloseIcon
                       : kNavigateStopChromeRefreshOldIcon),
 diff --git a/chrome/browser/ui/views/toolbar/toolbar_view.cc b/chrome/browser/ui/views/toolbar/toolbar_view.cc
-index 41ed288..da0470b 100644
+index 67fc8a5..f61d5d1 100644
 --- a/chrome/browser/ui/views/toolbar/toolbar_view.cc
 +++ b/chrome/browser/ui/views/toolbar/toolbar_view.cc
-@@ -222,6 +222,44 @@ auto& GetViewCommandMap() {
+@@ -217,6 +217,44 @@ auto& GetViewCommandMap() {
  
  constexpr int kBrowserAppMenuRefreshCollapsedMargin = 2;
  constexpr int kLargeSpaceBetweenButtons = 6;
@@ -1053,7 +1054,7 @@ index 41ed288..da0470b 100644
  constexpr int kInsideBorderAroundGlicButtons = 2;
  constexpr int kGlicButtonMargin = 5;
  
-@@ -367,7 +405,12 @@ void ToolbarView::Init() {
+@@ -369,7 +407,12 @@ void ToolbarView::Init() {
    if (display_mode_ == DisplayMode::kNormal) {
      SetBackground(std::make_unique<CustomCornersBackground>(
          *this, *browser_view_,
@@ -1066,7 +1067,7 @@ index 41ed288..da0470b 100644
          /*corner_color=*/CustomCornersBackground::FrameTheme()));
    } else if (display_mode_ == DisplayMode::kCustomTab) {
      custom_tab_bar_ =
-@@ -509,6 +552,13 @@ void ToolbarView::Init() {
+@@ -503,6 +546,13 @@ void ToolbarView::Init() {
  
    if (extensions_container) {
      extensions_container_ = AddChildView(std::move(extensions_container));
@@ -1080,7 +1081,7 @@ index 41ed288..da0470b 100644
      extensions_toolbar_coordinator_ =
          std::make_unique<ExtensionsToolbarCoordinator>(extensions_container_);
    }
-@@ -617,6 +667,12 @@ void ToolbarView::Init() {
+@@ -611,6 +661,12 @@ void ToolbarView::Init() {
                                     browser_->GetProfile()->IsGuestSession();
      else if (sab_value == "never")
        show_avatar_toolbar_button = false;
@@ -1093,7 +1094,7 @@ index 41ed288..da0470b 100644
  
      avatar_->SetVisible(show_avatar_toolbar_button);
    }
-@@ -640,6 +696,20 @@ void ToolbarView::Init() {
+@@ -634,6 +690,20 @@ void ToolbarView::Init() {
          l10n_util::GetStringUTF16(IDS_APPMENU_TOOLTIP));
      app_menu_button->SetID(VIEW_ID_APP_MENU);
      app_menu_button_ = AddChildView(std::move(app_menu_button));
@@ -1114,7 +1115,7 @@ index 41ed288..da0470b 100644
    }
  
    if (base::FeatureList::IsEnabled(contextual_tasks::kContextualTasks) &&
-@@ -1436,6 +1506,12 @@ gfx::Size ToolbarView::CalculatePreferredSize(
+@@ -1448,6 +1518,12 @@ gfx::Size ToolbarView::CalculatePreferredSize(
          size.SetToMin({size.width(), max_height});
        }
    }
@@ -1127,7 +1128,7 @@ index 41ed288..da0470b 100644
    size.set_height(size.height() * size_animation_.GetCurrentValue());
    return size;
  }
-@@ -1475,6 +1551,11 @@ gfx::Size ToolbarView::GetMinimumSize() const {
+@@ -1487,6 +1563,11 @@ gfx::Size ToolbarView::GetMinimumSize() const {
        }
    }
    size.set_height(size.height() * size_animation_.GetCurrentValue());
@@ -1139,7 +1140,7 @@ index 41ed288..da0470b 100644
    return size;
  }
  
-@@ -1602,6 +1683,23 @@ void ToolbarView::InitLayout() {
+@@ -1610,6 +1691,23 @@ void ToolbarView::InitLayout() {
        .SetCollapseMargins(true)
        .SetDefault(views::kMarginsKey, gfx::Insets::VH(0, default_margin));
  
@@ -1163,7 +1164,7 @@ index 41ed288..da0470b 100644
    // If the Views location bar is in use, set its properties here.
    if (location_bar_view_) {
      location_bar_view_->SetProperty(views::kFlexBehaviorKey,
-@@ -1787,6 +1885,14 @@ void ToolbarView::LayoutCommon() {
+@@ -1773,6 +1871,14 @@ void ToolbarView::LayoutCommon() {
        interior_margin.set_right(0);
      }
    }
@@ -1179,7 +1180,7 @@ index 41ed288..da0470b 100644
  
    // Extend buttons to the window edge if we're either in a maximized or
 diff --git a/components/vector_icons/BUILD.gn b/components/vector_icons/BUILD.gn
-index 23cdbe1..ca6ea9e 100644
+index a560db4..b0174b2 100644
 --- a/components/vector_icons/BUILD.gn
 +++ b/components/vector_icons/BUILD.gn
 @@ -15,6 +15,13 @@ if (current_toolchain == default_toolchain) {
