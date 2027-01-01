@@ -1,0 +1,94 @@
+diff --git a/chrome/browser/sync/BUILD.gn b/chrome/browser/sync/BUILD.gn
+index 6f8be30..fc048e0 100644
+--- a/chrome/browser/sync/BUILD.gn
++++ b/chrome/browser/sync/BUILD.gn
+@@ -129,6 +129,7 @@ source_set("sync") {
+     "//chrome/browser/reading_list",
+     "//chrome/browser/search_engines",
+     "//chrome/browser/tab_group_sync",
++    "//chrome/browser/alerse_tabs",
+     "//chrome/browser/tab_group_sync:utils",
+     "//chrome/browser/themes",
+     "//chrome/browser/ui:ui_features",
+diff --git a/chrome/browser/sync/sync_service_factory.cc b/chrome/browser/sync/sync_service_factory.cc
+index 9e2c0d9..39e5d7b 100644
+--- a/chrome/browser/sync/sync_service_factory.cc
++++ b/chrome/browser/sync/sync_service_factory.cc
+@@ -64,6 +64,8 @@
+ #include "chrome/browser/tab_group_sync/tab_group_sync_service_factory.h"
+ #include "chrome/browser/tab_group_sync/tab_group_trial.h"
+ #include "chrome/browser/trusted_vault/trusted_vault_service_factory.h"
++#include "chrome/browser/alerse_tabs/alerse_shared_tabs.h"
++#include "chrome/browser/alerse_tabs/alerse_shared_tabs_factory.h"
+ #include "chrome/browser/undo/bookmark_undo_service_factory.h"
+ #include "chrome/browser/webdata_services/web_data_service_factory.h"
+ #include "chrome/common/buildflags.h"
+@@ -80,6 +82,9 @@
+ #include "components/saved_tab_groups/public/tab_group_sync_service.h"
+ #include "components/send_tab_to_self/send_tab_to_self_sync_service.h"
+ #include "components/spellcheck/browser/pref_names.h"
++#include "components/sync/model/data_type_controller_delegate.h"
++#include "components/sync/model/forwarding_data_type_controller_delegate.h"
++#include "components/sync/service/data_type_controller.h"
+ #include "components/sync/base/command_line_switches.h"
+ #include "components/sync/base/features.h"
+ #include "components/sync/engine/net/http_bridge.h"
+@@ -387,6 +392,17 @@ syncer::DataTypeController::TypeVector CreateControllers(
+   syncer::DataTypeController::TypeVector controllers =
+       CreateCommonControllers(profile, sync_service);
+   base::Extend(controllers, CreateChromeControllers(profile, sync_service));
++  // Alerse: one set of open tabs on all devices of a Space.
++  alerse::SharedTabs* const shared_tabs =
++      alerse::SharedTabsFactory::GetForProfile(profile);
++  controllers.push_back(std::make_unique<syncer::DataTypeController>(
++      syncer::WORKSPACE_DESK,
++      /*delegate_for_full_sync_mode=*/
++      std::make_unique<syncer::ForwardingDataTypeControllerDelegate>(
++          shared_tabs->GetControllerDelegate().get()),
++      /*delegate_for_transport_mode=*/
++      std::make_unique<syncer::ForwardingDataTypeControllerDelegate>(
++          shared_tabs->GetControllerDelegate().get())));
+   return controllers;
+ }
+ 
+@@ -550,6 +566,7 @@ SyncServiceFactory::SyncServiceFactory()
+   DependsOn(CrossDeviceThemeTrackerFactory::GetInstance());
+   DependsOn(DataTypeStoreServiceFactory::GetInstance());
+   DependsOn(DeviceInfoSyncServiceFactory::GetInstance());
++  DependsOn(alerse::SharedTabsFactory::GetInstance());
+   DependsOn(data_sharing::DataSharingServiceFactory::GetInstance());
+   DependsOn(data_sharing::personal_collaboration_data::
+                 PersonalCollaborationDataServiceFactory::GetInstance());
+diff --git a/chrome/test/BUILD.gn b/chrome/test/BUILD.gn
+index 897b4af..7cd418d 100644
+--- a/chrome/test/BUILD.gn
++++ b/chrome/test/BUILD.gn
+@@ -2621,6 +2621,7 @@ test("unit_tests") {
+     "//chrome/browser/supervised_user:unit_tests",
+     "//chrome/browser/sync:unit_tests",
+     "//chrome/browser/tab_group_sync:unit_tests",
++    "//chrome/browser/alerse_tabs:unit_tests",
+     "//chrome/browser/tips/core:unit_tests",
+     "//chrome/browser/tracing:unit_tests",
+     "//chrome/browser/translate:unit_tests",
+diff --git a/components/sync/base/data_type.cc b/components/sync/base/data_type.cc
+index 462a867..3047259 100644
+--- a/components/sync/base/data_type.cc
++++ b/components/sync/base/data_type.cc
+@@ -685,6 +685,7 @@ constexpr std::array<DataTypeInfo, syncer::GetNumDataTypes()>
+             .local_sync_support_policy = LocalSyncSupportPolicy::kUnsupported,
+         },
+         {
++            // Alerse: the Space's shared tabs (alerse_tabs/alerse_tab_store.h).
+             .type = WORKSPACE_DESK,
+             .specifics_field_number =
+                 sync_pb::EntitySpecifics::kWorkspaceDeskFieldNumber,
+@@ -699,7 +700,7 @@ constexpr std::array<DataTypeInfo, syncer::GetNumDataTypes()>
+             .unsynced_data_check_on_signout_policy =
+                 UnsyncedDataCheckOnSignoutPolicy::kNone,
+             .cross_user_sharing_policy = CrossUserSharingPolicy::kNone,
+-            .local_sync_support_policy = LocalSyncSupportPolicy::kUnsupported,
++            .local_sync_support_policy = LocalSyncSupportPolicy::kSupported,
+         },
+         {
+             .type = HISTORY,

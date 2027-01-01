@@ -24,6 +24,8 @@ namespace {
 
 constexpr base::TimeDelta kFirstReconnectDelay = base::Seconds(5);
 constexpr base::TimeDelta kMaxReconnectDelay = base::Minutes(5);
+// The server writes at least a comment every 25 seconds.
+constexpr base::TimeDelta kSilenceLimit = base::Seconds(65);
 // A line longer than this is not an event of the server's.
 constexpr size_t kMaxLineLength = 64 * 1024;
 
@@ -93,10 +95,20 @@ void AlerseSyncEvents::Connect() {
   loader_ = network::SimpleURLLoader::Create(std::move(request),
                                              kTrafficAnnotation);
   loader_->DownloadAsStream(url_loader_factory_.get(), this);
+  RestartSilenceTimer();
+}
+
+// A stream cut without a word, as by a computer's sleep or a phone freezing
+// the browser, looks open for hours.
+void AlerseSyncEvents::RestartSilenceTimer() {
+  silence_timer_.Start(FROM_HERE, kSilenceLimit,
+                       base::BindOnce(&AlerseSyncEvents::Connect,
+                                      base::Unretained(this)));
 }
 
 void AlerseSyncEvents::OnDataReceived(std::string_view data,
                                         base::OnceClosure resume) {
+  RestartSilenceTimer();
   // Data means the server accepted the stream.
   reconnect_delay_ = kFirstReconnectDelay;
   pending_.append(data);
@@ -121,6 +133,7 @@ void AlerseSyncEvents::OnComplete(bool success) {
   // The stream should not end; when it does, connect again, waiting longer
   // each time it fails before any data.
   loader_.reset();
+  silence_timer_.Stop();
   reconnect_timer_.Start(FROM_HERE, reconnect_delay_,
                          base::BindOnce(&AlerseSyncEvents::Connect,
                                         base::Unretained(this)));

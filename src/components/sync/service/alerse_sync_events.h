@@ -32,7 +32,8 @@ namespace syncer {
 //   event: changed   data: {"types":[32904]}: fetch these data types
 //   event: resync    the server lost events: fetch everything
 //
-// It reconnects with growing delays when the stream ends.
+// It reconnects with growing delays when the stream ends, and when it falls
+// silent.
 class AlerseSyncEvents : public network::SimpleURLLoaderStreamConsumer {
  public:
   // Returns a fresh token for the request.
@@ -57,6 +58,7 @@ class AlerseSyncEvents : public network::SimpleURLLoaderStreamConsumer {
 
  private:
   void Connect();
+  void RestartSilenceTimer();
   void HandleLine(std::string_view line);
   void DispatchEvent();
 
@@ -71,6 +73,7 @@ class AlerseSyncEvents : public network::SimpleURLLoaderStreamConsumer {
   std::string event_name_;
   std::string event_data_;
 
+  base::OneShotTimer silence_timer_;
   base::OneShotTimer reconnect_timer_;
   base::TimeDelta reconnect_delay_;
 };

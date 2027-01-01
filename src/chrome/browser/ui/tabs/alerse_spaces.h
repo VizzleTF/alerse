@@ -22,27 +22,42 @@ namespace alerse {
 // bound to, "" once unbound. A uuid, unlike a node id, survives sync.
 inline constexpr char kPinnedTabExtraDataKey[] = "arcomium.pinned";
 
-// The pinned item uuid on a tab's contents, so a rewrite of the session file
-// keeps it and a restored tab binds to its item again.
-struct PinnedTabData : public base::SupportsUserData::Data {
-  explicit PinnedTabData(std::string uuid) : uuid(std::move(uuid)) {}
-  std::string uuid;
+// Tab extra data: the entry of the shared list of tabs the tab stands for
+// (alerse_tabs/alerse_shared_tabs.h), and after a space the page it goes to
+// once it is shown, if another device took it there.
+inline constexpr char kSharedTabExtraDataKey[] = "alerse.shared_tab";
+
+// Extra data on a tab's contents, so a rewrite of the session file keeps it
+// and a restored tab has it again.
+struct TabExtraData : public base::SupportsUserData::Data {
+  explicit TabExtraData(std::string value) : value(std::move(value)) {}
+  std::string value;
 };
 
+inline std::string GetTabExtraData(const content::WebContents* contents,
+                                   const char* key) {
+  const auto* data =
+      static_cast<const TabExtraData*>(contents->GetUserData(key));
+  return data ? data->value : std::string();
+}
+
+inline void SetTabExtraData(content::WebContents* contents,
+                            const char* key,
+                            const std::string& value) {
+  if (value.empty()) {
+    contents->RemoveUserData(key);
+  } else {
+    contents->SetUserData(key, std::make_unique<TabExtraData>(value));
+  }
+}
+
 inline std::string GetPinnedTabUuid(const content::WebContents* contents) {
-  const auto* data = static_cast<const PinnedTabData*>(
-      contents->GetUserData(kPinnedTabExtraDataKey));
-  return data ? data->uuid : std::string();
+  return GetTabExtraData(contents, kPinnedTabExtraDataKey);
 }
 
 inline void SetPinnedTabUuid(content::WebContents* contents,
                              const std::string& uuid) {
-  if (uuid.empty()) {
-    contents->RemoveUserData(kPinnedTabExtraDataKey);
-  } else {
-    contents->SetUserData(kPinnedTabExtraDataKey,
-                          std::make_unique<PinnedTabData>(uuid));
-  }
+  SetTabExtraData(contents, kPinnedTabExtraDataKey, uuid);
 }
 
 }  // namespace alerse

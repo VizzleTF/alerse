@@ -1,0 +1,103 @@
+# Copyright 2027 The Alerse Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# One set of open tabs on all devices of a Space (docs/design.md, Sync).
+
+# The rules alone: no browser, so their unit tests need none.
+source_set("merge") {
+  sources = [
+    "alerse_tab_merge.cc",
+    "alerse_tab_merge.h",
+  ]
+  public_deps = [
+    "//base",
+    "//url",
+  ]
+}
+
+source_set("alerse_tabs") {
+  sources = [
+    "alerse_shared_tabs.cc",
+    "alerse_shared_tabs.h",
+    "alerse_shared_tabs_factory.cc",
+    "alerse_shared_tabs_factory.h",
+    "alerse_tab_store.cc",
+    "alerse_tab_store.h",
+  ]
+  public_deps = [
+    ":merge",
+    "//base",
+    "//chrome/browser/profiles:profile",
+    "//components/keyed_service/core",
+    "//components/sync/model",
+  ]
+  deps = [
+    "//chrome/browser/sync:data_type_store_service_factory",
+    "//chrome/common:channel_info",
+    "//components/sync/base",
+    "//components/sync/protocol",
+  ]
+}
+
+source_set("navigation") {
+  sources = [
+    "alerse_tab_navigation.cc",
+    "alerse_tab_navigation.h",
+  ]
+  deps = [
+    "//chrome/browser/tab_group_sync",
+    "//content/public/browser",
+  ]
+}
+
+if (!is_android) {
+  # What chrome_browser_main.cc includes; the implementation is linked from
+  # //chrome/browser:browser, as that of //chrome/browser/alerse_agent is.
+  source_set("windows") {
+    sources = [ "alerse_shared_tabs_windows.h" ]
+    public_deps = [ "//chrome/browser:main_extra_parts" ]
+  }
+
+  source_set("windows_impl") {
+    sources = [ "alerse_shared_tabs_windows.cc" ]
+    deps = [
+      ":alerse_tabs",
+      ":navigation",
+      ":windows",
+      "//base",
+      "//chrome/browser/profiles:profile",
+      "//chrome/browser/sessions",
+      "//chrome/browser/ui:browser_tabrestore",
+      "//chrome/browser/ui/browser_window",
+      "//chrome/browser/ui/tabs:tab_enums",
+      "//chrome/browser/ui/tabs:tab_strip",
+      "//chrome/browser/ui/tabs:tab_strip_model_observer",
+      "//components/sessions",
+      "//components/tabs:public",
+      "//content/public/browser",
+      "//url",
+    ]
+  }
+}
+
+source_set("unit_tests") {
+  testonly = true
+  sources = [
+    "alerse_shared_tabs_unittest.cc",
+    "alerse_tab_merge_unittest.cc",
+  ]
+  deps = [
+    ":alerse_tabs",
+    ":merge",
+    "//base",
+    "//base/test:test_support",
+    "//components/sync:test_support",
+    "//components/sync/base",
+    "//components/sync/model",
+    "//components/sync/protocol",
+    "//testing/gmock",
+    "//testing/gtest",
+    "//url",
+  ]
+}

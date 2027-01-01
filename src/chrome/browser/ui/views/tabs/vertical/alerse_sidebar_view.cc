@@ -28,6 +28,8 @@
 #include "base/time/time.h"
 #include "base/timer/timer.h"
 #include "cc/paint/paint_flags.h"
+#include "chrome/browser/alerse_tabs/alerse_shared_tabs.h"
+#include "chrome/browser/alerse_tabs/alerse_shared_tabs_factory.h"
 #include "chrome/browser/bookmarks/bookmark_model_factory.h"
 #include "chrome/browser/favicon/favicon_utils.h"
 #include "chrome/browser/profiles/profile.h"
@@ -3106,6 +3108,11 @@ void AlerseSidebarView::WritePinnedItem(tabs::TabInterface* tab,
   if (session && window_id.is_valid() && tab_id.is_valid()) {
     session->AddTabExtraData(window_id, tab_id,
                              alerse::kPinnedTabExtraDataKey, uuid);
+  }
+  // A pinned item's tab is not in the Space's shared list of tabs.
+  if (alerse::SharedTabs* shared =
+          alerse::SharedTabsFactory::GetForProfile(browser_->GetProfile())) {
+    shared->OnTabsChanged();
   }
 }
 

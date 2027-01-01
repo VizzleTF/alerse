@@ -38,6 +38,7 @@
 #include "chrome/browser/ui/tabs/alerse_shared_favorites.h"
 #include "chrome/browser/profiles/profile_metrics.h"
 #include "chrome/browser/ui/tabs/alerse_space_folder.h"
+#include "chrome/browser/ui/tabs/alerse_browser_settings_sync.h"
 #include "chrome/browser/ui/tabs/alerse_space_list.h"
 #include "chrome/browser/ui/tabs/alerse_settings_window.h"
 #include "chrome/browser/ui/tabs/alerse_space_registry.h"

@@ -2195,6 +2195,37 @@ and tab and history sync as on when they are selected
 (`sync/history-other-devices.patch`): History, "Tabs from other devices" lists each
 device with its tabs, per Space, since each Space syncs on its own; about:blank tabs (a hidden Space's keeper) neither sync nor show (`sync/synced-tabs-no-about-blank.patch`).
 
+### One set of open tabs
+
+A Space has the same open tabs on every device (`src/chrome/browser/alerse_tabs/`): a tab
+opened, closed or taken to another page on one is so on the others. Each tab is one sync
+entity, so two devices changing different tabs never conflict. The entities travel as
+`WORKSPACE_DESK`, a type Chromium uses only on ChromeOS, encrypted with the passphrase
+like the rest. Chromium's own tab group sync was not used: it deletes a group that has
+become empty and rewrites the whole group on each close.
+
+- Only web pages are shared. Pinned items' and favorites' tabs, Incognito, Peek and the
+  Little window are not.
+- The tab on screen is never closed or taken elsewhere by another device; that waits
+  until the user leaves it. A tab that came from another device, or was taken to another
+  page by one, loads when it is shown, also if the browser restarts before that. A
+  restart loads the tab's page of this device in the background, as it does for every tab
+  of the session.
+- A Space that another device made has no window here until it is opened or the browser
+  restarts; its tabs come then.
+- Only where the user went is sent, not where a page sent itself: a site that redirects
+  one device to its sign-in page does not take the others there.
+- The first time two devices meet, their tabs are joined, and a page open on both is one
+  tab. If the account's list is lost, no tab closes: the devices share theirs again.
+- Closing a window or quitting closes no tab elsewhere. The closed window's tabs come back
+  at the next start.
+- Turning sync off leaves the tabs open.
+- The order of the tabs, tab groups and splits stay per device, and a tab that has not
+  loaded here may show no icon.
+
+A tab keeps its entity's id in its session data (`alerse.shared_tab`), which ties them
+again after a restart.
+
 ### How often devices sync
 
 Only changes are sent, in batches. The server tells every device how long to wait
@@ -2203,7 +2234,7 @@ windows (Chromium's own value), 60 seconds for bookmarks, Spaces, passwords, set
 and the rest. A device with no changes sends nothing but an hourly check and keeps one
 event stream per Space open. The other devices fetch a change as soon as the server's
 event says there is one, so a tab shows on another device 15 to 20 seconds after it
-opened, a bookmark about a minute after.
+opened (about a minute with a server older than this feature), a bookmark about a minute after.
 
 The waits are the server's request to a well-behaved browser. The server enforces its
 own limits whatever a client sends: requests per device key, commits per chain (one
@@ -2264,7 +2295,7 @@ and pinned items the other lacked):
   Spaces stayed two Spaces of the same name, as their ids differ.
 - Chromium then merges each Space's data as it merges home's: a pinned item with the
   same address in the same folder becomes one, the others are added. Passwords are
-  merged the same way; open tabs stay per device.
+  merged the same way, and so are the open tabs (One set of open tabs, above).
 
 Known gaps: email accounts, a recovery code and pairing a device with a short code
 (ADR-0002's later steps) are not built; changing the password or the keys is not built;
@@ -2329,7 +2360,8 @@ No new sync data types are needed. Each Space syncs these types in its own chain
 | Alerse data | Chromium sync type |
 |---|---|
 | Pinned tree of each Space (nested folders), Space colors and icons | `BOOKMARKS` (the Space folders with `arcomium.*` meta info) |
-| Open tabs on other devices | `SESSIONS` |
+| Open tabs, the same on every device | `WORKSPACE_DESK` (One set of open tabs, above) |
+| "Tabs from other devices" | `SESSIONS` |
 | The list of Spaces | `BOOKMARKS` of Home's chain (`arcomium.spaces` on Home's Space folder) |
 | Space settings | `PREFERENCES` (syncable prefs) |
 | History and its deletions, tabs sent to a device | `HISTORY`, `HISTORY_DELETE_DIRECTIVE`, `SEND_TAB_TO_SELF`, encrypted with the chain's passphrase; deletions reach other devices without Google's web history |
@@ -2343,7 +2375,7 @@ depend on the device.
 **Shared settings.** Link routes, Google accounts, Peek and the Little window are
 `Local State` prefs, shared by every Space, which no chain carries. Home's Space folder
 carries them as the meta info `alerse.settings`, as it carries the list of Spaces
-(`SyncBrowserSettings` in `alerse_space_list.h`, the form in
+(`SyncBrowserSettings` in `alerse_browser_settings_sync.h`, the form in
 `alerse_settings_sync.h`). On a device a route names its Space by the profile's
 directory, which differs between devices; synced, by the Space's id, and Home by "".
 `alerse.sync.settings_seen` keeps what the device and the account last agreed on: the

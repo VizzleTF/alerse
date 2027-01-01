@@ -1,0 +1,107 @@
+diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
+index ceb737d..7ad30df 100644
+--- a/chrome/browser/BUILD.gn
++++ b/chrome/browser/BUILD.gn
+@@ -1093,6 +1093,7 @@ source_set("core") {
+     "//chrome/browser/ai",
+     "//chrome/browser/app_mode",
+     "//chrome/browser/alerse_agent",
++    "//chrome/browser/alerse_tabs:windows",
+     "//chrome/browser/alerse_update",
+     "//chrome/browser/autocomplete:aim_eligibility_service",
+     "//chrome/browser/back_forward_cache",
+@@ -4565,6 +4566,8 @@ source_set("browser") {
+       "//chrome/browser/ui/views/tabs/vertical:impl",
+       # Alerse: the agent socket needs the browser's UI (alerse_agent.h).
+       "//chrome/browser/alerse_agent:impl",
++      # Alerse: needs it too (alerse_shared_tabs_windows.h).
++      "//chrome/browser/alerse_tabs:windows_impl",
+       "//chrome/browser/ui/views/translate",
+       "//chrome/browser/ui/views/translate:impl",
+       "//chrome/browser/ui/views/user_education",
+diff --git a/chrome/browser/chrome_browser_main.cc b/chrome/browser/chrome_browser_main.cc
+index 53562b1..905a384 100644
+--- a/chrome/browser/chrome_browser_main.cc
++++ b/chrome/browser/chrome_browser_main.cc
+@@ -33,6 +33,7 @@
+ #include "chrome/browser/active_use_util.h"
+ #include "chrome/browser/after_startup_task_utils.h"
+ #include "chrome/browser/alerse_agent/alerse_agent.h"
++#include "chrome/browser/alerse_tabs/alerse_shared_tabs_windows.h"
+ #include "chrome/browser/alerse_update/alerse_update_checker.h"
+ #include "chrome/browser/browser_features.h"
+ #include "chrome/browser/browser_process.h"
+@@ -872,6 +873,8 @@ std::unique_ptr<content::BrowserMainParts> ChromeBrowserMainParts::Create(
+   main_parts->AddParts(std::make_unique<alerse::UpdateChecker>());
+   // Alerse: the MCP server for Claude (alerse_agent.h).
+   main_parts->AddParts(alerse::agent::CreateAgentService());
++  // Alerse: one set of open tabs on all devices of a Space.
++  main_parts->AddParts(alerse::CreateSharedTabsWindows());
+ #endif
+ 
+ #if BUILDFLAG(CHROME_FOR_TESTING)
+diff --git a/chrome/browser/sessions/session_service_base.cc b/chrome/browser/sessions/session_service_base.cc
+index c518088..e94e7d9 100644
+--- a/chrome/browser/sessions/session_service_base.cc
++++ b/chrome/browser/sessions/session_service_base.cc
+@@ -686,6 +686,14 @@ void SessionServiceBase::BuildCommandsForTab(
+         sessions::CreateAddTabExtraDataCommand(
+             session_id, alerse::kPinnedTabExtraDataKey, pinned));
+   }
++  // Alerse: so does the shared tab it stands for.
++  if (const std::string shared =
++          alerse::GetTabExtraData(tab, alerse::kSharedTabExtraDataKey);
++      !shared.empty()) {
++    command_storage_manager()->AppendRebuildCommand(
++        sessions::CreateAddTabExtraDataCommand(
++            session_id, alerse::kSharedTabExtraDataKey, shared));
++  }
+ 
+   // Record the association between the sessionStorage namespace and the tab.
+   content::SessionStorageNamespaceHandle* session_storage_namespace =
+diff --git a/chrome/browser/ui/browser_live_tab_context.cc b/chrome/browser/ui/browser_live_tab_context.cc
+index 208d03d..463fee8 100644
+--- a/chrome/browser/ui/browser_live_tab_context.cc
++++ b/chrome/browser/ui/browser_live_tab_context.cc
+@@ -213,6 +213,12 @@ std::map<std::string, std::string> BrowserLiveTabContext::GetExtraDataForTab(
+       !pinned.empty()) {
+     extra_data[alerse::kPinnedTabExtraDataKey] = pinned;
+   }
++  // Alerse: the tabs of a reopened window are still shared ones.
++  if (std::string shared = alerse::GetTabExtraData(
++          tab->GetContents(), alerse::kSharedTabExtraDataKey);
++      !shared.empty()) {
++    extra_data[alerse::kSharedTabExtraDataKey] = shared;
++  }
+ 
+   return extra_data;
+ }
+diff --git a/chrome/browser/ui/browser_tabrestore.cc b/chrome/browser/ui/browser_tabrestore.cc
+index 7f01245..df6a5a0 100644
+--- a/chrome/browser/ui/browser_tabrestore.cc
++++ b/chrome/browser/ui/browser_tabrestore.cc
+@@ -94,6 +94,12 @@ std::unique_ptr<WebContents> CreateRestoredTab(
+       pinned != extra_data.end()) {
+     alerse::SetPinnedTabUuid(web_contents.get(), pinned->second);
+   }
++  // Alerse: and to the shared tab it stands for (alerse_shared_tabs.h).
++  if (auto shared = extra_data.find(alerse::kSharedTabExtraDataKey);
++      shared != extra_data.end()) {
++    alerse::SetTabExtraData(web_contents.get(), alerse::kSharedTabExtraDataKey,
++                            shared->second);
++  }
+ 
+   std::vector<std::unique_ptr<NavigationEntry>> entries =
+       ContentSerializedNavigationBuilder::ToNavigationEntries(
+diff --git a/chrome/browser/ui/views/tabs/vertical/BUILD.gn b/chrome/browser/ui/views/tabs/vertical/BUILD.gn
+index 60ec654..5706bf8 100644
+--- a/chrome/browser/ui/views/tabs/vertical/BUILD.gn
++++ b/chrome/browser/ui/views/tabs/vertical/BUILD.gn
+@@ -68,6 +68,7 @@ source_set("impl") {
+     "//chrome/app:generated_resources",
+     "//chrome/browser:browser_process",
+     "//chrome/browser:primitives",
++    "//chrome/browser/alerse_tabs",
+     "//chrome/browser/alerse_update",
+     # Alerse: the Boost panel shows its page in a web view.
+     "//ui/views/controls/webview",

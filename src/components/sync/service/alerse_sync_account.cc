@@ -12,6 +12,7 @@
 #include "base/base64url.h"
 #include "base/command_line.h"
 #include "base/containers/span.h"
+#include "base/functional/bind.h"
 #include "base/logging.h"
 #include "base/numerics/byte_conversions.h"
 #include "base/rand_util.h"
@@ -141,7 +142,17 @@ void AlerseSyncAccount::PrepareProfile(PrefService* local_state,
                              base::HexEncode(base::RandBytesAsVector(16)));
   }
   if (given) {
-    ScopedDictPrefUpdate(local_state, kNewSpacesPref)->Remove(profile_dir);
+    // Only once the profile has it on disk: a browser killed between the two
+    // writes would give the profile a new id, and the Space a second profile.
+    profile_prefs->CommitPendingWrite(base::BindOnce(
+        [](PrefService* local_state, std::string dir, std::string id) {
+          ScopedDictPrefUpdate given_ids(local_state, kNewSpacesPref);
+          const std::string* now = given_ids->FindString(dir);
+          if (now && *now == id) {
+            given_ids->Remove(dir);
+          }
+        },
+        base::Unretained(local_state), profile_dir, *given));
   }
 }
 

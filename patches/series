@@ -167,3 +167,5 @@ agent/agent-socket.patch
 media/pip-page-visible.patch
 spaces/google-account.patch
 look/top-bar-window-drag.patch
+sync/shared-tabs.patch
+sync/shared-tabs-windows.patch
