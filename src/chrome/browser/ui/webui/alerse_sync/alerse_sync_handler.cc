@@ -173,7 +173,9 @@ void AlerseSyncHandler::OnSyncShutdown(syncer::SyncService* sync) {
 }
 
 syncer::SyncService* AlerseSyncHandler::GetSyncService() const {
-  return SyncServiceFactory::GetForProfile(profile_);
+  // On Android a profile that is not set up has Chromium's idle service.
+  syncer::SyncService* sync = SyncServiceFactory::GetForProfile(profile_);
+  return sync && sync->IsLocalSyncEnabled() ? sync : nullptr;
 }
 
 AlerseSyncApiClient& AlerseSyncHandler::api() {

@@ -10,6 +10,7 @@
 
 #include "base/functional/bind.h"
 #include "base/memory/ref_counted_memory.h"
+#include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/webui/alerse_sync/alerse_sync_handler.h"
 #include "content/public/browser/web_ui.h"
@@ -18,7 +19,9 @@
 namespace {
 
 #include "chrome/browser/ui/webui/alerse_common/alerse_page_style.inc"
+#if !BUILDFLAG(IS_ANDROID)
 #include "chrome/browser/ui/webui/alerse_common/alerse_settings_nav.inc"
+#endif
 #include "chrome/browser/ui/webui/alerse_sync/alerse_sync_page.inc"
 
 // The page's files, by path; "" is the page itself.
@@ -29,12 +32,19 @@ std::string_view FindFile(const std::string& path) {
   if (path == "base.css") {
     return kAlersePageBaseCss;
   }
+#if BUILDFLAG(IS_ANDROID)
+  // The phone has none of the other settings pages the sidebar lists.
+  if (path == "settings_nav.css" || path == "settings_nav.js") {
+    return "\n";
+  }
+#else
   if (path == "settings_nav.css") {
     return kAlerseSettingsNavCss;
   }
   if (path == "settings_nav.js") {
     return kAlerseSettingsNavJs;
   }
+#endif
   if (path == "alerse_sync.css") {
     return kAlerseSyncCss;
   }

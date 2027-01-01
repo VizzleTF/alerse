@@ -6,7 +6,7 @@
 #define CHROME_BROWSER_UI_WEBUI_ALERSE_LINKS_ALERSE_SETTINGS_SYNC_H_
 
 // The browser's settings that every Space shares, in the form they sync in
-// (alerse_space_list.h, SyncBrowserSettings): link routes, each Space's
+// (alerse_browser_settings_sync.h): link routes, each Space's
 // Google account, Peek and the Little window. On a device they are Local
 // State prefs that name a Space by its profile's directory, which differs
 // between devices; synced, a Space is named by its id, the same on every

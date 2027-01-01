@@ -2343,7 +2343,7 @@ depend on the device.
 **Shared settings.** Link routes, Google accounts, Peek and the Little window are
 `Local State` prefs, shared by every Space, which no chain carries. Home's Space folder
 carries them as the meta info `alerse.settings`, as it carries the list of Spaces
-(`SyncBrowserSettings` in `alerse_space_list.h`, the form in
+(`SyncBrowserSettings` in `alerse_browser_settings_sync.h`, the form in
 `alerse_settings_sync.h`). On a device a route names its Space by the profile's
 directory, which differs between devices; synced, by the Space's id, and Home by "".
 `alerse.sync.settings_seen` keeps what the device and the account last agreed on: the
