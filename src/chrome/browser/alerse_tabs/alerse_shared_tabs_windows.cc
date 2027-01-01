@@ -257,15 +257,14 @@ class SpaceTabs : public SharedTabs::Delegate, public TabStripModelObserver {
       if (!handle->IsInPrimaryMainFrame() || !handle->HasCommitted()) {
         return;
       }
-      const Binding binding = GetBinding(web_contents());
-      if (binding.next_page.is_valid()) {
-        // The page it was to go to, or one that got ahead of it.
-        SetBinding(space_->profile_, web_contents(),
-                   {binding.shared_id, GURL()});
+      if (!IsUserNavigation(handle)) {
+        return;
       }
-      if (IsUserNavigation(handle)) {
-        space_->shared_->OnTabNavigated(id_);
-      }
+      // The user got ahead of the page another device took the tab to. The
+      // page's own moves and the load of a restored tab leave it waiting.
+      SetBinding(space_->profile_, web_contents(),
+                 {GetBinding(web_contents()).shared_id, GURL()});
+      space_->shared_->OnTabNavigated(id_);
     }
 
     void TitleWasSet(content::NavigationEntry* entry) override {
@@ -294,6 +293,7 @@ class SpaceTabs : public SharedTabs::Delegate, public TabStripModelObserver {
     if (!binding.next_page.is_valid()) {
       return;
     }
+    SetBinding(profile_, tab->GetContents(), {binding.shared_id, GURL()});
     TabUIHelper::From(tab)->ClearPendingNavigationState();
     tab->GetContents()->GetController().LoadURLWithParams(
         content::NavigationController::LoadURLParams(binding.next_page));

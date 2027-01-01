@@ -2208,7 +2208,11 @@ become empty and rewrites the whole group on each close.
   Little window are not.
 - The tab on screen is never closed or taken elsewhere by another device; that waits
   until the user leaves it. A tab that came from another device, or was taken to another
-  page by one, loads when it is shown.
+  page by one, loads when it is shown, also if the browser restarts before that. A
+  restart loads the tab's page of this device in the background, as it does for every tab
+  of the session.
+- A Space that another device made has no window here until it is opened or the browser
+  restarts; its tabs come then.
 - Only where the user went is sent, not where a page sent itself: a site that redirects
   one device to its sign-in page does not take the others there.
 - The first time two devices meet, their tabs are joined, and a page open on both is one
