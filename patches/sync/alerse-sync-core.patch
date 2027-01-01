@@ -2,10 +2,11 @@ diff --git a/components/sync/BUILD.gn b/components/sync/BUILD.gn
 index 8428f72..bccda3d 100644
 --- a/components/sync/BUILD.gn
 +++ b/components/sync/BUILD.gn
-@@ -276,6 +276,8 @@ source_set("unit_tests") {
+@@ -276,6 +276,9 @@ source_set("unit_tests") {
      "service/sync_error_unittest.cc",
      "service/sync_feature_status_for_migrations_recorder_unittest.cc",
      "service/sync_internals_util_unittest.cc",
++    "service/alerse_sync_account_unittest.cc",
 +    "service/alerse_sync_code_unittest.cc",
 +    "service/alerse_sync_sk_unittest.cc",
      "service/sync_prefs_unittest.cc",
